@@ -19,3 +19,33 @@ test("coordinates, institution entries and featured courses are real source reco
  for(const l of catalogue.locations) assert.ok(l.lat<-34&&l.lat>-35&&l.lng<-58&&l.lng>-59&&l.url.startsWith(catalogue.source));
  assert.ok(catalogue.featured.every(u=>catalogue.courses.some(c=>c.url===u)));
 });
+const { readdirSync }=await import("node:fs");
+const detailDir=new URL("../src/data/details/",import.meta.url);
+const details={courses:{},institutions:{},faq:[],errors:[]};
+for(const file of readdirSync(detailDir).filter(f=>f.endsWith(".json"))){
+ const chunk=JSON.parse(readFileSync(new URL(file,detailDir),"utf8"));
+ Object.assign(details.courses,chunk.courses);Object.assign(details.institutions,chunk.institutions);
+ if(chunk.faq)details.faq=chunk.faq;if(chunk.errors)details.errors=chunk.errors;
+}
+test("all public detail pages are represented and link to known institutions",()=>{
+ assert.equal(Object.keys(details.courses).length,catalogue.courses.length);
+ assert.equal(Object.keys(details.institutions).length,catalogue.institutions.length);
+ assert.equal(details.errors.length,0);
+ for(const c of catalogue.courses){
+   const d=details.courses[c.url];assert.ok(d?.name);
+   assert.ok(!d.institutionUrl||details.institutions[d.institutionUrl],c.url);
+   assert.ok(d.sections.every(s=>s.title&&s.body&&!/^[-–—] horas$/.test(s.body)));
+ }
+});
+test("all locality records reference real catalogue courses",()=>{
+ const localities=JSON.parse(readFileSync(new URL("../src/data/localities.json",import.meta.url),"utf8"));
+ const urls=new Set(catalogue.courses.map(c=>c.url));
+ assert.equal(Object.keys(localities).length,catalogue.localities.length);
+ for(const l of Object.values(localities))for(const url of l.courses)assert.ok(urls.has(url),url);
+ assert.deepEqual(new Set(Object.values(localities).flatMap(l=>l.courses)),urls);
+});
+test("FAQ contains source answers and missing data stays conditional",()=>{
+ assert.ok(details.faq.length>=8);assert.ok(details.faq.every(f=>f.question&&f.answer.length));
+ assert.ok(Object.values(details.courses).some(c=>c.sections.some(s=>s.title.includes("Duración")&&/\d/.test(s.body))));
+ assert.ok(Object.values(details.courses).some(c=>!c.sections.some(s=>s.title.includes("Duración")&&/\d/.test(s.body))));
+});

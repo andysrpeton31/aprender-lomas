@@ -155,3 +155,10 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Aprender Lomas extraction and tests
+.scrape-cache/
+src/data/details.json
+playwright-report/
+test-results/
+chat_files/

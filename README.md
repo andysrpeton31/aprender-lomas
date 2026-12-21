@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional editorial de la plataforma pública de oferta educativa de Lomas de Zamora. Prototipo **v0.1.0**, rama `development`.
+Rediseño institucional editorial del sitio público de oferta educativa de Lomas de Zamora. **v0.2.0**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -8,21 +8,28 @@ npm ci
 npm run dev
 npm test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-React, TypeScript y Vite. Los datos de catálogo están separados del frontend en `src/data/catalog.json`. La UI implementa el kit MLZ de Andy; sus valores y referencias se centralizan en `src/styles/tokens.css` y `src/components/UI.tsx`. El layout editorial adapta el display y la grilla a desktop y mobile. Google Material Symbols Outlined y Geometria (fuentes servidas desde el kit publicado, sin redistribuirlas). Los controles web grandes siguen la altura de 48 px del kit.
+React, TypeScript y Vite. El UI Kit MLZ de Andy se toma como referencia obligatoria de tokens, Geometria, controles y Material Symbols Outlined. Se usan componentes comunes, rutas de fragmento compartibles (compatibles con GitHub Pages sin servidor) y módulos condicionales.
+ 
+## Datos y actualización
+Corte del 21/12/2026: 526 cursos únicos, 526 fichas de cursos, 26 áreas, 69 registros de instituciones y sedes con detalle (la portada oficial declara 56 instituciones), diez localidades con oferta, 53 marcadores geográficos y ocho preguntas frecuentes. Se incluyen las páginas públicas de Biblioteca Virtual, Tutoriales y Universidad. No se añaden datos ausentes; la carga horaria numérica solo se destaca si existe. Los estados pendientes que publica el origen se conservan, omitiendo marcadores vacíos como «- horas». Inscripciones se consultan con cada institución, según las fichas oficiales.
 
-## Datos
-Extracción de listados públicos del 21/12/2026: 526 URLs únicas de cursos (coincide con el indicador de portada), 26 áreas, 69 registros de instituciones/sedes (el indicador institucional declara 56 instituciones), 10 localidades y 53 marcadores físicos presentes en el mapa. Los listados no incluyen duración, cupos, requisitos ni localidad por curso; las fichas enlazan a la fuente oficial en lugar de mostrar datos no verificados. El filtro territorial se aplica al mapa de sedes. No se ha creado aún una base de datos ni un backend.
-
-Actualización manual y no destructiva: `pip install lxml`, `python scripts/scrape.py`. El scraper limita las solicitudes concurrentes a dos, conserva URLs y no accede a contenido autenticado. Revisar el resultado antes de incorporarlo al repositorio. Los 53 marcadores no representan todas las sedes, se muestran únicamente los puntos publicados.
+Actualización manual, revisable y limitada a contenido público:
+```sh
+pip install lxml
+python scripts/scrape.py
+python scripts/scrape_details.py
+python scripts/scrape_localities.py
+python scripts/split_details.py
+npm test
+```
+El scraper conserva URL de origen y cachea las respuestas. Vaciar `.scrape-cache/` para una nueva extracción. Los datos versionados se encuentran en `src/data/catalog.json`, `src/data/localities.json` y `src/data/details/`. No hay base de datos ni backend aún. No se realiza ninguna inscripción desde el prototipo.
 
 ## Visuales
-Logos e ilustraciones de categorías enlazados desde https://aprender.lomasdezamora.gov.ar/. Fotografías documentales de referencia enlazadas desde La Unión (no redistribuidas). Reemplazar por archivo fotográfico municipal autorizado antes de producción:
-- https://launion.com.ar/lomas-zamora/mas-oportunidades-lomas-zamora-dieron-cursos-oficios-650-mujeres-n5439137
-- https://launion.com.ar/nota/40563/2024/08/lanzan-nuevos-cursos-gratuitos-de-aprendiz-textil-y-marroquineria
-Mapa Leaflet con cartografía OpenStreetMap y atribución.
-El prototipo no modifica ni sustituye el sitio oficial.
+Logo Aprender Lomas: PNG aprobado por el diseñador, recortado y convertido a WebP sin cambiar el diseño. Logo municipal obtenido del sitio original. Material Symbols Outlined subconjunto de Google Fonts, licencia Apache 2.0 adjunta; fuente Geometria enlazada desde el UI Kit publicado. Ilustraciones de áreas y fotografías de referencia siguen enlazadas desde los sitios originales; las fotos de La Unión deben reemplazarse por archivo municipal autorizado antes de producción. Mapa Leaflet y OpenStreetMap con atribución.
 
 ## Publicación
-Para una vista previa, habilitar GitHub Pages con origen GitHub Actions. El workflow publica el build de development cuando se solicita manualmente o cuando hay cambios en esa rama.
+GitHub Actions ejecuta tests, build y pruebas Chromium responsive en 1440, 768, 390 y 320 px antes de desplegar GitHub Pages desde `development`. La rama `main` se reserva para aprobaciones.

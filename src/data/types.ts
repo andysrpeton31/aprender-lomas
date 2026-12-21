@@ -3,3 +3,10 @@ export interface Category {name:string;url:string;image:string}
 export interface Institution {name:string;url:string}
 export interface Location {name:string;info:string;lat:number;lng:number;url?:string;locality?:string;address?:string;site?:string}
 export interface Catalogue {source:string;declared:{courses:number;institutions:number};categories:Category[];courses:Course[];institutions:Institution[];localities:string[];locations:Location[];featured:string[]}
+export interface Contact {label:string;value:string}
+export interface DetailSection {title:string;body:string}
+export interface CourseDetail {name:string;subtitle?:string;description:string[];modality?:string;enrollment?:string;institutionUrl?:string;contacts:Contact[];sections:DetailSection[]}
+export interface InstitutionDetail {name:string;subtitle?:string;contacts:Contact[];courseUrls:string[]}
+export interface FAQEntry {group:string;question:string;answer:string[]}
+export interface Resource {url:string;headings:string[];paragraphs?:string[];links:{name:string;url:string}[]}
+export interface Details {courses:Record<string,CourseDetail>;institutions:Record<string,InstitutionDetail>;faq:FAQEntry[];resources:Record<string,Resource>;errors:{url:string;error:string}[]}
