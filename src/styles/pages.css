@@ -73,3 +73,7 @@
 .institution-copy,.directory-map>*,.hero-grid>*{min-width:0}
 @media(max-width:850px){.resource-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.institutions-section{grid-template-columns:minmax(0,1fr)}}
+/* Long official category names must wrap even in the narrowest grid. */
+.area-text>div{min-width:0;flex:1}
+.area-text h3{overflow-wrap:anywhere}
+@media(max-width:360px){.area-grid{grid-template-columns:minmax(0,1fr)}}
