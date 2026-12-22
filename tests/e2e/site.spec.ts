@@ -38,7 +38,7 @@ test('recovered course description, requirements and institution data',async({pa
  await expect(page.getByRole('heading',{name:'Acerca del curso'})).toBeVisible();
  await expect(page.getByText(/manejo de sustratos/)).toBeVisible();
  await expect(page.getByText(/alto valor nutricional/)).toBeVisible();
- await page.getByText('Requisitos mínimos de acceso',{exact:true}).click();
+ await page.locator('summary').filter({hasText:'Requisitos mínimos de acceso'}).click();
  await expect(page.getByText('Primaria ó EGB Terminada.',{exact:true})).toBeVisible();
  await expect(page.getByRole('link',{name:'cfl411'})).toHaveAttribute('href','https://www.instagram.com/cfl411');
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
