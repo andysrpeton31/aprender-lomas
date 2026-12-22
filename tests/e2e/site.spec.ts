@@ -40,7 +40,7 @@ test('recovered course description, requirements and institution data',async({pa
  await expect(page.getByText(/alto valor nutricional/)).toBeVisible();
  await page.locator('summary').filter({hasText:'Requisitos mínimos de acceso'}).click();
  await expect(page.getByText('Primaria ó EGB Terminada.',{exact:true})).toBeVisible();
- await expect(page.getByRole('link',{name:'cfl411'})).toHaveAttribute('href','https://www.instagram.com/cfl411');
+ await expect(page.getByRole('link',{name:'cfl411',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Datos de contacto'})).toBeVisible();
  await expect(page.getByRole('link',{name:'Cultivo de Hongos Comestibles - 2026',exact:true})).toBeVisible();
