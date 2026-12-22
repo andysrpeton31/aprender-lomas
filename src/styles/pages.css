@@ -77,3 +77,5 @@
 .area-text>div{min-width:0;flex:1}
 .area-text h3{overflow-wrap:anywhere}
 @media(max-width:360px){.area-grid{grid-template-columns:minmax(0,1fr)}}
+
+.enrollment-links{display:flex;flex-wrap:wrap;gap:12px}.enrollment-links .button{max-width:100%;white-space:normal;text-align:left}.contact-list dd .material-symbols-outlined{font-size:16px;vertical-align:middle}

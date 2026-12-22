@@ -20,7 +20,7 @@ def get(url):
     path.write_bytes(raw)
     return doc
 def valid(s):
-    return s and s.strip().lower() not in {'-', '–', '—', 'no disponible', 'none', 'null', '0.0 horas','0 horas'}
+    return s and s.strip().lower() not in {'-', '–', '—', 'no disponible', 'none', 'null', '0.0 horas','0 horas', '.', '- - -'}
 def lines(e):
     return [clean(html.fromstring('<div>'+p+'</div>')) for p in re.split(r'<br\s*/?>',html.tostring(e,encoding='unicode'),flags=re.I) if p.strip()]
 def contacts(box):
@@ -29,7 +29,15 @@ def contacts(box):
         for line in lines(p):
             if ':' in line:
                 label,value=line.split(':',1)
-                if valid(value): result.append({'label':label.strip(),'value':value.strip()})
+                if valid(value):
+                    contact={'label':label.strip(),'value':value.strip()}
+                    # Preserve the destination published alongside the contact, not a guessed social URL.
+                    for a in p.xpath('.//a[@href]'):
+                        if clean(a)==contact['value']:
+                            href=urljoin(BASE,a.get('href'))
+                            if href.startswith(('https://','http://')): contact['url']=href
+                            break
+                    result.append(contact)
     return result
 def detail(record,kind):
     doc=get(record['url'])
@@ -41,7 +49,27 @@ def detail(record,kind):
     if top: d['subtitle']=clean(top[0])
     if kind=='courses':
         paragraphs=[clean(p) for p in box.xpath('./p[contains(@class,"pb-4")]')]
-        d['description']=[p for p in paragraphs if valid(p) and not re.search(r'modalidad|inscripci[oó]n',p,re.I) or valid(p) and len(p)>160]
+        # The CMS nests rich text paragraphs in an outer <p>. HTML parsing
+        # closes that wrapper, leaving the real description in sibling nodes.
+        d['description']=[]
+        d['notices']=[]
+        for e in h[0].itersiblings():
+            if not isinstance(e.tag,str): continue
+            if e.tag=='a' and '/courses/academies/' in e.get('href',''): break
+            text=clean(e)
+            if re.match(r'^[-\s]*modalidad',text,re.I): break
+            if not valid(text): continue
+            if e.tag=='small': d['notices'].append(text)
+            else: d['description'].append(text)
+        if not d['description']: raise ValueError('Missing course description')
+        d['enrollmentLinks']=[]
+        for a in box.xpath('.//a[@href]'):
+            label=clean(a)
+            href=urljoin(record['url'],a.get('href'))
+            # A literal dash is a CMS placeholder, not an enrollment URL.
+            if re.search(r'inscrib|inscrip',label,re.I) and a.get('href').strip() not in ('','-','#') and href.startswith(('https://','http://')) and not href.rstrip('/').endswith('/-'):
+                if not any(l['url']==href for l in d['enrollmentLinks']):
+                    d['enrollmentLinks'].append({'name':label,'url':href})
         d['modality']=next((p.strip(' -–') for p in paragraphs if re.match(r'^[-\s]*modalidad',p,re.I)), '')
         d['enrollment']=next((p.lstrip('* ') for p in paragraphs if re.match(r'^\*?\s*para mayor informaci',p,re.I)), '')
         inst=box.xpath('.//a[contains(@href,"/courses/academies/")]/@href')

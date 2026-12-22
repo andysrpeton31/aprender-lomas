@@ -49,3 +49,17 @@ test("FAQ contains source answers and missing data stays conditional",()=>{
  assert.ok(Object.values(details.courses).some(c=>c.sections.some(s=>s.title.includes("Duración")&&/\d/.test(s.body))));
  assert.ok(Object.values(details.courses).some(c=>!c.sections.some(s=>s.title.includes("Duración")&&/\d/.test(s.body))));
 });
+test("all 526 course descriptions are present and source links are valid",()=>{
+ for(const c of catalogue.courses){
+  const d=details.courses[c.url];
+  assert.ok(d.description.length&&d.description.every(p=>typeof p==="string"&&p.trim().length>0),c.url);
+  assert.ok(d.institutionUrl&&details.institutions[d.institutionUrl],c.url);
+  for(const link of d.enrollmentLinks||[])assert.ok(/^https?:\/\//.test(link.url)&&!link.url.endsWith("/-"),c.url);
+  for(const contact of d.contacts)if(contact.url)assert.ok(/^https?:\/\//.test(contact.url),c.url);
+ }
+ const mushroom=catalogue.courses.find(c=>c.id==="cultivo-de-hongos-comestibles-actividades-agropecu");
+ assert.match(details.courses[mushroom.url].description.join(" "),/manejo de sustratos/);
+ assert.match(details.courses[mushroom.url].description.join(" "),/alto valor nutricional/);
+ assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Duración del estudio"&&/^\d+(?:[.,]\d+)? horas?$/.test(s.body))).length,393);
+ assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Requisitos mínimos de acceso")).length,488);
+});

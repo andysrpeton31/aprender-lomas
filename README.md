@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional editorial del sitio público de oferta educativa de Lomas de Zamora. **v0.2.0**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional editorial del sitio público de oferta educativa de Lomas de Zamora. **v0.2.1**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -15,7 +15,7 @@ npm run test:e2e
 React, TypeScript y Vite. El UI Kit MLZ de Andy se toma como referencia obligatoria de tokens, Geometria, controles y Material Symbols Outlined. Se usan componentes comunes, rutas de fragmento compartibles (compatibles con GitHub Pages sin servidor) y módulos condicionales.
  
 ## Datos y actualización
-Corte del 21/12/2026: 526 cursos únicos, 526 fichas de cursos, 26 áreas, 69 registros de instituciones y sedes con detalle (la portada oficial declara 56 instituciones), diez localidades con oferta, 53 marcadores geográficos y ocho preguntas frecuentes. Se incluyen las páginas públicas de Biblioteca Virtual, Tutoriales y Universidad. No se añaden datos ausentes; la carga horaria numérica solo se destaca si existe. Los estados pendientes que publica el origen se conservan, omitiendo marcadores vacíos como «- horas». Inscripciones se consultan con cada institución, según las fichas oficiales.
+Corte del 21/12/2026: 526 cursos únicos, 526 fichas de cursos con descripción íntegra (460 recuperadas en v0.2.1), 26 áreas, 69 registros de instituciones y sedes con detalle (la portada oficial declara 56 instituciones), diez localidades con oferta, 53 marcadores geográficos y ocho preguntas frecuentes. Se incluyen las páginas públicas de Biblioteca Virtual, Tutoriales y Universidad. No se añaden datos ausentes; la carga horaria numérica solo se destaca si existe. Los estados pendientes que publica el origen se conservan, omitiendo marcadores vacíos como «- horas». Inscripciones se consultan con cada institución, según las fichas oficiales; se conservan enlaces publicados cuando son válidos, excluyendo los marcadores de guion. También se mantienen los enlaces públicos de contacto y las relaciones con sedes y localidades. Las 526 descripciones coinciden con la exportación auditada del 21/12/2026.
 
 Actualización manual, revisable y limitada a contenido público:
 ```sh

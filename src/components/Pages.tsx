@@ -25,7 +25,7 @@ const names=[...new Set(data.courses.map(c=>c.institution))].sort((a,b)=>a.local
 const types=[...new Set(data.courses.map(c=>c.type).filter(Boolean))].sort();
 export function CataloguePage({params}:{params:URLSearchParams}){
  const [query,setQuery]=useState(params.get("q")||""),[area,setArea]=useState(params.get("area")||""),[institution,setInstitution]=useState(params.get("institucion")||""),[type,setType]=useState(params.get("tipo")||""),[locality,setLocality]=useState(params.get("localidad")||""),[page,setPage]=useState(1);
- const filtered=useMemo(()=>data.courses.filter(c=>(!area||c.category===area)&&(!institution||c.institution===institution)&&(!type||c.type===type)&&(!locality||localityCourses[locality]?.courses.includes(c.url))&&(!query||norm([c.name,c.category,c.institution,c.type].join(" ")).includes(norm(query.trim())))),[query,area,institution,type,locality]);
+ const filtered=useMemo(()=>data.courses.filter(c=>(!area||c.category===area)&&(!institution||c.institution===institution)&&(!type||c.type===type)&&(!locality||localityCourses[locality]?.courses.includes(c.url))&&(!query||norm([c.name,c.category,c.institution,c.type,...(details.courses[c.url]?.description||[])].join(" ")).includes(norm(query.trim())))),[query,area,institution,type,locality]);
  const pages=Math.max(1,Math.ceil(filtered.length/12));
  const change=(setter:(s:string)=>void)=>(value:string)=>{setter(value);setPage(1)};
  const clear=()=>{setQuery("");setArea("");setInstitution("");setType("");setLocality("");setPage(1)};
@@ -35,22 +35,30 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  <div className="results" id="resultados"><div className="results-heading"><h2>Oferta educativa</h2><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p></div>{filtered.length?<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>:<Empty title="No encontramos cursos" description="Probá con otro término o modificá los filtros."><Button variant="tertiary" onClick={clear}>Limpiar filtros</Button></Empty>}
  {pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button><span>Página {page} de {pages}</span><Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></section></>;
 }
+function contactUrl(c:Contact){
+ if(c.url&&/^https?:\/\//i.test(c.url))return c.url;
+ if(/^https?:\/\//i.test(c.value)&&!/\s/.test(c.value))return c.value;
+ return "";
+}
 function ContactList({contacts}:{contacts:Contact[]}){
- return <dl className="contact-list">{contacts.map((c,i)=><div key={c.label+i}><dt>{c.label}</dt><dd>{/e-?mail|correo/i.test(c.label)?<a href={"mailto:"+c.value}>{c.value}</a>:/tel[eé]fono/i.test(c.label)?<a href={"tel:"+c.value.replace(/[^+0-9]/g,"")}>{c.value}</a>:c.value}</dd></div>)}</dl>;
+ return <dl className="contact-list">{contacts.map((c,i)=><div key={c.label+i}><dt>{c.label}</dt><dd>{/e-?mail|correo/i.test(c.label)?<a href={"mailto:"+c.value}>{c.value}</a>:/tel[eé]fono/i.test(c.label)?<a href={"tel:"+c.value.replace(/[^+0-9]/g,"")}>{c.value}</a>:contactUrl(c)?<a href={contactUrl(c)}>{c.value} <Icon name="open_in_new"/></a>:c.value}</dd></div>)}</dl>;
 }
 export function CoursePage({id}:{id:string}){
  const c=data.courses.find(c=>c.id===id);if(!c)return <NotFound/>;
  const d=details.courses[c.url], inst=d?.institutionUrl;
+ const institution=inst?data.institutions.find(i=>i.url===inst):undefined;
+ const localities=Object.entries(localityCourses).filter(([,l])=>l.courses.includes(c.url)).map(([name])=>name);
  const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category).slice(0,3);
  const duration=d?.sections.find(s=>norm(s.title).includes("duracion") && /\d/.test(s.body));
  return <><PageTitle title={c.name} eyebrow={c.type} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category})}]}/>
  <section className="container section detail-layout"><div className="detail-main">
+ {!!d?.notices?.length&&<div className="notice"><Icon name="info"/><div>{d.notices.map((notice,i)=><p key={i}>{notice}</p>)}</div></div>}
  {d?.description.length>0&&<section className="detail-section"><h2>Acerca del curso</h2>{d.description.map((p,i)=><p key={i}>{p}</p>)}</section>}
  {(d?.modality||duration)&&<div className="facts">{d?.modality&&<div><Icon name="school"/><span>Modalidad<strong>{d.modality.replace(/^modalidad\s*:?\s*/i,"")}</strong></span></div>}{duration&&<div><Icon name="schedule"/><span>Duración<strong>{duration.body}</strong></span></div>}</div>}
  {!!d?.sections?.length&&<section className="detail-section"><h2>Información del curso</h2><Accordion items={d.sections}/></section>}
- {!d&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
- <section className="detail-section"><h2>Inscripción</h2><p>{d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p><a className="text-link" href={c.url}>Consultar ficha oficial <Icon name="open_in_new"/></a></section>
- </div><aside className="side-card"><h2>Institución</h2><h3>{c.institution}</h3>{d?.contacts?.length>0&&<ContactList contacts={d.contacts}/>}
+ {!d?.description.length&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
+ <section className="detail-section"><h2>Inscripción</h2><p>{d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>{!!d?.enrollmentLinks?.length&&<div className="enrollment-links">{d.enrollmentLinks.map(l=><Action key={l.url} href={l.url} variant="tertiary">Consultar enlace de inscripción <Icon name="open_in_new"/></Action>)}</div>}<a className="text-link" href={c.url}>Consultar ficha oficial <Icon name="open_in_new"/></a></section>
+ </div><aside className="side-card"><h2>Institución</h2><h3>{institution?.name||c.institution}</h3>{localities.length>0&&<div><span className="category-label">Localidad{localities.length>1?"es":""}</span><p>{localities.map((name,i)=><span key={name}>{i>0?", ":""}<a href={catalog({localidad:name})}>{name}</a></span>)}</p></div>}{d?.contacts?.length>0&&<ContactList contacts={d.contacts}/>}
  {inst&&<Action variant="tertiary" href={institutionRoute(inst)}>Ver institución <Icon name="arrow_forward"/></Action>}
  <a href={catalog({institucion:c.institution})} className="text-link">Ver otros cursos de esta institución</a></aside></section>
  {related.length>0&&<section className="course-section"><div className="container section"><div className="section-head"><h2>Más cursos de esta área</h2></div><div className="course-grid">{related.map(o=><CourseCard key={o.url} course={o}/>)}</div><div className="center"><Action variant="tertiary" href={catalog({area:c.category})}>Ver todos los cursos del área <Icon name="arrow_forward"/></Action></div></div></section>}</>;
@@ -75,7 +83,7 @@ export function InstitutionPage({id}:{id:string}){
  const d=details.institutions[i.url], loc=data.locations.filter(l=>l.url===i.url), courses=data.courses.filter(c=>d?.courseUrls.includes(c.url)||details.courses[c.url]?.institutionUrl===i.url);
  const [area,setArea]=useState("");
  const categories=[...new Set(courses.map(c=>c.category))];
- return <><PageTitle title={d?.name||i.name} eyebrow={d?.subtitle||loc[0]?.locality} crumbs={[{label:"Instituciones",href:"#/instituciones"}]}/>
+ return <><PageTitle title={i.name} eyebrow={d?.subtitle||loc[0]?.locality} crumbs={[{label:"Instituciones",href:"#/instituciones"}]}/>
  <section className="container section directory-map"><div className="detail-main"><h2>Datos de contacto</h2>{d?.contacts.length?<ContactList contacts={d.contacts}/>:loc.length?<p>{loc[0].address}</p>:<p>Información de contacto no disponible.</p>}<a className="text-link" href={i.url}>Consultar ficha oficial <Icon name="open_in_new"/></a></div>{loc.length>0&&<InstitutionMap locations={loc}/>}</section>
  <section className="course-section"><div className="container section"><div className="section-head"><div><h2>Oferta educativa</h2><p>{courses.length} cursos en el catálogo</p></div><Select label="Área temática" value={area} change={setArea} options={categories} placeholder="Todas las áreas"/></div><div className="course-grid">{courses.filter(c=>!area||c.category===area).map(c=><CourseCard key={c.url} course={c}/>)}</div>{!courses.length&&<Empty title="No hay cursos publicados" description="Consultá a la institución para conocer su oferta actual."/>}</div></section></>;
 }

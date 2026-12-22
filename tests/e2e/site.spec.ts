@@ -22,7 +22,7 @@ test('course search, accordion, internal institution and missing route',async({p
  await page.locator('summary').filter({hasText:'Duración del estudio'}).click();
  await expect(page.locator('details[open]').getByText('30.0 horas',{exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Centro de Educación Agraria (CEA) N° 4',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Centro de Educación Agraria (CEA) N° 4 Principal',exact:true})).toBeVisible();
  await page.goto('/#/cursos/no-existe',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('heading',{name:'Página no encontrada'})).toBeVisible();
 });
@@ -32,4 +32,16 @@ test('search empty state and filter reset',async({page})=>{
  await expect(page.getByRole('heading',{name:'No encontramos cursos'})).toBeVisible();
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();
  await expect(page.getByText('526 cursos encontrados')).toBeVisible();
+});
+test('recovered course description, requirements and institution data',async({page})=>{
+ await page.goto('/#/cursos/cultivo-de-hongos-comestibles-actividades-agropecu',{waitUntil:'domcontentloaded'});
+ await expect(page.getByRole('heading',{name:'Acerca del curso'})).toBeVisible();
+ await expect(page.getByText(/manejo de sustratos/)).toBeVisible();
+ await expect(page.getByText(/alto valor nutricional/)).toBeVisible();
+ await page.getByText('Requisitos mínimos de acceso',{exact:true}).click();
+ await expect(page.getByText('Primaria ó EGB Terminada.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'cfl411'})).toHaveAttribute('href','https://www.instagram.com/cfl411');
+ await page.getByRole('link',{name:'Ver institución',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Datos de contacto'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Cultivo de Hongos Comestibles - 2026',exact:true})).toBeVisible();
 });
