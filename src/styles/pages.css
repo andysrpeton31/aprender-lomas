@@ -157,3 +157,26 @@
 .address-map-preview .map,.institution-detail .address-map-preview .map{position:absolute;inset:0;height:100%;width:100%}
 @media(max-width:720px){.address-map-preview{min-height:112px}.address-copy{padding:10px}}
 @media(max-width:360px){.address-card.has-map{gap:0}.address-card.has-map .address-copy{padding-right:10px}.address-map-preview{min-height:120px}}
+
+/* Shared bottom sheet: intrinsic height, one scrolling region and pinned actions. */
+.filter-sheet{width:min(100%,560px);margin-inline:auto;height:auto;max-height:calc(min(85dvh,750px) + var(--sheet-stretch,0px));transition:max-height .26s cubic-bezier(.22,.8,.3,1),transform .26s cubic-bezier(.22,.8,.3,1)}
+.filter-sheet-content{flex:0 1 auto;touch-action:pan-y;padding:8px 16px calc(16px + var(--sheet-stretch,0px));transition:padding-bottom .26s cubic-bezier(.22,.8,.3,1);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.filter-sheet.dragging .filter-sheet-content{transition:none}
+.filter-sheet-heading{flex:none;border-bottom:1px solid var(--site-divider)}
+.filter-sheet .choice-options,.filter-sheet .filter-control.inline .choice-options{max-height:none;overflow:visible}
+.filter-sheet .choice-option{font-size:16px}
+.filter-close{width:40px;height:40px}.filter-close:hover{background:var(--primary-100)}
+.filter-sheet-footer .button{flex:1}.filter-sheet-footer .button.primary{flex:1}
+.mobile-filter-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.mobile-filter-row .button{width:100%;font-size:14px;padding-inline:8px;justify-self:stretch;gap:4px;white-space:normal;line-height:18px}
+.mobile-filter-row .filter-trigger{height:100%;font-size:14px;min-height:48px;padding-inline:10px}
+.mobile-filter-row .filter-symbol{width:20px;height:20px}
+.requirement-detail{display:block;font-size:14px;line-height:20px;color:var(--site-muted);margin-top:4px}
+.contact-actions{gap:8px}
+.contact-actions dd{margin:0}
+.contact-actions dt:not(.sr-only){margin-bottom:2px}
+.contact-actions .contact-action{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;padding:8px 10px;margin-left:-10px;min-height:40px;border-radius:var(--radius-lg);font-weight:500;text-decoration:none}
+.contact-actions .contact-action:hover{background:var(--primary-100);text-decoration:underline}
+.contact-action img,.contact-action .svg-icon{width:20px;height:20px;flex:none;color:var(--site-action)}
+.contact-action img{filter:invert(31%) sepia(25%) saturate(1845%) hue-rotate(162deg)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -42,8 +42,8 @@ test('recovered course description, requirements and institution data',async({pa
  await expect(page.getByText(/manejo de sustratos/)).toBeVisible();
  await expect(page.getByText(/alto valor nutricional/)).toBeVisible();
  await expect(page.getByRole('heading',{name:'Requisitos mínimos de acceso'})).toBeVisible();
- await expect(page.getByText('Primaria ó EGB Terminada.',{exact:true})).toBeVisible();
- await expect(page.getByRole('link',{name:'@cfl411',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
+ await expect(page.getByText('Primaria o EGB completa',{exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Datos de contacto'})).toBeVisible();
  await expect(page.getByRole('link',{name:'Cultivo de Hongos Comestibles - 2026',exact:true})).toBeVisible();
@@ -142,11 +142,11 @@ test('desktop custom multi-select combines filters and exposes removable active 
  const area=page.getByRole('button',{name:'Área temática',exact:true});await area.click();
  await page.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
  await page.getByRole('checkbox',{name:'Informática',exact:true}).check();
- await expect(area).toContainText('2 seleccionadas');await page.getByRole('button',{name:'Listo',exact:true}).click();
+ await page.getByRole('button',{name:'Confirmar',exact:true}).click();await expect(area).toContainText('2 seleccionadas');
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toBeVisible();
  await page.getByRole('button',{name:'Localidad',exact:true}).click();
- await page.getByRole('radio',{name:'Banfield',exact:true}).click();
+ await page.getByRole('radio',{name:'Banfield',exact:true}).click();await page.getByRole('button',{name:'Confirmar',exact:true}).click();
  await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
  await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
  await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
@@ -159,21 +159,21 @@ test('desktop custom multi-select combines filters and exposes removable active 
 test('mobile filters drawer applies selections, cancels drafts and follows a drag',async({page})=>{
  await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos');
  await expect(page.locator('.filter-sidebar')).toHaveCount(0);
- await page.getByRole('button',{name:'Filtros',exact:true}).click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
+ await page.getByRole('button',{name:'Todos los filtros',exact:true}).click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
  await expect(drawer).toBeVisible();await drawer.getByRole('button',{name:'Área temática',exact:true}).click();
  await drawer.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
  await drawer.getByRole('checkbox',{name:'Informática',exact:true}).check();
  await drawer.getByRole('button',{name:'Localidad',exact:true}).click();
  await drawer.getByRole('radio',{name:'Banfield',exact:true}).check();
  await drawer.getByRole('button',{name:/Ver resultados/}).click();
- await expect(drawer).toHaveCount(0);await expect(page.getByRole('button',{name:'Filtros (3)'})).toBeVisible();
- await page.getByRole('button',{name:'Filtros (3)'}).click();await expect(drawer).toBeVisible();
+ await expect(drawer).toHaveCount(0);await expect(page.getByRole('button',{name:'Todos los filtros (3)'})).toBeVisible();
+ await page.getByRole('button',{name:'Todos los filtros (3)'}).click();await expect(drawer).toBeVisible();
  const handle=drawer.getByRole('button',{name:'Deslizá hacia abajo para cerrar'});await expect(handle).toBeVisible();
  await page.waitForTimeout(300);const b=await handle.boundingBox();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2);
  await page.mouse.down();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+90,{steps:5});
  expect(await drawer.evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(180);
  await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+220,{steps:4});await page.mouse.up();await expect(drawer).toHaveCount(0);
- await expect(page.getByRole('button',{name:'Filtros (3)'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Todos los filtros (3)'})).toBeVisible();
 });
 
 test('icon masks render actual glyphs, dropdown hover shades entire option, footer has both marks',async({page})=>{
@@ -206,8 +206,22 @@ test('directory split, selection, popup and single locality filter',async({page}
  await page.locator('.directory-map-button').first().click();
  const popup=page.locator('.institution-map-popup');await expect(popup).toBeVisible();await expect(popup.getByRole('link',{name:'Ver institución'})).toBeVisible();
  const close=popup.getByRole('button',{name:'Cerrar detalle del mapa'});await close.hover();expect(await close.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgb(255, 255, 255)');await close.click();await expect(popup).toHaveCount(0);
- await page.getByRole('button',{name:'Localidad',exact:true}).click();await page.getByRole('radio',{name:'Banfield',exact:true}).click();
+ await page.getByRole('button',{name:'Localidad',exact:true}).click();await page.getByRole('radio',{name:'Banfield',exact:true}).click();await page.getByRole('button',{name:'Confirmar',exact:true}).click();
  await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
  expect(await page.locator('.directory-entry').count()).toBeLessThan(69);
  await page.getByRole('button',{name:'Localidad',exact:true}).click();await expect(page.getByRole('radio',{name:'Banfield',exact:true})).toBeChecked();await expect(page.getByRole('checkbox')).toHaveCount(0);
+});
+
+test('short and long sheets fit content and keep actions pinned; catalogue suggests only courses',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/#/cursos');
+ const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('cocina');
+ await expect(page.getByRole('option').first()).toBeVisible();for(const option of await page.getByRole('option').all())await expect(option).toContainText('Curso');
+ await search.press('Escape');await page.getByRole('button',{name:'Todos los filtros',exact:true}).click();
+ const drawer=page.getByRole('dialog');await expect(drawer).toBeVisible();await page.waitForTimeout(300);
+ const short=await drawer.boundingBox();expect(short!.height).toBeLessThan(844*.85);
+ await drawer.getByRole('button',{name:'Institución',exact:true}).click();await page.waitForTimeout(300);
+ const content=drawer.locator('.filter-sheet-content'),footer=drawer.locator('.filter-sheet-footer');const before=await footer.boundingBox();
+ await content.evaluate(el=>el.scrollTop=el.scrollHeight);expect(await content.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ const after=await footer.boundingBox();expect(after!.y).toBeCloseTo(before!.y,0);
+ await drawer.getByRole('button',{name:'Cerrar',exact:true}).click();await expect(drawer).toHaveCount(0);
 });

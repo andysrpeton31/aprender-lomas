@@ -1,7 +1,9 @@
+import instagramLogo from "../assets/social-instagram.svg";
+import facebookLogo from "../assets/social-facebook.svg";
 import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
 import {Autocomplete} from "./Autocomplete";
-import {allSearchEntries,directoryEntries,courseSearch,directoryMatches} from "../data/searchIndex";
+import {courseEntries,directoryEntries,courseSearch,directoryMatches} from "../data/searchIndex";
 import InstitutionMap from "./InstitutionMap";
 import {data,details,localityCourses} from "../data/content";
 import type {Course,Contact,Institution,Category,DetailSection} from "../data/types";
@@ -29,7 +31,7 @@ function InstitutionPhoto({institutionUrl}:{institutionUrl?:string}){
  return <figure className="institution-photo"><img loading="lazy" src={asset(filename)} alt=""/><figcaption>Imagen ilustrativa</figcaption></figure>;
 }
 export function InstitutionCard({institution:i,compact=false}:{institution:Institution;compact?:boolean}){
- const d=details.institutions[i.url];return <article className={"institution-card"+(compact?" compact":"")}><InstitutionPhoto institutionUrl={i.url}/><div className="institution-card-content"><h3><a className="card-heading" href={institutionRoute(i)}>{d?.name||i.name}</a></h3><p className="category-label">{localityOf(i)}</p>{!compact&&i.name!==d?.name&&<p className="course-type">{i.name}</p>}<a className="text-link" href={institutionRoute(i)}>Ver institución</a></div></article>;
+ const d=details.institutions[i.url];return <article className={"institution-card"+(compact?" compact":"")}><InstitutionPhoto institutionUrl={i.url}/><div className="institution-card-content"><h3><a className="card-heading" href={institutionRoute(i)}>{d?.name||i.name}</a></h3>{!compact&&i.name!==d?.name&&<p className="course-type">{i.name}</p>}<a className="text-link" href={institutionRoute(i)}>Ver institución</a></div></article>;
 }
 export function PageTitle({crumbs,title,description,eyebrow}:{crumbs?:{label:string;href:string}[];title:string;description?:string;eyebrow?:string}){
  return <section className="page-intro"><div className="container"><nav className="breadcrumbs" aria-label="Ruta de navegación"><a href="#/">Inicio</a>{crumbs?.map(c=><span key={c.href}><Icon name="chevron_right"/><a href={c.href} title={c.label}>{c.label}</a></span>)}<span><Icon name="chevron_right"/><span aria-current="page" title={title}>{title}</span></span></nav><h1>{title}</h1>{eyebrow&&<p className="category-label">{eyebrow}</p>}{description&&<p className="intro-description">{description}</p>}</div></section>;
@@ -69,17 +71,22 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const changeFilters=(next:CourseFilters)=>{setFilters(next);setPage(1)};
  const clear=()=>{setQuery("");changeFilters(emptyFilters())};
  const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
- const search=<div className="field"><span>Buscar curso</span><Autocomplete value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={allSearchEntries} label="Buscar por curso o tema" placeholder="Nombre del curso"/></div>;
+ const search=<div className="field"><span>Buscar curso</span><Autocomplete value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={courseEntries} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
  const heading=filters.area.length===1?filters.area[0]:"Cursos";
  return <><PageTitle title={heading} crumbs={heading!=="Cursos"?[{label:"Cursos",href:catalog()}]:undefined} description="Encontrá cursos y propuestas de formación en Lomas de Zamora."/>
  <section className="container section catalogue-layout">
  {!compact&&<aside className="filter-sidebar"><h2>Filtrar cursos</h2>{search}<CourseFilterControls filters={filters} onChange={changeFilters}/><Button variant="tertiary" onClick={clear}>Limpiar filtros</Button></aside>}
  <div className="results" id="resultados">
- {compact&&<div className="mobile-filter-toolbar">{search}<Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/> Filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button>{(filterCount(filters)>0||query)&&<button className="filter-reset-link" onClick={clear}>Limpiar filtros</button>}</div>}
+ {compact&&<div className="mobile-filter-toolbar">{search}<div className="mobile-filter-row"><FilterDropdown compact label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Todas las áreas" multi/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/>Todos los filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div>{(filterCount(filters)>0||query)&&<button className="filter-reset-link" onClick={clear}>Limpiar filtros</button>}</div>}
  <ActiveFilters filters={filters} onChange={changeFilters}/>
  <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p></div>{filtered.length?<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>:<Empty title="No encontramos cursos" description="Probá con otros filtros o cambiá tu búsqueda."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
  {pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></section>
  {compact&&draft&&<FilterSheet onClose={()=>setDraft(null)} onClear={()=>setDraft(emptyFilters())} onApply={()=>{changeFilters(draft);setDraft(null)}} count={draftCount}><CourseFilterControls filters={draft} onChange={setDraft} inline/></FilterSheet>}</>;
+}
+function addressWithLocality(address:string|undefined,locations:{locality?:string;address?:string}[]){
+ if(!address)return undefined;
+ const locality=locations.find(l=>l.address===address)?.locality||(locations.length===1?locations[0].locality:undefined);
+ return locality&&!norm(address).includes(norm(locality))?address+" · "+locality:address;
 }
 function contactUrl(c:Contact){
  if(c.url&&/^https?:\/\//i.test(c.url))return c.url;
@@ -87,22 +94,24 @@ function contactUrl(c:Contact){
  return "";
 }
 function ContactList({contacts}:{contacts:Contact[]}){
- return <dl className="contact-list">{contacts.map((c,i)=>{
- const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono/i.test(c.label),isInstagram=/instagram/i.test(c.label);
+ return <dl className="contact-list contact-actions">{contacts.map((c,i)=>{
+ const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label);
  const digits=c.value.replace(/[^0-9]/g,"");
  const tel=digits.startsWith("54")?("+"+digits):("+54"+digits.replace(/^0/,""));
  const handle=c.value.replace(/^@/,"").replace(/^https?:\/\/(?:www\.)?instagram\.com\//i,"").replace(/\/$/,"");
- const url=isMail?(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value)?"mailto:"+c.value:""):isPhone?(digits.length>=8?"tel:"+tel:""):isInstagram?(/^[a-z0-9._]+$/i.test(handle)?contactUrl(c)||"https://www.instagram.com/"+handle:""):contactUrl(c);
- return <div key={c.label+i}><dt>{c.label}</dt><dd>{url?<a href={url}>{isInstagram?"@"+handle:c.value}</a>:c.value}</dd></div>;
+ const url=isMail?(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value.trim())?"mailto:"+c.value.trim():""):isPhone?(digits.length>=8?"tel:"+tel:""):isInstagram?contactUrl(c)||(/^[a-z0-9._]+$/i.test(handle)?"https://www.instagram.com/"+handle:""):isFacebook?contactUrl(c)||(/^[a-z0-9.]+$/i.test(c.value)?"https://www.facebook.com/"+c.value:""):contactUrl(c);
+ const social=isInstagram||isFacebook;
+ const text=isInstagram?"Instagram":isFacebook?"Facebook":isMail?"Envíanos un correo electrónico":c.value;
+ return <div key={c.label+i} className="contact-row">{!social&&!isMail&&<dt>{c.label}</dt>}{(social||isMail)&&<dt className="sr-only">{c.label}</dt>}<dd>{url?<a href={url} className="contact-action" {...(social?{target:"_blank",rel:"noopener noreferrer"}:{})}>{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:isMail?<Icon name="mail"/>:isPhone?<Icon name="call"/>:null}<span>{text}</span></a>:c.value}</dd></div>;
  })}</dl>;
 }
 export function CoursePage({id}:{id:string}){
  const c=data.courses.find(c=>c.id===id);if(!c)return <NotFound/>;
  const d=details.courses[c.url], inst=d?.institutionUrl;
  const locations=data.locations.filter(l=>l.url===inst);
- const address=d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||(locations.length===1?locations[0].address:undefined);
+ const address=addressWithLocality(d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||(locations.length===1?locations[0].address:undefined),locations);
  const institution=inst?data.institutions.find(i=>i.url===inst):undefined;
- const localities=Object.entries(localityCourses).filter(([,l])=>l.courses.includes(c.url)).map(([name])=>name);
+
  const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category).slice(0,3);
   return <><PageTitle title={c.name} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category})}]}/>
  <section className="container section detail-layout"><div className="detail-main"><p className="course-type">{c.type}</p>
@@ -112,7 +121,7 @@ export function CoursePage({id}:{id:string}){
  {d?.sections?.filter(s=>!norm(s.title).includes("duracion")||/\d/.test(s.body)).map((s,i)=><section key={s.title+i} className="detail-section"><h2>{s.title}</h2>{norm(s.title).includes("requisitos")?<RequirementList body={s.body}/>:<p>{s.body}</p>}</section>)}
  {!d?.description.length&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
  <section className="detail-section"><h2>Inscripción</h2><p>{d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>{!!d?.enrollmentLinks?.length&&<div className="enrollment-links">{d.enrollmentLinks.map(l=><Action key={l.url} href={l.url} variant="tertiary">Consultar enlace de inscripción</Action>)}</div>}</section>
- </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{localities.length>0&&<div><span className="category-label">Localidad{localities.length>1?"es":""}</span><p>{localities.map((name,i)=><span key={name}>{i>0?", ":""}<a href={catalog({localidad:name})}>{name}</a></span>)}</p></div>}{address&&<AddressCard address={address} locations={locations}/>}
+ </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{address&&<AddressCard address={address} locations={locations}/>}
  {d?.contacts?.some(c=>!/direcci[oó]n/i.test(c.label))&&<ContactList contacts={d.contacts.filter(c=>!/direcci[oó]n/i.test(c.label))}/>}
  {inst&&<Action href={institutionRoute(inst)}>Ver institución</Action>}
  </aside></section>
@@ -148,10 +157,10 @@ export function InstitutionPage({id}:{id:string}){
  const i=data.institutions.find(x=>x.url.split("/").at(-1)===id);if(!i)return <NotFound/>;
  const d=details.institutions[i.url], loc=data.locations.filter(l=>l.url===i.url), courses=data.courses.filter(c=>d?.courseUrls.includes(c.url)||details.courses[c.url]?.institutionUrl===i.url);
  const [area,setArea]=useState<string[]>([]);
- const address=d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||loc[0]?.address;
+ const address=addressWithLocality(d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||loc[0]?.address,loc);
  const contactList=d?.contacts.filter(c=>!/direcci[oó]n/i.test(c.label))||[];
  const categories=[...new Set(courses.map(c=>c.category))];
- return <><PageTitle title={i.name} eyebrow={d?.subtitle||loc[0]?.locality} crumbs={[{label:"Instituciones",href:"#/instituciones"}]}/>
+ return <><PageTitle title={i.name} crumbs={[{label:"Instituciones",href:"#/instituciones"}]}/>
  <section className="container section institution-detail"><div className="detail-main"><InstitutionPhoto institutionUrl={i.url}/><h2>Datos de contacto</h2>{contactList.length?<ContactList contacts={contactList}/>:!address?<p>Información de contacto no disponible.</p>:null}</div>{address&&<AddressCard address={address} locations={loc}/>}</section>
  <section className="course-section"><div className="container section"><div className="section-head"><div><h2>Cursos de esta institución</h2><p>{courses.length} cursos en el catálogo</p></div><FilterDropdown label="Área temática" values={area} onChange={setArea} options={categories} placeholder="Todas las áreas" multi/></div><div className="course-grid two-columns">{courses.filter(c=>!area.length||area.includes(c.category)).map(c=><CourseCard key={c.url} course={c}/>)}</div>{!courses.length&&<Empty title="No hay cursos publicados" description="Consultá a la institución para conocer su oferta actual."/>}</div></section></>;
 }

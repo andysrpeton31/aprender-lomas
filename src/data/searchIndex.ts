@@ -10,7 +10,7 @@ const institutionEntries:SearchEntry[]=data.institutions.map(i=>{
  const d=details.institutions[i.url];
  return {id:"institution:"+i.url,kind:"institution",title:i.name,subtitle:loc?.locality||d?.subtitle,href:institutionRoute(i),aliases:[d?.name||"",loc?.name||"",loc?.address||""]};
 });
-const courseEntries:SearchEntry[]=data.courses.map(c=>({id:"course:"+c.id,kind:"course",title:c.name,subtitle:c.institution,href:courseRoute(c)}));
+export const courseEntries:SearchEntry[]=data.courses.map(c=>({id:"course:"+c.id,kind:"course",title:c.name,subtitle:c.institution,href:courseRoute(c)}));
 export const directoryEntries=[...localityEntries,...institutionEntries];
 export const allSearchEntries=[...categoryEntries,...directoryEntries,...courseEntries];
 const localitiesByCourse=new Map<string,string[]>();

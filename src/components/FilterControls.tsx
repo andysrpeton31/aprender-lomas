@@ -30,35 +30,35 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,onDon
   </div>
  </div>
 }
-export function FilterDropdown(props:ChoicesProps&{inline?:boolean}){
- const {label,values,placeholder,inline=false,multi=false}=props,[open,setOpen]=useState(false);
- const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
- useEffect(()=>{if(!open||inline)return;const outside=(e:PointerEvent)=>{if(!root.current?.contains(e.target as Node))setOpen(false)};const key=(e:KeyboardEvent)=>{if(e.key==="Escape"&&root.current?.contains(document.activeElement)){e.stopPropagation();setOpen(false);trigger.current?.focus()}};document.addEventListener("pointerdown",outside);document.addEventListener("keydown",key);return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",key)}},[open,inline]);
- return <div className={"filter-control"+(inline?" inline":"")} ref={root} onBlur={e=>{if(!inline&&!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
+export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:boolean}){
+ const {label,values,placeholder,inline=false,multi=false,compact=false}=props,[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]);
+ const id=useId();
+ const triggerText=compact?label+(values.length?" ("+values.length+")":""):values.length?(multi&&values.length>1?values.length+" seleccionadas":values[0]):placeholder;
+ return <div className={"filter-control"+(inline?" inline":"")}>
   {inline?<><button type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-expanded={open} aria-label={label} onClick={()=>setOpen(v=>!v)}><span>{label}{values.length?" ("+values.length+")":""}</span><FilterIcon name="chevron"/></button>{open&&<ChoiceList {...props}/>}</>:<>
-   <span className="filter-label" id={id}>{label}</span>
-   <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-labelledby={id} aria-expanded={open} aria-controls={open?id+"-options":undefined} onClick={()=>setOpen(v=>!v)}>
-    <span>{values.length?(multi&&values.length>1?values.length+" seleccionadas":values[0]):placeholder}</span><FilterIcon name="chevron"/>
+   {!compact&&<span className="filter-label" id={id}>{label}</span>}
+   <button type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setDraft([...values]);setOpen(true)}}>
+    <span>{triggerText}</span><FilterIcon name="chevron"/>
    </button>
-   {open&&<div className="filter-menu" id={id+"-options"}><ChoiceList {...props} onDone={()=>{setOpen(false);trigger.current?.focus()}}/>{multi&&<div className="filter-menu-actions"><button type="button" onClick={()=>props.onChange([])}>Limpiar</button><button type="button" onClick={()=>{setOpen(false);trigger.current?.focus()}}>Listo</button></div>}</div>}
+   {open&&<FilterSheet title={label} onClose={()=>setOpen(false)} onClear={()=>setDraft([])} onApply={()=>{props.onChange(draft);setOpen(false)}}><ChoiceList {...props} values={draft} onChange={setDraft}/></FilterSheet>}
   </>}
  </div>
 }
-export function FilterSheet({children,onClose,onApply,onClear,count}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count:number}){
+export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtrar cursos"}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count?:number;title?:string}){
  const sheet=useRef<HTMLDivElement>(null),grab=useRef<HTMLButtonElement>(null),gesture=useRef<{y:number;id:number;height:number;time:number}|null>(null),id=useId();
  const [motion,setMotion]=useState({offset:0,stretch:0,drag:false});
  const closeRef=useRef(onClose);closeRef.current=onClose;
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null,overflow=document.body.style.overflow;document.body.style.overflow="hidden";grab.current?.focus({preventScroll:true});const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();closeRef.current();return}if(e.key==="Tab"){const nodes=[...sheet.current?.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled])")||[]];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener("keydown",key);return()=>{document.body.style.overflow=overflow;document.removeEventListener("keydown",key);previous?.focus({preventScroll:true})}},[]);
  const start=(e:ReactPointerEvent<HTMLButtonElement>)=>{if(e.button!==0&&e.pointerType==="mouse")return;gesture.current={y:e.clientY,id:e.pointerId,height:sheet.current?.offsetHeight||500,time:performance.now()};e.currentTarget.setPointerCapture(e.pointerId);setMotion({offset:0,stretch:0,drag:true});e.preventDefault()};
- const move=(e:ReactPointerEvent<HTMLButtonElement>)=>{const g=gesture.current;if(!g||g.id!==e.pointerId)return;const dy=e.clientY-g.y;setMotion({offset:Math.max(0,dy),stretch:dy<0?Math.min(40,-dy*.3):0,drag:true});e.preventDefault()};
+ const move=(e:ReactPointerEvent<HTMLButtonElement>)=>{const g=gesture.current;if(!g||g.id!==e.pointerId)return;const dy=e.clientY-g.y;setMotion({offset:Math.max(0,dy),stretch:dy<0?34*(1-Math.exp(dy/76)):0,drag:true});e.preventDefault()};
  const end=(e:ReactPointerEvent<HTMLButtonElement>,cancel=false)=>{const g=gesture.current;if(!g||g.id!==e.pointerId)return;gesture.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);const dy=e.clientY-g.y;if(!cancel&&(dy>Math.min(160,g.height*.24)||dy>60&&dy/Math.max(1,performance.now()-g.time)>.7))onClose();else setMotion({offset:0,stretch:0,drag:false});e.preventDefault()};
  return createPortal(<div className="filter-sheet-layer">
-  <button type="button" className="filter-scrim" tabIndex={-1} aria-label="Cerrar filtros" onClick={onClose} style={{opacity:.44*Math.max(0,1-motion.offset/600)}}/>
+  <button type="button" className="filter-scrim" tabIndex={-1} aria-label="Cerrar selector" onClick={onClose} style={{opacity:.44*Math.max(0,1-motion.offset/600)}}/>
   <div ref={sheet} role="dialog" aria-modal="true" aria-labelledby={id} className={"filter-sheet"+(motion.drag?" dragging":"")} style={{"--sheet-offset":motion.offset+"px","--sheet-stretch":motion.stretch+"px"} as CSSProperties}>
    <button ref={grab} type="button" className="sheet-grab" aria-label="Deslizá hacia abajo para cerrar" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={e=>end(e,true)} onClick={e=>{if(e.detail===0)onClose()}}><span/></button>
-   <div className="filter-sheet-heading"><h2 id={id}>Filtrar cursos</h2><button type="button" className="filter-close" aria-label="Cerrar" onClick={onClose}><FilterIcon name="close"/></button></div>
+   <div className="filter-sheet-heading"><h2 id={id}>{title}</h2><button type="button" className="filter-close" aria-label="Cerrar" onClick={onClose}><FilterIcon name="close"/></button></div>
    <div className="filter-sheet-content">{children}</div>
-   <div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button onClick={onApply}>Ver resultados ({count})</Button></div>
+   <div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button onClick={onApply}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>
   </div>
  </div>,document.body)
 }

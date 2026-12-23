@@ -5,7 +5,7 @@ import InstitutionMap from "./InstitutionMap";
 const canonical=(address:string)=>normalizeSearch(address.replace(/n\s*[º°]/gi,""));
 export function AddressCard({address,locations}:{address:string;locations:Location[]}){
  // Only plot a published coordinate for the same address; never approximate a missing location.
- const match=locations.find(l=>l.address&&canonical(l.address)===canonical(address));
+ const match=locations.find(l=>l.address&&(canonical(l.address)===canonical(address)||!!l.locality&&canonical(l.address+" · "+l.locality)===canonical(address)));
  const mapLocations=useMemo(()=>match?[match]:[],[match]);
  const href=match?`https://www.openstreetmap.org/?mlat=${match.lat}&mlon=${match.lng}#map=16/${match.lat}/${match.lng}`:
   "https://www.openstreetmap.org/search?query="+encodeURIComponent(address+", Buenos Aires, Argentina");

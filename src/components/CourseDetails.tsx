@@ -11,7 +11,10 @@ import person from "../assets/ui-person.svg";
 import medical_services from "../assets/ui-medical_services.svg";
 import computer from "../assets/ui-computer.svg";
 import fact_check from "../assets/ui-fact_check.svg";
-const icons:Record<RequirementIcon,string>={wifi,smartphone,videocam,mail,school,badge,person,medical_services,computer,fact_check};
+import description from "../assets/ui-description.svg";
+import photo_camera from "../assets/ui-photo_camera.svg";
+import vaccines from "../assets/ui-vaccines.svg";
+const icons:Record<RequirementIcon,string>={wifi,smartphone,videocam,mail,school,badge,person,medical_services,computer,fact_check,description,photo_camera,vaccines};
 export function CourseDescription({paragraphs}:{paragraphs:string[]}){
  const [expanded,setExpanded]=useState(false),[overflow,setOverflow]=useState(false),ref=useRef<HTMLParagraphElement>(null),id=useId();
  useEffect(()=>{if(expanded)return;const el=ref.current;if(!el)return;const measure=()=>setOverflow(el.scrollHeight>el.clientHeight+1);const observer=new ResizeObserver(measure);observer.observe(el);measure();document.fonts?.ready.then(measure);return()=>observer.disconnect()},[expanded,paragraphs]);
@@ -19,5 +22,5 @@ export function CourseDescription({paragraphs}:{paragraphs:string[]}){
 }
 export function RequirementList({body}:{body:string}){
  const {intro,items}=parseRequirements(body);
- return <>{intro&&<p>{intro}</p>}<ul className="requirements-list">{items.map((item,i)=><li key={i}><span className="requirement-icon" aria-hidden="true" style={iconMask(icons[item.icon])}/><span>{item.text}</span></li>)}</ul></>
+ return <>{intro&&<p>{intro}</p>}<ul className="requirements-list">{items.map((item,i)=><li key={i}><span className="requirement-icon" aria-hidden="true" style={iconMask(icons[item.icon])}/><span>{item.text}{item.detail&&<small className="requirement-detail">{item.detail}</small>}</span></li>)}</ul></>
 }

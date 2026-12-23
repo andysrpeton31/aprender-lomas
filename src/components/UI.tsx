@@ -8,7 +8,9 @@ import info from "../assets/ui-info.svg";
 import close from "../assets/ui-close.svg";
 import mail from "../assets/ui-mail.svg";
 import search_off from "../assets/search-search_off.svg";
-const materialIcons:Record<string,string>={arrow_forward,chevron_right,chevron_left,expand_more,info,close,mail,search_off};
+import call from "../assets/ui-call.svg";
+import menu from "../assets/ui-menu.svg";
+const materialIcons:Record<string,string>={arrow_forward,chevron_right,chevron_left,expand_more,info,close,mail,search_off,call,menu};
 // A quoted CSS URL is essential: Vite inlines SVGs as data URLs containing whitespace.
 export const iconMask=(src:string)=>({maskImage:`url(${JSON.stringify(src)})`});
 export function Icon({name, className=""}:{name:string;className?:string}) {

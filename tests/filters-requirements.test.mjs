@@ -12,11 +12,21 @@ test("filter union within multi-selection, intersection between groups",()=>{
  assert.equal(filterCount(f),3);
  assert.equal(data.courses.filter(c=>matchesFilters(c,emptyFilters(),localities)).length,526);
 });
-test("source requirements split explicit markers and retain original wording",()=>{
+test("source requirements split explicit markers and normalize known equivalent fields",()=>{
  const t='Para poder participar: * Celular con whatsapp * Acceso a internet * Instalación de plataforma de videoconferencia (zoom, google meet, jitsi meet) * Tener cuenta de correo electrónico "gmail"';
  const r=parseRequirements(t);
  assert.equal(r.intro,"Para poder participar:");
  assert.deepEqual(r.items.map(i=>i.icon),["smartphone","wifi","videocam","mail"]);
- assert.equal(parseRequirements("Primaria ó EGB Terminada.").items[0].text,"Primaria ó EGB Terminada.");
- assert.equal(parseRequirements("Mayor de 18 años, con título secundario.").items.length,1);
+ assert.equal(parseRequirements("Primaria ó EGB Terminada.").items[0].text,"Primaria o EGB completa");
+ assert.equal(parseRequirements("Mayores de 18 años con título secundario.").items.length,2);
+});
+
+import {requirementsCatalog} from "../src/data/requirementsCatalog.ts";
+import {readdirSync} from "node:fs";
+test("all 526 courses audited and every published requirements field explicitly mapped",()=>{
+ const courses=Object.assign({},...readdirSync(new URL("../src/data/details/",import.meta.url)).filter(p=>p.endsWith(".json")).map(p=>JSON.parse(readFileSync(new URL("../src/data/details/"+p,import.meta.url),"utf8")).courses||{}));
+ const bodies=Object.values(courses).flatMap(c=>c.sections.filter(s=>/requisitos/i.test(s.title)).map(s=>s.body));
+ assert.equal(Object.keys(courses).length,526);assert.equal(bodies.length,488);assert.equal(new Set(bodies).size,76);
+ for(const body of bodies){assert.ok(Object.hasOwn(requirementsCatalog,body),body);assert.ok(parseRequirements(body).items.length)}
+ assert.equal(parseRequirements("SECUNDARIO COMPLETO O MAYOR 25 AÑOS").items.length,1);
 });

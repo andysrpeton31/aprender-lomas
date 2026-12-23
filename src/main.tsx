@@ -1,4 +1,5 @@
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
+import {createPortal} from "react-dom";
 import {createRoot} from "react-dom/client";
 import {Action,Button,Icon} from "./components/UI";
 import {Autocomplete} from "./components/Autocomplete";
@@ -16,11 +17,16 @@ import "./styles/pages.css";
 const areas=["Gastronomía","Informática","Textil e Indumentaria","Electrónica","Administración y Gestión","Mecánica, Metalmecánica y Metalurgia"];
 const nav=[["Inicio","#/"],["Cursos","#/cursos"],["Instituciones","#/instituciones"],["Áreas temáticas","#/areas"],["Localidades","#/localidades"],["Preguntas frecuentes","#/preguntas"]];
 const resources=[["Biblioteca","#/biblioteca","Documentación para tu formación"],["Tutoriales","#/tutoriales","Videos educativos y de formación"],["Universidad","#/universidad","Universidad Nacional de Lomas de Zamora"]];
+function MobileMenu({route,onClose}:{route:string;onClose:()=>void}){
+ const ref=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement,overflow=document.body.style.overflow;document.body.style.overflow="hidden";close.current?.focus();const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){onClose();return}if(e.key==="Tab"){const items=Array.from(ref.current?.querySelectorAll<HTMLElement>("a,button")||[]);const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener("keydown",key);const mq=matchMedia("(min-width:1021px)");const resize=()=>{if(mq.matches)onClose()};mq.addEventListener("change",resize);return()=>{document.body.style.overflow=overflow;document.removeEventListener("keydown",key);mq.removeEventListener("change",resize);previous?.focus({preventScroll:true})}},[]);
+ return createPortal(<div id="mobile-navigation" className="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Menú principal" ref={ref}><div className="mobile-nav-top"><Brand/><button ref={close} className="mobile-nav-close" aria-label="Cerrar menú" onClick={onClose}><Icon name="close"/></button></div><nav aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} onClick={onClose} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}</nav><span className="version-chip" aria-label={"Versión "+pkg.version}>{pkg.version}</span></div>,document.body)
+}
 function Header({route}:{route:string}){
  const [menu,setMenu]=useState(false);useEffect(()=>setMenu(false),[route]);
  return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById("main")?.focus()}}>Saltar al contenido</a><div className="municipal-bar"><div className="container bar-inner"><span>Municipio de Lomas de Zamora</span></div></div>
- <header className="header"><div className="container nav-inner"><Brand/><div className="mobile-nav-controls"><span className="version-chip mobile-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span><Button variant="ghost" className="mobile-menu" aria-expanded={menu} aria-controls="main-navigation" aria-label={menu?"Cerrar menú":"Abrir menú"} onClick={()=>setMenu(!menu)}>{menu?<Icon name="close"/>:<img src={asset("47283d9473aba331.svg")} alt=""/>}</Button></div>
- <nav id="main-navigation" className={menu?"navigation open":"navigation"} aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}<span className="version-chip desktop-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span></nav></div></header></>;
+ <header className="header"><div className="container nav-inner"><Brand/><div className="mobile-nav-controls"><span className="version-chip mobile-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span><Button variant="ghost" className="mobile-menu" aria-expanded={menu} aria-controls={menu?"mobile-navigation":undefined} aria-label="Abrir menú" onClick={()=>setMenu(true)}><Icon name="menu"/></Button></div>
+ <nav className="navigation" aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}<span className="version-chip desktop-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span></nav></div></header>{menu&&<MobileMenu route={route} onClose={()=>setMenu(false)}/>}</>;
 }
 function Footer(){return <footer><div className="container"><MunicipalMarks/><div className="footer-grid"><div><h3>Explorá</h3>{nav.slice(1,5).map(([label,href])=><a key={href} href={href}>{label}</a>)}</div><div><h3>Información</h3><a href="#/preguntas">Preguntas frecuentes</a>{resources.map(([label,href])=><a key={href} href={href}>{label==="Universidad"?"Universidad Nacional de Lomas de Zamora":label}</a>)}</div></div></div></footer>}
 function Home(){
