@@ -185,13 +185,14 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Contact links as compact full-width rows, with clear touch targets. */
-.contact-actions{gap:0;border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);padding:4px 12px;min-width:0}
+.contact-actions{gap:0;border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);padding:0 var(--space-8);min-width:0}
 .contact-actions .contact-row+.contact-row{border-top:1px solid var(--site-divider)}
-.contact-actions .contact-row{min-width:0;padding:6px 0}
+.contact-actions .contact-row{min-width:0;padding:var(--space-8) 0}
 .contact-actions .contact-action{width:100%;margin:0;padding:10px 12px;min-height:48px;font-size:15px;line-height:22px;min-width:0}
 .contact-actions .contact-action span:not(.svg-icon):not(.material-symbols-outlined){min-width:0;overflow-wrap:anywhere}
 .contact-action small{display:block;color:var(--site-muted);font-size:12px;line-height:16px;font-weight:400}
-.contact-phone+.contact-phone{border-top:1px solid var(--site-divider);margin-top:6px;padding-top:6px}
+.contact-phone{display:grid;gap:var(--space-8)}
+.contact-phone+.contact-phone{border-top:1px solid var(--site-divider);padding-top:var(--space-8)}
 .contact-actions .contact-action img,.contact-actions .contact-action .svg-icon{width:22px;height:22px;flex:none}
 .edition-chip{background:var(--aux-naranja-soft);color:var(--aux-naranja-ink);padding:4px 8px;border-radius:var(--radius-md);font-size:12px;line-height:18px;font-weight:700;white-space:nowrap}
 
@@ -208,6 +209,6 @@
 .course-facts dt{font-size:14px;line-height:20px;color:var(--site-muted);font-weight:500;margin-bottom:4px}
 .course-facts dd{font-size:17px;line-height:24px;font-weight:700;color:var(--site-ink);margin:0;overflow-wrap:anywhere}
 .fact-icon{width:24px;height:24px;flex:none;background:var(--site-action);mask-size:contain;mask-repeat:no-repeat;mask-position:center}
-.contact-actions .contact-row dd{display:grid;gap:4px}
+.contact-actions .contact-row dd{display:grid;gap:var(--space-8)}
 .contact-actions .contact-action:hover span,.contact-actions .contact-action:focus-visible span{text-decoration:none}
 @media(max-width:420px){.course-facts{gap:8px}.course-facts>div{align-items:flex-start;gap:8px;padding:12px}.course-facts dt{font-size:12px;line-height:17px}.course-facts dd{font-size:15px;line-height:21px}.fact-icon{width:20px;height:20px}}

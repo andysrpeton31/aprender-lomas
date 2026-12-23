@@ -332,3 +332,26 @@ test('address card is white with compact, accessible map credits',async({page})=
   expect(a!.y+a!.height).toBeLessThanOrEqual(m!.y+m!.height+1);
  }
 });
+
+test('contact hover has equal 8px clearance from card edges and dividers',async({page})=>{
+ await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
+ const card=page.locator('.contact-actions'), rows=card.locator('.contact-row');
+ await expect(rows).toHaveCount(3);
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  await expect(card).toHaveCSS('padding-left','8px');
+  await expect(card).toHaveCSS('padding-right','8px');
+  await expect(card).toHaveCSS('padding-top','0px');
+  for(const row of await rows.all()){
+   await expect(row).toHaveCSS('padding-top','8px');
+   await expect(row).toHaveCSS('padding-bottom','8px');
+   const link=row.locator('.contact-action').first();
+   await expect(link).toHaveCSS('min-height','48px');
+   const a=await link.boundingBox(), b=await row.boundingBox(),c=await card.boundingBox();
+   expect(Math.abs(a!.x-c!.x-9)).toBeLessThanOrEqual(1);
+   expect(Math.abs(c!.x+c!.width-a!.x-a!.width-9)).toBeLessThanOrEqual(1);
+   expect(a!.y-b!.y).toBeGreaterThanOrEqual(8);
+   expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(8);
+  }
+ }
+});
