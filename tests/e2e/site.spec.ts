@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
-import pkg from '../../package.json';
+import {readFileSync} from 'node:fs';
+const pkg=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8'));
 const routes=['#/','#/cursos','#/cursos/crianza-artificial-de-abejas-reinas-actividades-ag','#/instituciones','#/instituciones/centrodeeducacionagrariaceandeg4-principal','#/areas','#/localidades','#/preguntas','#/biblioteca','#/tutoriales','#/universidad','#/404'];
 for(const width of [1440,768,390,320]){
  test('internal pages fit viewport '+width,async({page})=>{
