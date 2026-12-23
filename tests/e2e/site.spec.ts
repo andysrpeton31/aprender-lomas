@@ -315,3 +315,20 @@ test('longest requirement list uses flat rows on desktop and mobile',async({page
   expect(await req.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
  }
 });
+
+test('address card is white with compact, accessible map credits',async({page})=>{
+ await page.goto('/#/cursos/habilidades-digitales-informatica-4');
+ const card=page.locator('.address-card'), map=card.locator('.map-preview'), attribution=map.locator('.leaflet-control-attribution');
+ await expect(card).toBeVisible();await expect(map).toBeVisible();
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  await expect(card).toHaveCSS('background-color','rgb(255, 255, 255)');
+  await expect(attribution).toHaveCSS('font-size','10px');
+  await expect(attribution.getByRole('link',{name:'Leaflet'})).toHaveAttribute('href','https://leafletjs.com');
+  await expect(attribution.getByRole('link',{name:'OpenStreetMap'})).toHaveAttribute('href','https://www.openstreetmap.org/copyright');
+  const a=await attribution.boundingBox(),m=await map.boundingBox();
+  expect(a!.width).toBeLessThanOrEqual(m!.width+1);
+  expect(a!.height).toBeLessThanOrEqual(26);
+  expect(a!.y+a!.height).toBeLessThanOrEqual(m!.y+m!.height+1);
+ }
+});

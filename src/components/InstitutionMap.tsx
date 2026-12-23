@@ -13,6 +13,7 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
  useEffect(()=>{
    if(!ref.current)return;
    const map=L.map(ref.current,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,dragging:!preview,zoomControl:!preview,doubleClickZoom:!preview,touchZoom:!preview,keyboard:!preview,boxZoom:!preview}).setView([-34.77,-58.43],12);
+   if(preview)map.attributionControl.setPrefix('<a href="https://leafletjs.com" title="Leaflet">Leaflet</a>');
    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(map);
    const group=L.featureGroup().addTo(map),markers=new Map<string,L.Marker>();
    live.current={map,markers};

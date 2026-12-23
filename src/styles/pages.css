@@ -12,7 +12,7 @@
 .address-map-card{margin-top:8px;border:1px solid var(--site-divider);border-radius:var(--radius-lg);overflow:hidden;background:white}
 .address-map-preview{position:relative;isolation:isolate}
 .address-map-preview .map{height:160px}
-.address-map-hit{position:absolute;inset:0 0 20px;z-index:1;cursor:pointer}
+.address-map-hit{position:absolute;inset:0 0 28px;z-index:1;cursor:pointer}
 .address-map-hit:focus-visible{outline-offset:-3px}
 .address-map-link{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:14px;font-weight:500;line-height:20px;text-decoration:none;color:var(--site-action)}
 .address-map-link img{width:20px;height:20px}
@@ -148,13 +148,16 @@
 .filter-menu-actions button:hover{background:var(--primary-100);text-decoration:none}
 .filter-menu-actions button{border-radius:var(--radius-sm);padding-inline:10px}
 
-/* La vista del mapa llega a los tres bordes exteriores, la tarjeta no compite con el panel celeste. */
-.address-card{padding:0;background:transparent;overflow:hidden;align-items:stretch;gap:12px;border-color:#c3d4de}
+/* Tarjeta blanca y mapa a los tres bordes exteriores. */
+.address-card{padding:0;background:var(--white);overflow:hidden;align-items:stretch;gap:12px;border-color:var(--site-divider)}
 .address-copy{padding:12px;align-content:center}
 .address-card.has-map .address-copy{padding-right:0}
 .address-map-card{border:none;border-radius:0;overflow:hidden}
 .address-map-preview{height:100%;min-height:132px}
 .address-map-preview .map,.institution-detail .address-map-preview .map{position:absolute;inset:0;height:100%;width:100%}
+.map-preview .leaflet-bottom.leaflet-right{max-width:100%}
+.map-preview.leaflet-container .leaflet-control-attribution{font-size:10px;line-height:12px;padding:1px 3px;max-width:100%;text-align:right;background:rgba(255,255,255,.92)}
+.map-preview .leaflet-control-attribution a{white-space:nowrap}
 @media(max-width:720px){.address-map-preview{min-height:112px}.address-copy{padding:10px}}
 @media(max-width:360px){.address-card.has-map{gap:0}.address-card.has-map .address-copy{padding-right:10px}.address-map-preview{min-height:120px}}
 
