@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.1**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.2**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -38,3 +38,6 @@ GitHub Actions ejecuta tests, build y pruebas Chromium responsive en 1440, 768, 
 Autocompletado local desde tres caracteres, insensible a tildes y mayúsculas, con prefijos y distancia de edición (incluye errores de letras consecutivas invertidas). Hasta ocho sugerencias ordenadas por relevancia, identificadas como categoría, localidad, institución o curso; navegación directa, teclado y cierre con Escape. El catálogo también admite errores y conserva las coincidencias de descripción; el directorio limita las sugerencias a lugares e instituciones. Sin servicios externos ni cambios de datos.
 
 Ajustes visuales: chip Destacado con estrella oficial Material Symbols y compensación óptica; flechas decorativas retiradas de enlaces secundarios, subrayado al pasar el puntero. La tarjeta de Dirección usa coordenadas publicadas del mismo domicilio para la vista previa OpenStreetMap; si no existe una coincidencia de domicilio, ofrece búsqueda de dirección sin inventar ubicación. SVG de Material Symbols Outlined procedentes de google/material-design-icons (Apache 2.0).
+
+## v0.3.2
+Fichas de cursos con descripción de tres líneas expandible, requisitos con iconografía Material Symbols y separación únicamente de listas explícitas de la fuente. Navegación breadcrumb sin salto de línea en pantallas pequeñas, tarjeta completa clickeable, acciones a la izquierda, paginación cuadrada y tarjeta de dirección de dos columnas con ubicación verificada. Filtros personalizados: áreas, instituciones y tipos múltiples (OR dentro del grupo y AND entre grupos); localidad única, chips removibles y drawer móvil con confirmación, cancelación y arrastre. Iconos de sugerencias en tres pares de colores del kit MLZ (Alert 100/950, Success 100/700, Info 50/700).

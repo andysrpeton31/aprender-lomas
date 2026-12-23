@@ -19,7 +19,7 @@ test('course search, course details, internal institution and missing route',asy
  await page.goto('/#/cursos',{waitUntil:'domcontentloaded'});
  await page.getByRole('combobox',{name:'Buscar por curso o tema'}).fill('Crianza Artificial de Abejas Reinas');
  await expect(page.getByText('1 curso encontrado',{exact:true})).toBeVisible();
- await page.getByRole('link',{name:'Ver curso',exact:true}).click();
+ await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Crianza Artificial de Abejas Reinas',exact:true})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Duración del estudio'})).toBeVisible();
  await expect(page.locator('.detail-section').getByText('30.0 horas',{exact:true})).toBeVisible();
@@ -38,6 +38,7 @@ test('search empty state and filter reset',async({page})=>{
 test('recovered course description, requirements and institution data',async({page})=>{
  await page.goto('/#/cursos/cultivo-de-hongos-comestibles-actividades-agropecu',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('heading',{name:'Acerca del curso'})).toBeVisible();
+ if(await page.getByRole('button',{name:'Ver más',exact:true}).count())await page.getByRole('button',{name:'Ver más',exact:true}).click();
  await expect(page.getByText(/manejo de sustratos/)).toBeVisible();
  await expect(page.getByText(/alto valor nutricional/)).toBeVisible();
  await expect(page.getByRole('heading',{name:'Requisitos mínimos de acceso'})).toBeVisible();
@@ -55,7 +56,7 @@ test('version, grid, featured cards and mobile menu',async({page})=>{
  const box=await page.locator('.nav-inner').boundingBox();expect(box?.width).toBe(1200);expect(box?.x).toBe(120);
  const card=page.locator('.course-card').first();await expect(card.getByText('Destacado',{exact:true})).toBeVisible();
  const chip=await card.locator('.featured-chip').boundingBox(), action=await card.locator('.course-link').boundingBox();
- expect(Math.abs((chip!.x+chip!.width)-(action!.x+action!.width))).toBeLessThan(1);
+ const surface=await card.locator(".course-card-link").boundingBox();expect(action!.x).toBeLessThan(chip!.x);expect(action!.x-surface!.x).toBe(14);
  await expect(card.locator('.course-link')).toHaveText('Ver curso');
  await page.setViewportSize({width:390,height:900});
  await expect(page.getByRole('button',{name:'Abrir menú'})).toBeVisible();
@@ -97,7 +98,7 @@ for(const width of [390,320]){
   const panel=page.locator('.autocomplete-panel');
   await expect(panel).toBeVisible();
   const box=await panel.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width);
-  await expect(page.locator('.autocomplete-option img').first()).toBeVisible();
+  await expect(page.locator('.autocomplete-kind-symbol').first()).toBeVisible();
   await page.goto('/#/cursos/taller-narracion-oral-virtual-programa-unite-5325');
   const address=page.getByRole('region',{name:'Dirección de la institución'});
   await expect(address.getByText('Camino de Cintura y Juan XXIII NºS/N - Lomas de Zamora')).toBeVisible();
@@ -117,4 +118,59 @@ test('featured icon is present and directional arrows remain only in the hero',a
  expect(Math.abs(chipBox!.y+chipBox!.height/2-iconBox!.y-iconBox!.height/2)).toBeLessThan(1);
  await page.locator('.area-card .text-link').first().hover();
  expect(await page.locator('.area-card .text-link').first().evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('underline');
+});
+
+test('course detail collapses long description, structures requirements and keeps address to the left',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/#/cursos/taller-narracion-oral-virtual-programa-unite-5325');
+ const desc=page.locator('.description-preview');await expect(desc).toBeVisible();
+ expect(await desc.evaluate(el=>el.clientHeight<=parseFloat(getComputedStyle(el).lineHeight)*3+1)).toBeTruthy();
+ const expand=page.getByRole('button',{name:'Ver más',exact:true});await expect(expand).toBeVisible();await expand.click();
+ await expect(page.locator('.description-full')).toBeVisible();await page.getByRole('button',{name:'Ver menos'}).click();await expect(desc).toBeVisible();
+ const req=page.locator('.requirements-list');await expect(req.locator('li')).toHaveCount(4);await expect(req.getByText('Acceso a internet')).toBeVisible();
+ await expect(req.locator('.requirement-icon')).toHaveCount(4);
+ const copy=await page.locator('.address-copy').boundingBox(),map=await page.locator('.address-map-card').boundingBox();expect(copy!.x+copy!.width).toBeLessThan(map!.x);
+ await expect(page.getByText('Consultar ficha oficial')).toHaveCount(0);
+ await page.setViewportSize({width:320,height:900});
+ const crumb=page.getByRole('navigation',{name:'Ruta de navegación'});
+ expect(await crumb.evaluate(el=>el.clientHeight<=24)).toBeTruthy();
+});
+
+test('desktop custom multi-select combines filters and exposes removable active chips',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/#/cursos');
+ const area=page.getByRole('button',{name:'Área temática',exact:true});await area.click();
+ await page.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
+ await page.getByRole('checkbox',{name:'Informática',exact:true}).check();
+ await expect(area).toContainText('2 seleccionadas');await page.getByRole('button',{name:'Listo',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toBeVisible();
+ await page.getByRole('button',{name:'Localidad',exact:true}).click();
+ await page.getByRole('radio',{name:'Banfield',exact:true}).check();
+ await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
+ await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
+ await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('526 cursos encontrados')).toBeVisible();
+ const card=page.locator('.course-card-link').first();await card.hover();expect(await card.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+ const pagination=page.locator('.page-index .button').first();const b=await pagination.boundingBox();expect(b!.width).toBe(b!.height);
+ await card.click();await expect(page).toHaveURL(/#\/cursos\//);
+});
+test('mobile filters drawer applies selections, cancels drafts and follows a drag',async({page})=>{
+ await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos');
+ await expect(page.locator('.filter-sidebar')).toHaveCount(0);
+ await page.getByRole('button',{name:'Filtros',exact:true}).click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
+ await expect(drawer).toBeVisible();await drawer.getByRole('button',{name:'Área temática',exact:true}).click();
+ await drawer.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
+ await drawer.getByRole('checkbox',{name:'Informática',exact:true}).check();
+ await drawer.getByRole('button',{name:'Localidad',exact:true}).click();
+ await drawer.getByRole('radio',{name:'Banfield',exact:true}).check();
+ await drawer.getByRole('button',{name:/Ver resultados/}).click();
+ await expect(drawer).toHaveCount(0);await expect(page.getByRole('button',{name:'Filtros (3)'})).toBeVisible();
+ await page.getByRole('button',{name:'Filtros (3)'}).click();await expect(drawer).toBeVisible();
+ const handle=drawer.getByRole('button',{name:'Deslizá hacia abajo para cerrar'});await expect(handle).toBeVisible();
+ await page.waitForTimeout(300);const b=await handle.boundingBox();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2);
+ await page.mouse.down();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+90,{steps:5});
+ expect(await drawer.evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(180);
+ await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+220,{steps:4});await page.mouse.up();await expect(drawer).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Filtros (3)'})).toBeVisible();
 });

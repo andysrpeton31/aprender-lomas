@@ -3,7 +3,7 @@ import {Button} from "./UI";
 import {isSearchReady,suggest,type SearchEntry,type SearchKind} from "../data/search";
 import categoryIcon from "../assets/search-category.svg";
 import locationonIcon from "../assets/search-location_on.svg";
-import apartmentIcon from "../assets/search-apartment.svg";
+import apartmentIcon from "../assets/ui-account_balance.svg";
 import schoolIcon from "../assets/search-school.svg";
 import searchIcon from "../assets/search-search.svg";
 import searchoffIcon from "../assets/search-search_off.svg";
@@ -61,7 +61,7 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
   {visible&&<div className="autocomplete-panel">
    <div className="autocomplete-options" id={id} role="listbox" aria-label="Coincidencias de búsqueda">
     {results.map((item,i)=><button type="button" role="option" aria-selected={active===i} id={id+"-"+i} key={item.id} className={"autocomplete-option"+(active===i?" is-active":"")} tabIndex={-1} onPointerDown={e=>e.preventDefault()} onClick={()=>select(item)}>
-     <span className="autocomplete-icon"><SearchIcon name={kindInfo[item.kind].icon}/></span>
+     <span className={"autocomplete-icon kind-"+item.kind}><span className="autocomplete-kind-symbol" style={{maskImage:`url(${icons[kindInfo[item.kind].icon]})`}} aria-hidden="true"/></span>
      <span className="autocomplete-copy"><strong>{item.title}</strong><span>{kindInfo[item.kind].label}{item.subtitle&&<> · {item.subtitle}</>}</span></span>
 
     </button>)}
