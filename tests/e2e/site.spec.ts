@@ -383,7 +383,7 @@ test('desktop popover closes outside, stays nonmodal and mobile selector is a dr
  await area.click();await expect(page.locator('.filter-menu')).toBeVisible();await expect(page.getByRole('dialog')).toHaveCount(0);
  expect(await page.locator('#root').evaluate(el=>el.inert)).toBeFalsy();
  await page.getByRole('checkbox',{name:'Informática',exact:true}).check();
- await page.getByRole('heading',{name:'Filtrar cursos'}).click();await expect(page.locator('.filter-menu')).toHaveCount(0);
+ await page.mouse.click(5,5);await expect(page.locator('.filter-menu')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toHaveCount(0);
  await page.setViewportSize({width:390,height:900});await area.click();
  const drawer=page.getByRole('dialog',{name:'Área temática'});await expect(drawer).toBeVisible();await expect(page.locator('.filter-menu')).toHaveCount(0);
