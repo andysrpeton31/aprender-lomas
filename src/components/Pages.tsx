@@ -96,6 +96,8 @@ function contactUrl(c:Contact){
 function ContactList({contacts}:{contacts:Contact[]}){
  return <dl className="contact-list contact-actions">{contacts.map((c,i)=>{
  const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label);
+ const emails=isMail?c.value.match(/[^\s/;,@]+@[^\s/;,@]+\.[^\s/;,@]+/g)||[]:[];
+ if(emails.length>1)return <div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map((email,index)=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{index===0?"Envíanos un correo electrónico":"Correo electrónico alternativo"}</span></a>)}</dd></div>;
  const digits=c.value.replace(/[^0-9]/g,"");
  const tel=digits.startsWith("54")?("+"+digits):("+54"+digits.replace(/^0/,""));
  const handle=c.value.replace(/^@/,"").replace(/^https?:\/\/(?:www\.)?instagram\.com\//i,"").replace(/\/$/,"");
