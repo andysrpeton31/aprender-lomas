@@ -146,7 +146,8 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toBeVisible();
  await page.getByRole('button',{name:'Localidad',exact:true}).click();
- await page.getByRole('radio',{name:'Banfield',exact:true}).check();
+ await page.getByRole('radio',{name:'Banfield',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
  await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
  await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
