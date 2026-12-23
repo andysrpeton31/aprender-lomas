@@ -56,7 +56,7 @@ test('version, grid, featured cards and mobile menu',async({page})=>{
  const box=await page.locator('.nav-inner').boundingBox();expect(box?.width).toBe(1200);expect(box?.x).toBe(120);
  const card=page.locator('.course-card').first();await expect(card.getByText('Destacado',{exact:true})).toBeVisible();
  const chip=await card.locator('.featured-chip').boundingBox(), action=await card.locator('.course-link').boundingBox();
- const surface=await card.locator(".course-card-link").boundingBox();expect(action!.x).toBeLessThan(chip!.x);expect(action!.x-surface!.x).toBe(14);
+ const surface=await card.locator(".course-card-link").boundingBox();expect(action!.x).toBe(chip!.x);expect(action!.x-surface!.x).toBe(14);
  await expect(card.locator('.course-link')).toHaveText('Ver curso');
  const cardLink=card.locator('.course-card-link');await cardLink.hover();await expect(cardLink).toHaveCSS('background-color','rgb(198, 223, 241)');
  await expect(card.locator('.course-link')).toHaveCSS('text-decoration-line','none');
@@ -390,4 +390,45 @@ test('desktop popover closes outside, stays nonmodal and mobile selector is a dr
  await drawer.getByRole('checkbox',{name:'Informática',exact:true}).check();await drawer.getByRole('button',{name:'Confirmar',exact:true}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toBeVisible();
  await expect(drawer).toHaveCount(0);
+});
+
+test('mobile active filters scroll independently of clear action',async({page})=>{
+ await page.setViewportSize({width:320,height:900});await page.goto('/#/cursos?area=Inform%C3%A1tica&area=Gastronom%C3%ADa&localidad=Banfield&q=FRJ');
+ const row=page.locator('.active-filters-row'),strip=row.locator('.active-filters'),clear=row.getByRole('button',{name:'Limpiar filtros'});
+ await expect(strip.locator('.active-filter-chip')).toHaveCount(4);
+ const b=await strip.boundingBox(),c=await clear.boundingBox();
+ expect(Math.abs(b!.y+b!.height/2-c!.y-c!.height/2)).toBeLessThan(2);
+ expect(await strip.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
+ await strip.evaluate(el=>el.scrollLeft=el.scrollWidth);
+ expect(await strip.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+ expect((await clear.boundingBox())!.x).toBe(c!.x);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await clear.click();await expect(row).toHaveCount(0);
+ await expect(page.getByRole('combobox',{name:'Buscar por curso o tema'})).toHaveValue('');
+});
+
+test('drawer selection uses site accent and closes with a downward animation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos');
+ await page.getByRole('button',{name:'Área temática',exact:true}).click();
+ const drawer=page.getByRole('dialog');await expect(drawer).toBeVisible();
+ const option=drawer.locator('.choice-option').filter({hasText:/^Informática$/});
+ await option.getByRole('checkbox').check();await expect(option).toHaveCSS('background-color','rgb(0, 93, 133)');
+ await expect(option.locator('.choice-mark')).toHaveCSS('background-color','rgb(255, 255, 255)');
+ const closing=await drawer.evaluate(el=>{
+  el.querySelector<HTMLButtonElement>('.filter-close')!.click();
+  return {connected:el.isConnected,closing:el.getAttribute('data-closing'),animations:el.getAnimations().length};
+ });
+ expect(closing.connected).toBeTruthy();expect(closing.closing).toBe('true');expect(closing.animations).toBeGreaterThan(0);
+ await expect(drawer).toHaveCount(0);
+});
+
+test('course attribute chips display real modality and hours left aligned',async({page})=>{
+ await page.goto('/#/');
+ const card=page.locator('.course-card').filter({has:page.getByRole('heading',{name:/Habilidades Digitales/})}).first();
+ const chips=card.locator('.course-attributes');
+ await expect(chips.locator('.featured-chip')).toHaveText('Destacado');
+ await expect(chips.locator('.modality-chip')).toHaveText('Presencial');
+ await expect(chips.locator('.duration-chip')).toHaveText('60 horas');
+ expect((await chips.boundingBox())!.x).toBe((await card.locator('.course-link').boundingBox())!.x);
 });

@@ -135,3 +135,10 @@ footer .municipal-mark{width:var(--logo-width);height:calc(var(--logo-width)*.25
 a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:transparent}
 @media(hover:none){.mobile-menu.button.ghost:hover{background:transparent}.mobile-nav-panel nav a:hover:not([aria-current]){color:var(--site-ink);background:transparent}}
 @media(prefers-reduced-motion:reduce){.mobile-nav-panel{animation:none}}
+
+/* Course attributes use compact, left-aligned chips consistently across lists. */
+.course-attributes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.course-attribute-chip{display:inline-flex;align-items:center;min-height:26px;padding:5px 10px;border-radius:6px;font:500 12px/16px var(--font)}
+.modality-chip{background:var(--primary-100);color:var(--site-action)}
+.duration-chip{background:#fff;color:var(--site-muted);box-shadow:inset 0 0 0 1px var(--site-divider)}
+.course-attributes .featured-chip{padding:5px 10px 5px 9px}

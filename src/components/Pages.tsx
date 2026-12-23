@@ -24,7 +24,9 @@ export function CourseCard({course}:{course:Course}){
  const duration=facts.hours!==null?facts.hours.toLocaleString("es-AR")+" horas":null;
  const featured=data.featured.includes(course.url);
  const titleId=useId();
- return <article className="course-card"><a className="course-card-link" href={courseRoute(course)} aria-labelledby={titleId}><div className={"course-category-row"+(featured?" is-featured":"")}><span className="category-label">{course.category}</span>{(courseEdition(course)??0)>=2027&&<span className="edition-chip">Edición {courseEdition(course)}</span>}{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}</div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p><p className="course-type">{[course.type,facts.modality!=="No informada"?facts.modality:null,duration].filter(Boolean).join(" · ")}</p><span className="course-link">Ver curso</span></a></article>;
+ const edition=courseEdition(course);
+ const modality=facts.modality!=="No informada"?facts.modality:null;
+ return <article className="course-card"><a className="course-card-link" href={courseRoute(course)} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p>{course.type&&<p className="course-type">{course.type}</p>}{(featured||modality||duration||(edition??0)>=2027)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{(edition??0)>=2027&&<span className="edition-chip">Edición {edition}</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
  return <article className="area-card"><h3><a className="card-heading" href={catalog({area:c.name})}>{c.name}</a></h3><p>{data.courses.filter(x=>x.category===c.name).length} cursos</p><a className="text-link" href={catalog({area:c.name})}>Explorar área</a></article>;
@@ -62,16 +64,17 @@ function CourseFilterControls({filters,onChange,inline=false}:{filters:CourseFil
  <FilterDropdown label="Localidad" values={filters.locality?[filters.locality]:[]} onChange={v=>onChange({...filters,locality:v[0]||""})} options={localitiesList} placeholder="Todas las localidades" inline={inline}/>
  </div>
 }
-function ActiveFilters({filters,onChange,query,onClearQuery,edition,onClearEdition}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void;query:string;onClearQuery:()=>void;edition:number|null;onClearEdition:()=>void}){
+function ActiveFilters({filters,onChange,query,onClearQuery,edition,onClearEdition,onClearAll}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void;query:string;onClearQuery:()=>void;edition:number|null;onClearEdition:()=>void;onClearAll?:()=>void}){
  const selections=(["area","institution","type"] as const).flatMap(key=>filters[key].map(value=>({key,value})));
  if(!query.trim()&&!edition&&!selections.length&&!filters.locality)return null;
  const chip=(key:string,text:string,label:string,remove:()=>void)=><button type="button" className="active-filter-chip" key={key} aria-label={label} onClick={remove}><span>{text}</span><FilterIcon name="close"/></button>;
- return <div className="active-filters" aria-label="Filtros activos">
+ const chips=<div className="active-filters" aria-label="Filtros activos">
   {query.trim()&&chip("query",'"'+query+'"',"Quitar búsqueda "+query,onClearQuery)}
   {edition&&chip("edition","Edición "+edition,"Quitar filtro de edición "+edition,onClearEdition)}
   {selections.map(({key,value})=>chip(key+value,value,"Quitar filtro "+value,()=>onChange({...filters,[key]:filters[key].filter(x=>x!==value)})))}
   {filters.locality&&chip("locality",filters.locality,"Quitar filtro "+filters.locality,()=>onChange({...filters,locality:""}))}
  </div>;
+ return onClearAll?<div className="active-filters-row">{chips}<button type="button" className="filter-reset-link" onClick={onClearAll}>Limpiar filtros</button></div>:chips;
 }
 export function CataloguePage({params}:{params:URLSearchParams}){
  const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||""})),[page,setPage]=useState(1);
@@ -90,8 +93,8 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  <section className="container section catalogue-layout">
  {!compact&&<aside className="filter-sidebar"><h2>Filtrar cursos</h2>{search}<CourseFilterControls filters={filters} onChange={changeFilters}/><Button variant="tertiary" onClick={clear}>Limpiar filtros</Button></aside>}
  <div className="results" id="resultados">
- {compact&&<div className="mobile-filter-toolbar">{search}<div className="mobile-filter-row"><FilterDropdown compact label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Todas las áreas" multi/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/>Todos los filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div>{(filterCount(filters)>0||query||edition)&&<button className="filter-reset-link" onClick={clear}>Limpiar filtros</button>}</div>}
- <ActiveFilters filters={filters} onChange={changeFilters} query={query} onClearQuery={()=>{setQuery("");setPage(1)}} edition={edition} onClearEdition={clearEdition}/>
+ {compact&&<div className="mobile-filter-toolbar">{search}<div className="mobile-filter-row"><FilterDropdown compact label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Todas las áreas" multi/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/>Todos los filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div></div>}
+ <ActiveFilters filters={filters} onChange={changeFilters} query={query} onClearQuery={()=>{setQuery("");setPage(1)}} edition={edition} onClearEdition={clearEdition} onClearAll={compact?clear:undefined}/>
  <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p></div>{filtered.length?<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>:<Empty title="No encontramos cursos" description="Probá con otros filtros o cambiá tu búsqueda."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
  {pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></section>
  {compact&&draft&&<FilterSheet onClose={()=>setDraft(null)} onClear={()=>setDraft(emptyFilters())} onApply={()=>{changeFilters(draft);setDraft(null)}} count={draftCount}><CourseFilterControls filters={draft} onChange={setDraft} inline/></FilterSheet>}</>;

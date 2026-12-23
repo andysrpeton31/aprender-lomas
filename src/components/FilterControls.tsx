@@ -70,11 +70,21 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
  </div>
 }
 export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtrar cursos"}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count?:number;title?:string}){
- const sheet=useRef<HTMLDivElement>(null),grab=useRef<HTMLButtonElement>(null),gesture=useRef<{y:number;id:number;height:number;time:number}|null>(null),id=useId();
+ const sheet=useRef<HTMLDivElement>(null),scrim=useRef<HTMLButtonElement>(null),grab=useRef<HTMLButtonElement>(null),gesture=useRef<{y:number;id:number;height:number;time:number}|null>(null),id=useId();
  const [motion,setMotion]=useState({offset:0,stretch:0,drag:false});
- const entrance=useRef<Animation|null>(null);
- useEffect(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)entrance.current=sheet.current?.animate([{transform:"translateY(100%)"},{transform:"translateY(0)"}],{duration:240,easing:"cubic-bezier(.22,.8,.3,1)"})||null;return()=>entrance.current?.cancel()},[]);
- const closeRef=useRef(onClose);closeRef.current=onClose;
+ const entrance=useRef<Animation|null>(null),exiting=useRef<Animation[]>([]),closing=useRef(false);
+ const dismiss=(done:()=>void)=>{
+  if(closing.current)return;closing.current=true;
+  const node=sheet.current;if(!node||matchMedia("(prefers-reduced-motion: reduce)").matches){done();return}
+  const from=getComputedStyle(node).transform,opacity=scrim.current?getComputedStyle(scrim.current).opacity:"0.44";
+  entrance.current?.cancel();node.dataset.closing="true";
+  const animation=node.animate([{transform:from==="none"?"translateY(0)":from},{transform:"translateY(calc(100% + 16px))"}],{duration:190,easing:"cubic-bezier(.45,0,.8,.3)",fill:"forwards"});
+  exiting.current=[animation];
+  if(scrim.current)exiting.current.push(scrim.current.animate([{opacity},{opacity:0}],{duration:190,easing:"ease-out",fill:"forwards"}));
+  animation.onfinish=done;
+ };
+ useEffect(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)entrance.current=sheet.current?.animate([{transform:"translateY(100%)"},{transform:"translateY(0)"}],{duration:240,easing:"cubic-bezier(.22,.8,.3,1)"})||null;return()=>{entrance.current?.cancel();exiting.current.forEach(a=>a.cancel())}},[]);
+ const closeRef=useRef(onClose);closeRef.current=()=>dismiss(onClose);
  useEffect(()=>{
   const previous=document.activeElement as HTMLElement|null,keyboard=!!previous?.matches(":focus-visible"),overflow=document.body.style.overflow,root=document.getElementById("root"),wasInert=root?.inert||false;
   document.body.style.overflow="hidden";if(root)root.inert=true;
@@ -84,16 +94,16 @@ export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtr
   return()=>{document.body.style.overflow=overflow;if(root)root.inert=wasInert;document.removeEventListener("keydown",key);if(keyboard)previous?.focus({preventScroll:true})};
  },[]);
 
- const start=(e:ReactPointerEvent<HTMLButtonElement>)=>{if((e.button!==0&&e.pointerType==="mouse")||gesture.current)return;entrance.current?.cancel();gesture.current={y:e.clientY,id:e.pointerId,height:sheet.current?.offsetHeight||500,time:performance.now()};e.currentTarget.setPointerCapture(e.pointerId);setMotion({offset:0,stretch:0,drag:true});e.preventDefault()};
+ const start=(e:ReactPointerEvent<HTMLButtonElement>)=>{if(closing.current||(e.button!==0&&e.pointerType==="mouse")||gesture.current)return;entrance.current?.cancel();gesture.current={y:e.clientY,id:e.pointerId,height:sheet.current?.offsetHeight||500,time:performance.now()};e.currentTarget.setPointerCapture(e.pointerId);setMotion({offset:0,stretch:0,drag:true});e.preventDefault()};
  const move=(e:ReactPointerEvent<HTMLButtonElement>)=>{const g=gesture.current;if(!g||g.id!==e.pointerId)return;const dy=e.clientY-g.y;setMotion({offset:Math.max(0,dy),stretch:dy<0?34*(1-Math.exp(dy/76)):0,drag:true});e.preventDefault()};
- const end=(e:ReactPointerEvent<HTMLButtonElement>,cancel=false)=>{const g=gesture.current;if(!g||g.id!==e.pointerId)return;gesture.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);const dy=e.clientY-g.y;if(!cancel&&(dy>Math.min(160,g.height*.24)||dy>60&&dy/Math.max(1,performance.now()-g.time)>.7))onClose();else setMotion({offset:0,stretch:0,drag:false});e.preventDefault()};
+ const end=(e:ReactPointerEvent<HTMLButtonElement>,cancel=false)=>{const g=gesture.current;if(!g||g.id!==e.pointerId)return;gesture.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);const dy=e.clientY-g.y;if(!cancel&&(dy>Math.min(160,g.height*.24)||dy>60&&dy/Math.max(1,performance.now()-g.time)>.7))dismiss(onClose);else setMotion({offset:0,stretch:0,drag:false});e.preventDefault()};
  return createPortal(<div className="filter-sheet-layer">
-  <button type="button" className="filter-scrim" tabIndex={-1} aria-label="Cerrar selector" onClick={onClose} style={{opacity:.44*Math.max(0,1-motion.offset/600)}}/>
+  <button ref={scrim} type="button" className="filter-scrim" tabIndex={-1} aria-label="Cerrar selector" onClick={()=>dismiss(onClose)} style={{opacity:.44*Math.max(0,1-motion.offset/600)}}/>
   <div ref={sheet} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={"filter-sheet"+(motion.drag?" dragging":"")} style={{"--sheet-offset":motion.offset+"px","--sheet-stretch":motion.stretch+"px"} as CSSProperties}>
-   <button ref={grab} type="button" className="sheet-grab" aria-label="Deslizá hacia abajo para cerrar" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={e=>end(e,true)} onLostPointerCapture={e=>{if(gesture.current)end(e,true)}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onClose()}}}><span/></button>
-   <div className="filter-sheet-heading"><h2 id={id}>{title}</h2><button type="button" className="filter-close" aria-label="Cerrar" onClick={onClose}><FilterIcon name="close"/></button></div>
+   <button ref={grab} type="button" className="sheet-grab" aria-label="Deslizá hacia abajo para cerrar" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={e=>end(e,true)} onLostPointerCapture={e=>{if(gesture.current)end(e,true)}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();dismiss(onClose)}}}><span/></button>
+   <div className="filter-sheet-heading"><h2 id={id}>{title}</h2><button type="button" className="filter-close" aria-label="Cerrar" onClick={()=>dismiss(onClose)}><FilterIcon name="close"/></button></div>
    <div className="filter-sheet-content">{children}</div>
-   <div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button onClick={onApply}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>
+   <div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button onClick={()=>dismiss(onApply)}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>
   </div>
  </div>,document.body)
 }
