@@ -21,8 +21,8 @@ test('course search, course details, internal institution and missing route',asy
  await expect(page.getByText('1 curso encontrado',{exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Crianza Artificial de Abejas Reinas',exact:true})).toBeVisible();
- await expect(page.getByRole('heading',{name:'Duración del estudio'})).toBeVisible();
- await expect(page.locator('.detail-section').getByText('30.0 horas',{exact:true})).toBeVisible();
+ await expect(page.locator('.course-facts').getByText('Duración del estudio',{exact:true})).toBeVisible();
+ await expect(page.locator('.detail-section').getByText('30 horas',{exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Centro de Educación Agraria (CEA) N° 4 Principal',exact:true})).toBeVisible();
  await page.goto('/#/cursos/no-existe',{waitUntil:'domcontentloaded'});
@@ -287,4 +287,15 @@ test('Manrope variable renders all interface text locally and preserves Material
  await page.goto('/#/cursos');
  await page.getByRole('button',{name:'Todos los filtros',exact:true}).click();
  expect(await page.locator('.filter-sheet h2').evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
+});
+
+test('course facts are structured and contact hover stays inside separators without underline',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/#/cursos/taller-narracion-oral-virtual-programa-unite-5325');
+ const facts=page.locator('.course-facts');await expect(facts.getByText('Virtual',{exact:true})).toBeVisible();await expect(facts.getByText('Modalidad',{exact:true})).toBeVisible();
+ for(const row of await page.locator('.contact-actions .contact-row').all()){
+  const link=row.locator('.contact-action').first();if(!await link.count())continue;
+  await link.hover();expect(await link.evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('none');
+  const b=await row.boundingBox(),a=await link.boundingBox();expect(a!.y-b!.y).toBeGreaterThanOrEqual(6);expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(6);
+ }
 });

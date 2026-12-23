@@ -1,6 +1,7 @@
 import whatsappLogo from "../assets/social-whatsapp.svg";
 import {phoneMethods} from "../data/contactMethods";
 import {courseEdition} from "../data/courseEditions";
+import {courseFacts} from "../data/courseFacts";
 import instagramLogo from "../assets/social-instagram.svg";
 import facebookLogo from "../assets/social-facebook.svg";
 import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
@@ -15,14 +16,15 @@ import {asset} from "./Brand";
 import featuredStar from "../assets/featured-star.svg";
 import {AddressCard} from "./AddressCard";
 import {FilterDropdown,FilterSheet,FilterIcon,useCompactFilters} from "./FilterControls";
-import {CourseDescription,RequirementList} from "./CourseDetails";
+import {CourseDescription,RequirementList,CourseFacts} from "./CourseDetails";
 import {emptyFilters,filterCount,matchesFilters,type CourseFilters} from "../data/filters";
 
 export function CourseCard({course}:{course:Course}){
- const duration=details.courses[course.url]?.sections?.find(s=>norm(s.title).includes("duracion") && /\d/.test(s.body))?.body;
+ const facts=courseFacts(details.courses[course.url]);
+ const duration=facts.hours!==null?facts.hours.toLocaleString("es-AR")+" horas":null;
  const featured=data.featured.includes(course.url);
  const titleId=useId();
- return <article className="course-card"><a className="course-card-link" href={courseRoute(course)} aria-labelledby={titleId}><div className={"course-category-row"+(featured?" is-featured":"")}><span className="category-label">{course.category}</span>{(courseEdition(course)??0)>=2027&&<span className="edition-chip">Edición {courseEdition(course)}</span>}{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}</div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p><p className="course-type">{[course.type,duration].filter(Boolean).join(" · ")}</p><span className="course-link">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link" href={courseRoute(course)} aria-labelledby={titleId}><div className={"course-category-row"+(featured?" is-featured":"")}><span className="category-label">{course.category}</span>{(courseEdition(course)??0)>=2027&&<span className="edition-chip">Edición {courseEdition(course)}</span>}{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}</div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p><p className="course-type">{[course.type,facts.modality!=="No informada"?facts.modality:null,duration].filter(Boolean).join(" · ")}</p><span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
  return <article className="area-card"><h3><a className="card-heading" href={catalog({area:c.name})}>{c.name}</a></h3><p>{data.courses.filter(x=>x.category===c.name).length} cursos</p><a className="text-link" href={catalog({area:c.name})}>Explorar área</a></article>;
@@ -126,8 +128,8 @@ export function CoursePage({id}:{id:string}){
  <section className="container section detail-layout"><div className="detail-main"><p className="course-type">{c.type}</p>
  {!!d?.notices?.length&&<div className="notice"><Icon name="info"/><div>{d.notices.map((notice,i)=><p key={i}>{notice}</p>)}</div></div>}
  {d?.description.length>0&&<CourseDescription paragraphs={d.description}/>}
- {d?.modality&&<p className="detail-modality">{d.modality}</p>}
- {d?.sections?.filter(s=>!norm(s.title).includes("duracion")||/\d/.test(s.body)).map((s,i)=><section key={s.title+i} className="detail-section"><h2>{s.title}</h2>{norm(s.title).includes("requisitos")?<RequirementList body={s.body}/>:<p>{s.body}</p>}</section>)}
+ {d&&<CourseFacts detail={d}/>}
+ {d?.sections?.filter(s=>!norm(s.title).includes("duracion")).map((s,i)=><section key={s.title+i} className="detail-section"><h2>{s.title}</h2>{norm(s.title).includes("requisitos")?<RequirementList body={s.body}/>:<p>{s.body}</p>}</section>)}
  {!d?.description.length&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
  <section className="detail-section"><h2>Inscripción</h2><p>{d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>{!!d?.enrollmentLinks?.length&&<div className="enrollment-links">{d.enrollmentLinks.map(l=><Action key={l.url} href={l.url} variant="tertiary">Consultar enlace de inscripción</Action>)}</div>}</section>
  </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{address&&<AddressCard address={address} locations={locations}/>}

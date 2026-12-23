@@ -58,7 +58,7 @@ footer{background:var(--site-footer);color:white;padding:96px 0;font-size:15px;l
 .course-card{display:flex;padding:8px 0 0;border-top:1px solid var(--site-divider);gap:0}
 .course-card-link{display:flex;flex-direction:column;flex:1;gap:7px;min-width:0;color:inherit;text-decoration:none;padding:12px 14px 14px;border-radius:var(--radius-lg);background:transparent;transition:background .15s ease}
 .course-card-link:hover,.course-card-link:focus-visible{background:var(--primary-100);text-decoration:none}
-.course-card-link:hover .course-link,.course-card-link:focus-visible .course-link{text-decoration:underline}
+.course-card-link:hover .course-link,.course-card-link:focus-visible .course-link{text-decoration:none}
 .course-card-link .course-link{display:inline-flex;align-self:flex-start;margin:8px 0 0;text-align:left}
 .course-card-link .course-type{margin-top:auto}
 .course-category-row.is-featured{padding-top:0}
