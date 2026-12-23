@@ -62,14 +62,21 @@ function CourseFilterControls({filters,onChange,inline=false}:{filters:CourseFil
  <FilterDropdown label="Localidad" values={filters.locality?[filters.locality]:[]} onChange={v=>onChange({...filters,locality:v[0]||""})} options={localitiesList} placeholder="Todas las localidades" inline={inline}/>
  </div>
 }
-function ActiveFilters({filters,onChange}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void}){
+function ActiveFilters({filters,onChange,query,onClearQuery,edition,onClearEdition}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void;query:string;onClearQuery:()=>void;edition:number|null;onClearEdition:()=>void}){
  const selections=(["area","institution","type"] as const).flatMap(key=>filters[key].map(value=>({key,value})));
- if(filters.locality) return <div className="active-filters" aria-label="Filtros activos">{selections.map(({key,value})=><button type="button" className="active-filter-chip" key={key+value} aria-label={"Quitar filtro "+value} onClick={()=>onChange({...filters,[key]:filters[key].filter(x=>x!==value)})}>{value}<FilterIcon name="close"/></button>)}<button type="button" className="active-filter-chip" aria-label={"Quitar filtro "+filters.locality} onClick={()=>onChange({...filters,locality:""})}>{filters.locality}<FilterIcon name="close"/></button></div>;
- return selections.length?<div className="active-filters" aria-label="Filtros activos">{selections.map(({key,value})=><button type="button" className="active-filter-chip" key={key+value} aria-label={"Quitar filtro "+value} onClick={()=>onChange({...filters,[key]:filters[key].filter(x=>x!==value)})}>{value}<FilterIcon name="close"/></button>)}</div>:null;
+ if(!query.trim()&&!edition&&!selections.length&&!filters.locality)return null;
+ const chip=(key:string,text:string,label:string,remove:()=>void)=><button type="button" className="active-filter-chip" key={key} aria-label={label} onClick={remove}><span>{text}</span><FilterIcon name="close"/></button>;
+ return <div className="active-filters" aria-label="Filtros activos">
+  {query.trim()&&chip("query",'"'+query+'"',"Quitar búsqueda "+query,onClearQuery)}
+  {edition&&chip("edition","Edición "+edition,"Quitar filtro de edición "+edition,onClearEdition)}
+  {selections.map(({key,value})=>chip(key+value,value,"Quitar filtro "+value,()=>onChange({...filters,[key]:filters[key].filter(x=>x!==value)})))}
+  {filters.locality&&chip("locality",filters.locality,"Quitar filtro "+filters.locality,()=>onChange({...filters,locality:""}))}
+ </div>;
 }
 export function CataloguePage({params}:{params:URLSearchParams}){
  const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||""})),[page,setPage]=useState(1);
  const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):null);const compact=useCompactFilters();
+ useEffect(()=>{if(!compact)setDraft(null)},[compact]);
  const filtered=useMemo(()=>courseSearch(data.courses.filter(c=>(edition===null||courseEdition(c)===edition)&&matchesFilters(c,filters,localityCourses)),query),[query,filters,edition]);
  const draftCount=useMemo(()=>draft?courseSearch(data.courses.filter(c=>(edition===null||courseEdition(c)===edition)&&matchesFilters(c,draft,localityCourses)),query).length:0,[draft,query,edition]);
  const pages=Math.max(1,Math.ceil(filtered.length/12));
@@ -84,7 +91,7 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  {!compact&&<aside className="filter-sidebar"><h2>Filtrar cursos</h2>{search}<CourseFilterControls filters={filters} onChange={changeFilters}/><Button variant="tertiary" onClick={clear}>Limpiar filtros</Button></aside>}
  <div className="results" id="resultados">
  {compact&&<div className="mobile-filter-toolbar">{search}<div className="mobile-filter-row"><FilterDropdown compact label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Todas las áreas" multi/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/>Todos los filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div>{(filterCount(filters)>0||query||edition)&&<button className="filter-reset-link" onClick={clear}>Limpiar filtros</button>}</div>}
- {edition&&<div className="active-filters"><button className="active-filter-chip" onClick={clearEdition} aria-label={"Quitar filtro de edición "+edition}>Edición {edition}<FilterIcon name="close"/></button></div>}<ActiveFilters filters={filters} onChange={changeFilters}/>
+ <ActiveFilters filters={filters} onChange={changeFilters} query={query} onClearQuery={()=>{setQuery("");setPage(1)}} edition={edition} onClearEdition={clearEdition}/>
  <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p></div>{filtered.length?<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>:<Empty title="No encontramos cursos" description="Probá con otros filtros o cambiá tu búsqueda."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
  {pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></section>
  {compact&&draft&&<FilterSheet onClose={()=>setDraft(null)} onClear={()=>setDraft(emptyFilters())} onApply={()=>{changeFilters(draft);setDraft(null)}} count={draftCount}><CourseFilterControls filters={draft} onChange={setDraft} inline/></FilterSheet>}</>;

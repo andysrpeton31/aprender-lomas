@@ -1,7 +1,8 @@
-import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useId,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {createPortal} from "react-dom";
 import {Button,iconMask} from "./UI";
 import {normalizeSearch} from "../data/search";
+import searchIcon from "../assets/search-search.svg";
 import chevron from "../assets/ui-expand_more.svg";
 import closeIcon from "../assets/ui-close.svg";
 import tuneIcon from "../assets/ui-tune.svg";
@@ -22,7 +23,7 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,onDon
  const shown=options.filter(o=>normalizeSearch(o).includes(normalizeSearch(query)));
  const choose=(option:string)=>{onChange(multi?(values.includes(option)?values.filter(v=>v!==option):[...values,option]):option?[option]:[]);if(!multi)onDone?.()};
  return <div className="filter-choices">
-  {options.length>9&&<input type="search" className="filter-option-search" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/>}
+  {options.length>9&&<div className="filter-option-search-wrap"><input type="search" className="filter-option-search" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-symbol" aria-hidden="true" style={iconMask(searchIcon)}/></div>}
   <div className="choice-options" role="group" aria-label={"Opciones de "+label}>
    {!multi&&<label className="choice-option"><span>{placeholder}</span><input type="radio" name={id} checked={!values.length} onChange={()=>choose("")}/><ChoiceMark multi={false} checked={!values.length}/></label>}
    {shown.map(option=><label className="choice-option" key={option}><span>{option}</span><input type={multi?"checkbox":"radio"} name={multi?undefined:id} checked={values.includes(option)} onChange={()=>choose(option)}/><ChoiceMark multi={multi} checked={values.includes(option)}/></label>)}
@@ -32,15 +33,39 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,onDon
 }
 export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:boolean}){
  const {label,values,placeholder,inline=false,multi=false,compact=false}=props,[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]);
- const id=useId();
+ const mobile=useCompactFilters(),id=useId(),anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
+ const [geometry,setGeometry]=useState({above:false,height:360});
+ const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
+ const previousMobile=useRef(mobile);
+ useEffect(()=>{if(previousMobile.current!==mobile){setOpen(false);previousMobile.current=mobile}},[mobile]);
+ useLayoutEffect(()=>{
+  if(!open||mobile||inline)return;
+  const measure=()=>{const r=trigger.current?.getBoundingClientRect();if(!r)return;const below=innerHeight-r.bottom-14,above=r.top-14;const flip=below<Math.min(360,above);setGeometry({above:flip,height:Math.max(140,Math.min(360,flip?above:below))})};
+  measure();window.addEventListener("resize",measure);return()=>window.removeEventListener("resize",measure);
+ },[open,mobile,inline]);
+ useEffect(()=>{
+  if(!open||mobile||inline)return;
+  const outside=(e:PointerEvent)=>{if(!anchor.current?.contains(e.target as Node))setOpen(false)};
+  const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();setOpen(false);trigger.current?.focus({preventScroll:true})}};
+  document.addEventListener("pointerdown",outside);document.addEventListener("keydown",escape);
+  return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape)};
+ },[open,mobile,inline]);
  const triggerText=compact?label+(values.length?" ("+values.length+")":""):values.length?(multi&&values.length>1?values.length+" seleccionadas":values[0]):placeholder;
+ const begin=()=>{if(open){close();return}setDraft([...values]);setOpen(true)};
+ const apply=()=>{props.onChange(draft);close(true)};
  return <div className={"filter-control"+(inline?" inline":"")}>
   {inline?<><button type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-expanded={open} aria-label={label} onClick={()=>setOpen(v=>!v)}><span>{label}{values.length?" ("+values.length+")":""}</span><FilterIcon name="chevron"/></button>{open&&<ChoiceList {...props}/>}</>:<>
-   {!compact&&<span className="filter-label" id={id}>{label}</span>}
-   <button type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setDraft([...values]);setOpen(true)}}>
-    <span>{triggerText}</span><FilterIcon name="chevron"/>
-   </button>
-   {open&&<FilterSheet title={label} onClose={()=>setOpen(false)} onClear={()=>setDraft([])} onApply={()=>{props.onChange(draft);setOpen(false)}}><ChoiceList {...props} values={draft} onChange={setDraft}/></FilterSheet>}
+   {!compact&&<span className="filter-label">{label}</span>}
+   <div ref={anchor} className="filter-anchor" onBlur={e=>{if(!mobile&&open&&e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close()}}>
+    <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} aria-expanded={open} onClick={begin}>
+     <span>{triggerText}</span><FilterIcon name="chevron"/>
+    </button>
+    {open&&!mobile&&<div id={id} className={"filter-menu"+(geometry.above?" opens-up":"")} style={{maxHeight:geometry.height}}>
+     <ChoiceList {...props} values={multi?draft:values} onChange={multi?setDraft:props.onChange} onDone={()=>close(true)}/>
+     {multi&&<div className="filter-menu-actions"><Button onClick={apply}>Confirmar ({draft.length})</Button><Button variant="tertiary" onClick={()=>setDraft([])}>Limpiar</Button></div>}
+    </div>}
+   </div>
+   {open&&mobile&&<FilterSheet title={label} onClose={()=>close()} onClear={()=>setDraft([])} onApply={()=>{props.onChange(draft);close()}}><ChoiceList {...props} values={draft} onChange={setDraft}/></FilterSheet>}
   </>}
  </div>
 }

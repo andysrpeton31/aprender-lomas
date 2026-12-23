@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.12**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.13**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -59,3 +59,6 @@ Lista de requisitos con 24 px de separación vertical entre ítems en desktop y 
 
 ## v0.3.12
 Hover y focus-visible de todas las tarjetas de cursos en Primario 200 para distinguir mejor la superficie activa; textos secundarios con contraste reforzado, sin bordes ni subrayados adicionales.
+
+## v0.3.13
+Dropdowns desktop anclados al disparador, sin overlay ni bloqueo del scroll, con radio de aplicación inmediata y selección múltiple mediante Confirmar/Limpiar. Drawer exclusivamente en pantallas compactas (≤850 px). Chips removibles unificados, incluyendo búsqueda entre comillas, edición y filtros; el input conserva el término y actualizarlo o quitar el chip sincroniza resultados. Referencia: DropdownVariantsGallery del MLZ UI Kit Andy.
