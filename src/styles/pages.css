@@ -1,81 +1,8 @@
-/* Layouts composed from existing MLZ typography, spacing, controls and color tokens. */
-.brand>img:first-child{width:190px;height:auto;max-height:64px}
-.brand .municipal-logo{width:132px}
-.nav-inner{gap:24px;min-height:88px}
-.navigation{gap:18px;font-size:14px}
-.navigation a:first-child:not([aria-current]){color:var(--grey-900);text-decoration:none}
-.navigation a[aria-current]{color:var(--primary-600);text-decoration:underline;text-underline-offset:6px}
-.area-card{text-decoration:none}
-.area-card:hover{text-decoration:none}
-.card-heading{color:inherit;text-decoration:none}
-.card-heading:hover{text-decoration:underline}
-.course-meta{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--grey-700)}
-.course-meta .material-symbols-outlined{color:var(--primary-600)}
-.page-intro{background:var(--primary-100);padding:24px 0 40px}
-.breadcrumbs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:14px;line-height:22px;margin-bottom:32px;color:var(--grey-700)}
-.breadcrumbs>span{display:inline-flex;gap:4px;align-items:center;min-width:0;max-width:100%}
-.breadcrumbs .material-symbols-outlined{font-size:18px;flex:none}
-.breadcrumbs [aria-current]{overflow-wrap:anywhere}
-.page-intro h1{font-size:48px;line-height:1.15;max-width:1000px;overflow-wrap:anywhere}
-.page-intro .category-label{margin-bottom:8px}
-.intro-description{max-width:760px;margin-top:16px}
-.catalogue-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;align-items:start}
-.filter-sidebar,.side-card{border:1px solid var(--grey-200);border-radius:var(--radius-lg);padding:24px;display:grid;gap:16px;align-content:start;min-width:0}
-.filter-sidebar h2,.side-card h2{font-size:24px;line-height:30px}
-.filter-sidebar .text-link{font-size:14px}
-.results{min-width:0}
-.results-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
-.results-heading h2{font-size:28px;line-height:36px}
-.results-heading p{font-size:16px;color:var(--grey-700)}
-.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px;align-items:start}
-.detail-main{display:grid;gap:24px;min-width:0}
-.detail-main h2,.detail-section h2{font-size:28px;line-height:36px}
-.detail-section{display:grid;gap:16px}
-.detail-section p,.accordion-body{line-height:1.6;overflow-wrap:anywhere}
-.facts{display:flex;gap:24px;flex-wrap:wrap;padding:24px;background:var(--primary-50);border:1px solid var(--primary-200);border-radius:var(--radius-lg)}
-.facts>div{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:140px}
-.facts .material-symbols-outlined{color:var(--primary-600);font-size:28px}
-.facts span:not(.material-symbols-outlined){display:grid;gap:4px;font-size:14px}
-.facts strong{color:var(--primary-600);font-size:18px;line-height:26px}
-.accordion{border-top:1px solid var(--grey-200)}
-.accordion details{border-bottom:1px solid var(--grey-200)}
-.accordion summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;color:var(--primary-600);font-weight:700;cursor:pointer}
-.accordion summary::-webkit-details-marker{display:none}
-.accordion summary .material-symbols-outlined{flex:none}
-.accordion details[open] summary .material-symbols-outlined{transform:rotate(180deg)}
-.accordion-body{padding:0 0 24px;display:grid;gap:12px}
-.side-card{background:var(--primary-50);border-color:var(--primary-200)}
-.side-card h3{font-size:20px;line-height:28px;overflow-wrap:anywhere}
-.contact-list{margin:0;display:grid;gap:16px}
-.contact-list dt{font-size:14px;font-weight:700;color:var(--primary-600)}
-.contact-list dd{margin:4px 0 0;overflow-wrap:anywhere;font-size:16px;line-height:24px}
-.side-card .text-link{font-size:16px}
-.notice{padding:16px;display:flex;gap:12px;background:var(--primary-100);border-radius:var(--radius-lg)}
-.notice .material-symbols-outlined{color:var(--primary-600)}
-.directory-map{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:32px;margin-bottom:32px;align-items:start}
-.directory-map .map{height:380px}
-.faq-page{max-width:900px;display:grid;gap:40px}
-.faq-page section{display:grid;gap:24px}
-.faq-page>.button{justify-self:start}
-.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.resource-link{display:flex;align-items:center;gap:12px;padding:24px;border:1px solid var(--grey-200);border-radius:var(--radius-lg);text-decoration:none}
-.resource-link h3{font-size:18px;line-height:26px;flex:1}
-.resource-page{max-width:900px}.resource-page>.button{justify-self:start}
-@media(max-width:1100px){.navigation{gap:12px}.brand .municipal-logo,.brand-divider{display:none}.catalogue-layout{grid-template-columns:240px minmax(0,1fr);gap:24px}.detail-layout{grid-template-columns:minmax(0,1fr) 300px;gap:24px}}
-@media(max-width:850px){.nav-inner{min-height:76px;flex-wrap:wrap;gap:0}.mobile-menu{display:inline-flex!important;width:48px;padding:0}.navigation{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;gap:0;padding-bottom:16px;font-size:16px}.navigation.open{display:flex}.navigation a{border-top:1px solid var(--grey-100)}.brand .municipal-logo,.brand-divider{display:block}.brand .municipal-logo{width:112px}.brand>img:first-child{width:160px}.resource-grid{grid-template-columns:1fr}.detail-layout{grid-template-columns:1fr}.catalogue-layout{grid-template-columns:1fr}.filter-sidebar{grid-template-columns:1fr 1fr}.filter-sidebar h2{grid-column:1/-1}.directory-map .filter-sidebar{grid-template-columns:1fr}.page-intro h1{font-size:36px}.results-heading{flex-wrap:wrap}.directory-map{grid-template-columns:1fr}}
-@media(max-width:540px){.brand>img:first-child{width:128px}.brand .municipal-logo{width:92px}.brand{gap:8px}.brand-divider{height:28px}.page-intro{padding:16px 0 24px}.breadcrumbs{margin-bottom:24px}.page-intro h1{font-size:30px;letter-spacing:-.5px}.intro-description{font-size:16px}.filter-sidebar,.side-card{padding:16px;grid-template-columns:1fr}.listing-grid{grid-template-columns:1fr}.detail-main{gap:24px}.detail-main h2,.detail-section h2{font-size:24px;line-height:32px}.accordion summary{font-size:16px}.accordion-body{font-size:16px}.directory-map .map{height:300px}.facts{padding:16px;gap:16px}.resource-link{padding:16px}}
-@media(max-width:360px){.brand .municipal-logo,.brand-divider{display:none}.brand>img:first-child{width:150px}}
-/* Keep icon ligatures from affecting text layout during font loading. */
-.material-symbols-outlined{width:1em;height:1em;overflow:hidden;flex-shrink:0}
-.resource-link{min-width:0}
-.resource-link h3,.resource-link>div{min-width:0;overflow-wrap:anywhere;flex:1}
-.institution-copy,.directory-map>*,.hero-grid>*{min-width:0}
-@media(max-width:850px){.resource-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.institutions-section{grid-template-columns:minmax(0,1fr)}}
-/* Long official category names must wrap even in the narrowest grid. */
-.area-text>div{min-width:0;flex:1}
-.area-text h3{overflow-wrap:anywhere}
-@media(max-width:360px){.area-grid{grid-template-columns:minmax(0,1fr)}}
-
-.enrollment-links{display:flex;flex-wrap:wrap;gap:12px}.enrollment-links .button{max-width:100%;white-space:normal;text-align:left}.contact-list dd .material-symbols-outlined{font-size:16px;vertical-align:middle}
+.page-intro{background:var(--site-panel);padding:96px 0}.breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;line-height:20px;margin-bottom:16px;color:var(--site-action)}.breadcrumbs>span{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}.breadcrumbs .material-symbols-outlined{font-size:16px}.breadcrumbs [aria-current]{overflow-wrap:anywhere}.breadcrumbs a{text-decoration:none}.page-intro h1{font-size:56px;line-height:1.13;overflow-wrap:anywhere}.page-intro .category-label,.intro-description{margin-top:12px}.intro-description{font-size:18px;color:var(--site-muted)}
+.catalogue-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:48px;align-items:start}.filter-sidebar{display:grid;gap:16px;align-content:start;min-width:0}.filter-sidebar h2{font-size:22px;line-height:30px}.results{min-width:0}.results-heading{margin-bottom:18px}.results-heading p{font-size:18px;font-weight:500}.listing-grid{grid-template-columns:1fr;gap:18px}.pagination{display:flex;align-items:center;justify-content:flex-start;gap:16px;margin-top:24px;font-size:15px}.pagination .button{min-height:40px;border:0;padding:0 8px}.empty{padding:32px;background:var(--site-panel);display:grid;gap:16px;justify-items:start}.empty>.material-symbols-outlined{display:none}.empty h2{font-size:30px}.empty p{color:var(--site-muted)}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:48px;align-items:start}.detail-main{display:grid;gap:16px;min-width:0}.detail-main h2,.detail-section h2{font-size:26px;line-height:1.45}.detail-section{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--site-divider)}.detail-section p{line-height:1.45;color:var(--site-muted);overflow-wrap:anywhere}.detail-modality{font-size:16px}.side-card{background:var(--site-panel);padding:24px;display:grid;gap:12px;min-width:0}.side-card .category-label{color:var(--site-ink)}.side-card h3{font-size:22px;line-height:1.4;overflow-wrap:anywhere}.side-card .institution-photo img{height:190px}.side-card>.button{margin-top:12px}.contact-list{margin:0;display:grid;gap:12px}.contact-list dt{font-size:14px;line-height:20px;font-weight:500;color:var(--site-ink)}.contact-list dd{margin:4px 0 0;overflow-wrap:anywhere;font-size:15px;line-height:20px}.contact-list dd a{color:var(--site-action);text-decoration:underline}.notice{padding:16px;display:flex;gap:12px;background:var(--site-panel);border-radius:var(--radius-sm)}.notice .material-symbols-outlined{color:var(--site-action)}.enrollment-links{display:flex;flex-wrap:wrap;gap:12px}.enrollment-links .button{max-width:100%;white-space:normal;text-align:left}
+.directory-filters{display:grid;grid-template-columns:3fr 2fr;gap:24px}.directory-heading{margin-top:24px}.institution-detail{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}.institution-detail .institution-photo img{height:250px}.institution-detail .map-panel{margin:0}.institution-detail .contact-list dd{font-size:17px;line-height:25px}.institution-detail .contact-list dt{font-size:14px}.faq-page{display:grid;gap:40px}.faq-page section{display:grid;gap:24px}.faq-page h2{font-size:18px}.faq-page>.button,.resource-page>.button{justify-self:start}.resource-page{justify-items:start}.resource-page>p{max-width:840px;color:var(--site-muted)}
+@media(max-width:1020px){.detail-layout{grid-template-columns:minmax(0,1fr) 340px;gap:24px}.catalogue-layout{grid-template-columns:240px minmax(0,1fr);gap:24px}.institution-card{grid-template-columns:1fr}.page-intro{padding:64px 0}}
+@media(max-width:850px){.detail-layout,.catalogue-layout,.institution-detail{grid-template-columns:minmax(0,1fr)}.filter-sidebar{grid-template-columns:1fr 1fr}.filter-sidebar h2{grid-column:1/-1}.page-intro h1{font-size:40px}.directory-grid{grid-template-columns:1fr 1fr}.course-grid.listing-grid{grid-template-columns:1fr}.detail-main{gap:16px}}
+@media(max-width:720px){.page-intro{padding:24px 0}.page-intro h1{font-size:32px}.intro-description{font-size:16px}.filter-sidebar,.directory-grid,.directory-filters{grid-template-columns:1fr}.pagination{flex-wrap:wrap;gap:8px}.detail-main h2,.detail-section h2{font-size:24px}.side-card{padding:24px}.institution-detail .institution-photo img{height:200px}.faq-page{gap:24px}.accordion summary,.accordion-body{font-size:16px}}
+.page-index{display:inline-flex;align-items:center;gap:4px}.pagination .button[aria-current="page"]{font-weight:700;background:var(--site-panel);border-radius:4px}.error-page{background:var(--site-panel)}.error-page .container{display:grid;gap:24px;justify-items:center;text-align:center}.error-code{font-size:84px;line-height:1;color:var(--site-action);font-weight:700}.error-page h1{font-size:40px}.error-page p:not(.error-code){color:var(--site-muted)}@media(max-width:720px){.error-page h1{font-size:30px}.error-code{font-size:64px}}

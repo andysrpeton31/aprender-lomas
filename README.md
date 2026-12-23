@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional editorial del sitio público de oferta educativa de Lomas de Zamora. **v0.2.1**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.0**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -29,7 +29,7 @@ npm test
 El scraper conserva URL de origen y cachea las respuestas. Vaciar `.scrape-cache/` para una nueva extracción. Los datos versionados se encuentran en `src/data/catalog.json`, `src/data/localities.json` y `src/data/details/`. No hay base de datos ni backend aún. No se realiza ninguna inscripción desde el prototipo.
 
 ## Visuales
-Logo Aprender Lomas: PNG aprobado por el diseñador, recortado y convertido a WebP sin cambiar el diseño. Logo municipal obtenido del sitio original. Material Symbols Outlined subconjunto de Google Fonts, licencia Apache 2.0 adjunta; fuente Geometria enlazada desde el UI Kit publicado. Ilustraciones de áreas y fotografías de referencia siguen enlazadas desde los sitios originales; las fotos de La Unión deben reemplazarse por archivo municipal autorizado antes de producción. Mapa Leaflet y OpenStreetMap con atribución.
+El rediseño B usa los recursos aprobados de Figma, con el logo Aprender Lomas, marcas municipales blancas en el pie, gráficos del hero, íconos Material y fotografías provisionales rotuladas como ilustrativas. La grilla central es de 1200 px. La versión visible en el encabezado se toma de package.json. Material Symbols Outlined subconjunto de Google Fonts, licencia Apache 2.0 adjunta; fuente Geometria enlazada desde el UI Kit publicado. Las fotografías de instituciones son ilustrativas y deben reemplazarse por fotografías reales autorizadas antes de producción. El mapa conserva la integración Leaflet existente. Mapa Leaflet y OpenStreetMap con atribución.
 
 ## Publicación
 GitHub Actions ejecuta tests, build y pruebas Chromium responsive en 1440, 768, 390 y 320 px antes de desplegar GitHub Pages desde `development`. La rama `main` se reserva para aprobaciones.
