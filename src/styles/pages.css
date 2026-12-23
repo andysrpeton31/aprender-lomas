@@ -84,9 +84,9 @@
 .mobile-filter-toolbar .filter-mobile-active{border-color:var(--primary-600);background:var(--primary-50)}
 .filter-sheet-layer{position:fixed;inset:0;z-index:5000;pointer-events:none}
 .filter-scrim{position:absolute;inset:0;background:#000;border:0;pointer-events:auto;width:100%;height:100%}
-.filter-sheet{position:absolute;bottom:0;inset-inline:0;display:flex;flex-direction:column;pointer-events:auto;height:min(85dvh,750px);max-height:calc(85dvh + 40px);height:calc(min(85dvh,750px) + var(--sheet-stretch,0px));background:white;border-radius:16px 16px 0 0;overflow:hidden;box-shadow:0 -10px 35px #00000029;transform:translateY(var(--sheet-offset,0px));transition:height .24s ease,transform .24s ease;animation:sheet-in .25s ease-out}
-.filter-sheet.dragging{transition:none;animation:none}
-@keyframes sheet-in{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.filter-sheet{position:absolute;bottom:0;inset-inline:0;display:flex;flex-direction:column;pointer-events:auto;height:auto;max-height:min(85dvh,750px);background:white;border-radius:16px 16px 0 0;overflow:hidden;box-shadow:0 -10px 35px #00000029;transform:translateY(var(--sheet-offset,0px));transition:height .24s ease,transform .24s ease;animation:none}
+.filter-sheet.dragging{transition:none}
+
 .sheet-grab{display:flex;justify-content:center;align-items:flex-start;flex:none;width:100%;height:36px;padding:10px 0 0;border:0;background:white;touch-action:none;cursor:grab;user-select:none}
 .sheet-grab span{width:44px;height:5px;background:#bac5cf;border-radius:99px}
 .filter-sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px 12px}
@@ -180,3 +180,16 @@
 .contact-action img,.contact-action .svg-icon{width:20px;height:20px;flex:none;color:var(--site-action)}
 .contact-action img{filter:invert(31%) sepia(25%) saturate(1845%) hue-rotate(162deg)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Contact links as compact full-width rows, with clear touch targets. */
+.contact-actions{gap:0;border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);padding:4px 12px;min-width:0}
+.contact-actions .contact-row+.contact-row{border-top:1px solid var(--site-divider)}
+.contact-actions .contact-row{min-width:0;padding:2px 0}
+.contact-actions .contact-action{width:100%;margin:0;padding:10px 4px;min-height:48px;font-size:15px;line-height:22px;min-width:0}
+.contact-actions .contact-action span:not(.svg-icon):not(.material-symbols-outlined){min-width:0;overflow-wrap:anywhere}
+.contact-action small{display:block;color:var(--site-muted);font-size:12px;line-height:16px;font-weight:400}
+.contact-phone+.contact-phone{border-top:1px solid var(--site-divider)}
+.contact-actions .contact-action img,.contact-actions .contact-action .svg-icon{width:22px;height:22px;flex:none}
+.edition-chip{background:var(--aux-naranja-soft);color:var(--aux-naranja-ink);padding:4px 8px;border-radius:var(--radius-md);font-size:12px;line-height:18px;font-weight:700;white-space:nowrap}
+
+.filter-sheet:focus{outline:none}

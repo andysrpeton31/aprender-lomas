@@ -225,3 +225,48 @@ test('short and long sheets fit content and keep actions pinned; catalogue sugge
  const after=await footer.boundingBox();expect(after!.y).toBeCloseTo(before!.y,0);
  await drawer.getByRole('button',{name:'Cerrar',exact:true}).click();await expect(drawer).toHaveCount(0);
 });
+
+test('mobile navigation preserves the original banner and header; banner filters actual editions',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/#/');
+ const header=page.locator('.header-shell'),before=await header.boundingBox();
+ const toggle=page.getByRole('button',{name:'Abrir menú'});await toggle.click();
+ const panel=page.locator('.mobile-nav-panel');await expect(panel).toBeVisible();await page.waitForTimeout(300);
+ const after=await header.boundingBox(),menu=await panel.boundingBox();
+ expect(after!.y).toBe(before!.y);expect(after!.height).toBe(before!.height);expect(menu!.y).toBeCloseTo(after!.y+after!.height,0);
+ await expect(page.getByRole('button',{name:'Cerrar menú'})).toBeVisible();
+ await page.getByRole('button',{name:'Cerrar menú'}).click();await expect(panel).toHaveCount(0);
+ await page.locator('.course-announcement a').click();
+ await expect(page.getByRole('heading',{name:'Cursos 2026',exact:true})).toBeVisible();await expect(page.getByText('414 cursos encontrados')).toBeVisible();
+ await page.getByRole('button',{name:'Quitar filtro de edición 2026'}).click();await expect(page.getByText('526 cursos encontrados')).toBeVisible();
+});
+
+test('institution contact links show email and phone, never raw site URL; split mobile number',async({page})=>{
+ await page.goto('/#/instituciones/escuelamunicipaldeenfermeriaeinstrumentacionquirur');
+ const contacts=page.locator('.contact-actions');
+ await expect(contacts.getByRole('link',{name:'isftn6008@hotmail.com'})).toHaveAttribute('href','mailto:isftn6008@hotmail.com');
+ await expect(contacts.getByRole('link',{name:'isftn6008@gmail.com'})).toHaveAttribute('href','mailto:isftn6008@gmail.com');
+ await expect(contacts.getByRole('link',{name:'11 4472-5095'})).toHaveAttribute('href','tel:+541144725095');
+ await expect(contacts.getByRole('link',{name:/11 15 5963-6776/})).toHaveAttribute('href','tel:+5491159636776');
+ await expect(contacts.getByRole('link',{name:'Visitá nuestro sitio web'})).toHaveAttribute('href',/lomasdezamora.gov.ar/);
+ await expect(contacts.getByRole('link',{name:'Enviar WhatsApp'})).toHaveCount(0);
+});
+
+test('touch drawer repeated upward drag settles without replaying entrance animation',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const page=await context.newPage();await page.goto('http://127.0.0.1:4173/#/cursos');
+ await page.getByRole('button',{name:'Todos los filtros',exact:true}).tap();
+ const drawer=page.getByRole('dialog'),handle=drawer.getByRole('button',{name:'Deslizá hacia abajo para cerrar'});await expect(drawer).toBeVisible();await page.waitForTimeout(300);
+ const cdp=await context.newCDPSession(page);
+ const baseline=await drawer.boundingBox();
+ for(let i=0;i<3;i++){
+  const box=await handle.boundingBox(),x=box!.x+box!.width/2,y=box!.y+box!.height/2;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-110}]});
+  const stretched=await drawer.boundingBox();expect(stretched!.y).toBeLessThan(baseline!.y);expect(stretched!.y).toBeGreaterThan(baseline!.y-40);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForTimeout(60);await expect(drawer).toBeVisible();
+  expect((await drawer.boundingBox())!.y).toBeLessThanOrEqual(baseline!.y+2);
+  await page.waitForTimeout(300);expect((await drawer.boundingBox())!.y).toBeCloseTo(baseline!.y,0);
+ }
+ await context.close();
+});

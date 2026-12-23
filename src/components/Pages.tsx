@@ -1,3 +1,6 @@
+import whatsappLogo from "../assets/social-whatsapp.svg";
+import {phoneMethods} from "../data/contactMethods";
+import {courseEdition} from "../data/courseEditions";
 import instagramLogo from "../assets/social-instagram.svg";
 import facebookLogo from "../assets/social-facebook.svg";
 import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
@@ -19,7 +22,7 @@ export function CourseCard({course}:{course:Course}){
  const duration=details.courses[course.url]?.sections?.find(s=>norm(s.title).includes("duracion") && /\d/.test(s.body))?.body;
  const featured=data.featured.includes(course.url);
  const titleId=useId();
- return <article className="course-card"><a className="course-card-link" href={courseRoute(course)} aria-labelledby={titleId}><div className={"course-category-row"+(featured?" is-featured":"")}><span className="category-label">{course.category}</span>{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}</div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p><p className="course-type">{[course.type,duration].filter(Boolean).join(" · ")}</p><span className="course-link">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link" href={courseRoute(course)} aria-labelledby={titleId}><div className={"course-category-row"+(featured?" is-featured":"")}><span className="category-label">{course.category}</span>{(courseEdition(course)??0)>=2027&&<span className="edition-chip">Edición {courseEdition(course)}</span>}{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}</div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p><p className="course-type">{[course.type,duration].filter(Boolean).join(" · ")}</p><span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
  return <article className="area-card"><h3><a className="card-heading" href={catalog({area:c.name})}>{c.name}</a></h3><p>{data.courses.filter(x=>x.category===c.name).length} cursos</p><a className="text-link" href={catalog({area:c.name})}>Explorar área</a></article>;
@@ -64,21 +67,21 @@ function ActiveFilters({filters,onChange}:{filters:CourseFilters;onChange:(v:Cou
 }
 export function CataloguePage({params}:{params:URLSearchParams}){
  const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||""})),[page,setPage]=useState(1);
- const [draft,setDraft]=useState<CourseFilters|null>(null);const compact=useCompactFilters();
- const filtered=useMemo(()=>courseSearch(data.courses.filter(c=>matchesFilters(c,filters,localityCourses)),query),[query,filters]);
- const draftCount=useMemo(()=>draft?courseSearch(data.courses.filter(c=>matchesFilters(c,draft,localityCourses)),query).length:0,[draft,query]);
+ const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):null);const compact=useCompactFilters();
+ const filtered=useMemo(()=>courseSearch(data.courses.filter(c=>(edition===null||courseEdition(c)===edition)&&matchesFilters(c,filters,localityCourses)),query),[query,filters,edition]);
+ const draftCount=useMemo(()=>draft?courseSearch(data.courses.filter(c=>(edition===null||courseEdition(c)===edition)&&matchesFilters(c,draft,localityCourses)),query).length:0,[draft,query,edition]);
  const pages=Math.max(1,Math.ceil(filtered.length/12));
  const changeFilters=(next:CourseFilters)=>{setFilters(next);setPage(1)};
- const clear=()=>{setQuery("");changeFilters(emptyFilters())};
+ const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters())};
  const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
  const search=<div className="field"><span>Buscar curso</span><Autocomplete value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={courseEntries} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
- const heading=filters.area.length===1?filters.area[0]:"Cursos";
+ const heading=filters.area.length===1?filters.area[0]:edition?"Cursos "+edition:"Cursos";
  return <><PageTitle title={heading} crumbs={heading!=="Cursos"?[{label:"Cursos",href:catalog()}]:undefined} description="Encontrá cursos y propuestas de formación en Lomas de Zamora."/>
  <section className="container section catalogue-layout">
  {!compact&&<aside className="filter-sidebar"><h2>Filtrar cursos</h2>{search}<CourseFilterControls filters={filters} onChange={changeFilters}/><Button variant="tertiary" onClick={clear}>Limpiar filtros</Button></aside>}
  <div className="results" id="resultados">
- {compact&&<div className="mobile-filter-toolbar">{search}<div className="mobile-filter-row"><FilterDropdown compact label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Todas las áreas" multi/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/>Todos los filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div>{(filterCount(filters)>0||query)&&<button className="filter-reset-link" onClick={clear}>Limpiar filtros</button>}</div>}
- <ActiveFilters filters={filters} onChange={changeFilters}/>
+ {compact&&<div className="mobile-filter-toolbar">{search}<div className="mobile-filter-row"><FilterDropdown compact label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Todas las áreas" multi/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/>Todos los filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div>{(filterCount(filters)>0||query||edition)&&<button className="filter-reset-link" onClick={clear}>Limpiar filtros</button>}</div>}
+ {edition&&<div className="active-filters"><button className="active-filter-chip" onClick={()=>{setEdition(null);setPage(1)}} aria-label={"Quitar filtro de edición "+edition}>Edición {edition}<FilterIcon name="close"/></button></div>}<ActiveFilters filters={filters} onChange={changeFilters}/>
  <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p></div>{filtered.length?<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>:<Empty title="No encontramos cursos" description="Probá con otros filtros o cambiá tu búsqueda."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
  {pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></section>
  {compact&&draft&&<FilterSheet onClose={()=>setDraft(null)} onClear={()=>setDraft(emptyFilters())} onApply={()=>{changeFilters(draft);setDraft(null)}} count={draftCount}><CourseFilterControls filters={draft} onChange={setDraft} inline/></FilterSheet>}</>;
@@ -95,16 +98,19 @@ function contactUrl(c:Contact){
 }
 function ContactList({contacts}:{contacts:Contact[]}){
  return <dl className="contact-list contact-actions">{contacts.map((c,i)=>{
- const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label);
- const emails=isMail?c.value.match(/[^\s/;,@]+@[^\s/;,@]+\.[^\s/;,@]+/g)||[]:[];
- if(emails.length>1)return <div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map((email,index)=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{index===0?"Envíanos un correo electrónico":"Correo electrónico alternativo"}</span></a>)}</dd></div>;
- const digits=c.value.replace(/[^0-9]/g,"");
- const tel=digits.startsWith("54")?("+"+digits):("+54"+digits.replace(/^0/,""));
+ const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono|celular|whatsapp/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label),isWeb=/p[aá]gina web|sitio web/i.test(c.label);
+ if(isMail){
+ const emails=c.value.match(/[^\s/;,@]+@[^\s/;,@]+\.[^\s/;,@]+/g)||[];
+ return emails.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map(email=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{email}</span></a>)}</dd></div>:null;
+ }
+ if(isPhone){
+ const numbers=phoneMethods(c);
+ return numbers.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{numbers.map(n=><div key={n.tel} className="contact-phone"><a href={"tel:"+n.tel} className="contact-action"><Icon name={n.mobile?"smartphone":"call"}/><span>{n.display}{n.mobile&&<small>Celular</small>}</span></a>{n.whatsapp&&<a href={n.whatsapp} target="_blank" rel="noopener noreferrer" className="contact-action"><img src={whatsappLogo} alt=""/><span>Enviar WhatsApp</span></a>}</div>)}</dd></div>:null;
+ }
  const handle=c.value.replace(/^@/,"").replace(/^https?:\/\/(?:www\.)?instagram\.com\//i,"").replace(/\/$/,"");
- const url=isMail?(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value.trim())?"mailto:"+c.value.trim():""):isPhone?(digits.length>=8?"tel:"+tel:""):isInstagram?contactUrl(c)||(/^[a-z0-9._]+$/i.test(handle)?"https://www.instagram.com/"+handle:""):isFacebook?contactUrl(c)||(/^[a-z0-9.]+$/i.test(c.value)?"https://www.facebook.com/"+c.value:""):contactUrl(c);
- const social=isInstagram||isFacebook;
- const text=isInstagram?"Instagram":isFacebook?"Facebook":isMail?"Envíanos un correo electrónico":c.value;
- return <div key={c.label+i} className="contact-row">{!social&&!isMail&&<dt>{c.label}</dt>}{(social||isMail)&&<dt className="sr-only">{c.label}</dt>}<dd>{url?<a href={url} className="contact-action" {...(social?{target:"_blank",rel:"noopener noreferrer"}:{})}>{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:isMail?<Icon name="mail"/>:isPhone?<Icon name="call"/>:null}<span>{text}</span></a>:c.value}</dd></div>;
+ const url=isInstagram?contactUrl(c)||(/^[a-z0-9._]+$/i.test(handle)?"https://www.instagram.com/"+handle:""):isFacebook?contactUrl(c)||(/^[a-z0-9.]+$/i.test(c.value)?"https://www.facebook.com/"+c.value:""):contactUrl(c);
+ const text=isInstagram?"Instagram":isFacebook?"Facebook":isWeb?"Visitá nuestro sitio web":c.label;
+ return url?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd><a href={url} className="contact-action" target="_blank" rel="noopener noreferrer">{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:<Icon name="language"/>}<span>{text}</span></a></dd></div>:null;
  })}</dl>;
 }
 export function CoursePage({id}:{id:string}){

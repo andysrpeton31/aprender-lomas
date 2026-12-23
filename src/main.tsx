@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {createRoot} from "react-dom/client";
 import {Action,Button,Icon} from "./components/UI";
@@ -10,6 +10,7 @@ import {CourseCard,AreaLink,InstitutionCard,CataloguePage,CoursePage,AreasPage,L
 import {data,details} from "./data/content";
 import type {Course} from "./data/types";
 import {catalog} from "./routes";
+import {latestEdition} from "./data/courseEditions";
 import pkg from "../package.json";
 import "./styles/tokens.css";
 import "./styles/app.css";
@@ -17,16 +18,21 @@ import "./styles/pages.css";
 const areas=["Gastronomía","Informática","Textil e Indumentaria","Electrónica","Administración y Gestión","Mecánica, Metalmecánica y Metalurgia"];
 const nav=[["Inicio","#/"],["Cursos","#/cursos"],["Instituciones","#/instituciones"],["Áreas temáticas","#/areas"],["Localidades","#/localidades"],["Preguntas frecuentes","#/preguntas"]];
 const resources=[["Biblioteca","#/biblioteca","Documentación para tu formación"],["Tutoriales","#/tutoriales","Videos educativos y de formación"],["Universidad","#/universidad","Universidad Nacional de Lomas de Zamora"]];
-function MobileMenu({route,onClose}:{route:string;onClose:()=>void}){
- const ref=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null);
- useEffect(()=>{const previous=document.activeElement as HTMLElement,overflow=document.body.style.overflow;document.body.style.overflow="hidden";close.current?.focus();const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){onClose();return}if(e.key==="Tab"){const items=Array.from(ref.current?.querySelectorAll<HTMLElement>("a,button")||[]);const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener("keydown",key);const mq=matchMedia("(min-width:1021px)");const resize=()=>{if(mq.matches)onClose()};mq.addEventListener("change",resize);return()=>{document.body.style.overflow=overflow;document.removeEventListener("keydown",key);mq.removeEventListener("change",resize);previous?.focus({preventScroll:true})}},[]);
- return createPortal(<div id="mobile-navigation" className="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Menú principal" ref={ref}><div className="mobile-nav-top"><div onClick={onClose}><Brand/></div><button ref={close} className="mobile-nav-close" aria-label="Cerrar menú" onClick={onClose}><Icon name="close"/></button></div><nav aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} onClick={onClose} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}</nav><span className="version-chip" aria-label={"Versión "+pkg.version}>{pkg.version}</span></div>,document.body)
+const edition=latestEdition(data.courses);
+function MobileMenu({route,onClose,header,trigger}:{route:string;onClose:()=>void;header:RefObject<HTMLDivElement|null>;trigger:RefObject<HTMLButtonElement|null>}){
+ const ref=useRef<HTMLDivElement>(null),[top,setTop]=useState(0);
+ useLayoutEffect(()=>{const measure=()=>setTop(Math.max(0,header.current?.getBoundingClientRect().bottom||0));measure();const observer=new ResizeObserver(measure);if(header.current)observer.observe(header.current);window.addEventListener("resize",measure);return()=>{observer.disconnect();window.removeEventListener("resize",measure)}},[header]);
+ useEffect(()=>{const overflow=document.body.style.overflow;const background=[document.querySelector("main"),document.querySelector("footer")].filter((node):node is HTMLElement=>node instanceof HTMLElement);document.body.style.overflow="hidden";background.forEach(el=>el.inert=true);
+ const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();onClose();trigger.current?.focus({preventScroll:true});return}if(e.key==="Tab"){const nodes=[...Array.from(header.current?.querySelectorAll<HTMLElement>(".course-announcement a,.brand,.mobile-menu")||[]),...Array.from(ref.current?.querySelectorAll<HTMLElement>("a")||[])];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener("keydown",key);const mq=matchMedia("(min-width:1021px)");const resize=()=>{if(mq.matches)onClose()};mq.addEventListener("change",resize);return()=>{document.body.style.overflow=overflow;background.forEach(el=>el.inert=false);document.removeEventListener("keydown",key);mq.removeEventListener("change",resize)}},[]);
+ return createPortal(<div id="mobile-navigation" className="mobile-nav-layer" style={{top}} ref={ref}><div className="mobile-nav-panel"><nav aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} onClick={onClose} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}</nav></div></div>,document.body)
 }
 function Header({route}:{route:string}){
- const [menu,setMenu]=useState(false);useEffect(()=>setMenu(false),[route]);
- return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById("main")?.focus()}}>Saltar al contenido</a><div className="municipal-bar"><div className="container bar-inner"><span>Municipio de Lomas de Zamora</span></div></div>
- <header className="header"><div className="container nav-inner"><Brand/><div className="mobile-nav-controls"><span className="version-chip mobile-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span><Button variant="ghost" className="mobile-menu" aria-expanded={menu} aria-controls={menu?"mobile-navigation":undefined} aria-label="Abrir menú" onClick={()=>setMenu(true)}><Icon name="menu"/></Button></div>
- <nav className="navigation" aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}<span className="version-chip desktop-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span></nav></div></header>{menu&&<MobileMenu route={route} onClose={()=>setMenu(false)}/>}</>;
+ const [menu,setMenu]=useState(false),header=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);useEffect(()=>setMenu(false),[route]);
+ const close=()=>setMenu(false);
+ return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById("main")?.focus()}}>Saltar al contenido</a><div ref={header} className="header-shell">
+ <div className="course-announcement"><a className="container announcement-inner" href={catalog(edition?{anio:String(edition)}:{})} onClick={close}><span>{edition&&edition>=2027?"Descubrí los nuevos cursos "+edition:edition?"Encontrá tu próximo curso · Oferta "+edition:"Encontrá tu próximo curso"}</span><Icon name="chevron_right"/></a></div>
+ <header className="header"><div className="container nav-inner"><div onClick={close}><Brand/></div><div className="mobile-nav-controls"><span className="version-chip mobile-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span><button ref={trigger} type="button" className="button ghost mobile-menu" aria-expanded={menu} aria-controls={menu?"mobile-navigation":undefined} aria-label={menu?"Cerrar menú":"Abrir menú"} onClick={()=>setMenu(v=>!v)}><Icon name={menu?"close":"menu"}/></button></div>
+ <nav className="navigation" aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}<span className="version-chip desktop-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span></nav></div></header></div>{menu&&<MobileMenu route={route} onClose={close} header={header} trigger={trigger}/>}</>;
 }
 function Footer(){return <footer><div className="container"><MunicipalMarks/><div className="footer-grid"><div><h3>Explorá</h3>{nav.slice(1,5).map(([label,href])=><a key={href} href={href}>{label}</a>)}</div><div><h3>Información</h3><a href="#/preguntas">Preguntas frecuentes</a>{resources.map(([label,href])=><a key={href} href={href}>{label==="Universidad"?"Universidad Nacional de Lomas de Zamora":label}</a>)}</div></div></div></footer>}
 function Home(){
