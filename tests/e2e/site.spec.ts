@@ -238,6 +238,7 @@ test('mobile navigation preserves the original banner and header; banner filters
  await page.locator('.course-announcement a').click();
  await expect(page.getByRole('heading',{name:'Cursos 2026',exact:true})).toBeVisible();await expect(page.getByText('414 cursos encontrados')).toBeVisible();
  await page.getByRole('button',{name:'Quitar filtro de edición 2026'}).click();await expect(page.getByText('526 cursos encontrados')).toBeVisible();
+ await page.locator('.course-announcement a').click();await expect(page.getByText('414 cursos encontrados')).toBeVisible();
 });
 
 test('institution contact links show email and phone, never raw site URL; split mobile number',async({page})=>{
