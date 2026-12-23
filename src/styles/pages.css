@@ -23,8 +23,8 @@
 .description-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .description-full{display:grid;gap:12px}
 .description-toggle,.filter-reset-link{justify-self:start;color:var(--site-action);border:0;background:transparent;padding:4px 0;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.requirements-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
-.requirements-list li{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:12px;border:1px solid var(--site-divider);border-radius:var(--radius-lg);font-size:16px;line-height:24px;color:var(--site-ink)}
+.requirements-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:12px}
+.requirements-list li{display:flex;align-items:flex-start;gap:8px;min-width:0;font-size:16px;line-height:24px;color:var(--site-ink)}
 .requirement-icon{width:24px;height:24px;flex:none;background:var(--primary-600);mask-position:center;mask-size:contain;mask-repeat:no-repeat}
 .requirements-list li span:last-child{overflow-wrap:anywhere}
 .address-card{padding:12px;gap:12px;border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:white;align-items:center}
@@ -47,7 +47,7 @@
  .address-card{gap:10px;padding:10px}
  .address-card.has-map{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
  .address-map-preview .map,.institution-detail .address-map-preview .map{height:112px}
- .requirements-list li{font-size:15px;line-height:22px;padding:10px}
+ .requirements-list li{font-size:15px;line-height:22px}
 }
 @media(max-width:360px){.address-card.has-map{grid-template-columns:1fr}.address-map-preview .map{height:120px}.breadcrumbs>span:nth-child(3):not(:last-child){max-width:40px}}
 

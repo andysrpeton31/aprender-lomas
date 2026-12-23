@@ -299,3 +299,19 @@ test('course facts are structured and contact hover stays inside separators with
   const b=await row.boundingBox(),a=await link.boundingBox();expect(a!.y-b!.y).toBeGreaterThanOrEqual(6);expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(6);
  }
 });
+
+test('longest requirement list uses flat rows on desktop and mobile',async({page})=>{
+ await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
+ const req=page.locator('.requirements-list');
+ await expect(req.locator('li')).toHaveCount(6);
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  for(const li of await req.locator('li').all()){
+   await expect(li).toHaveCSS('border-top-width','0px');
+   await expect(li).toHaveCSS('padding-left','0px');
+   await expect(li).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  }
+  await expect(req).toHaveCSS('row-gap','12px');
+  expect(await req.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
+ }
+});
