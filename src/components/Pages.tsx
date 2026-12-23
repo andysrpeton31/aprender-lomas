@@ -1,4 +1,4 @@
-import {useId,useMemo,useState,type ReactNode} from "react";
+import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
 import {Autocomplete} from "./Autocomplete";
 import {allSearchEntries,directoryEntries,courseSearch,directoryMatches} from "../data/searchIndex";
@@ -122,15 +122,27 @@ export function LocalitiesPage(){return <><PageTitle title="Localidades" descrip
 export function AreasPage(){return <><PageTitle title="Áreas temáticas" description="Elegí un área y conocé todos sus cursos."/><section className="container section"><div className="area-grid">{data.categories.map(c=><AreaLink key={c.name} category={c}/>)}</div></section></>;}
 const localityOf=(i:Institution)=>details.institutions[i.url]?.subtitle||data.locations.find(l=>l.url===i.url)?.locality||"";
 export function InstitutionsPage(){
- const [query,setQuery]=useState(""),[locality,setLocality]=useState(""),[page,setPage]=useState(1);
+ const [query,setQuery]=useState(""),[locality,setLocality]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<string>(""),[selectionVersion,setSelectionVersion]=useState(0);
+ const compact=useCompactFilters(),list=useRef<HTMLDivElement>(null);
  const matched=useMemo(()=>directoryMatches(query),[query]);
- const filtered=data.institutions.filter(i=>matched.has(i.url)&&(!locality||norm(localityOf(i)).includes(norm(locality))));
- const locations=data.locations.filter(l=>filtered.some(i=>i.url===l.url));
+ const filtered=useMemo(()=>data.institutions.filter(i=>matched.has(i.url)&&(!locality||norm(localityOf(i)).includes(norm(locality))||data.locations.some(l=>l.url===i.url&&norm(l.locality||"")===norm(locality)))),[matched,locality]);
+ const locations=useMemo(()=>data.locations.filter(l=>filtered.some(i=>i.url===l.url)),[filtered]);
  const total=Math.max(1,Math.ceil(filtered.length/12));
+ const shown=compact?filtered.slice((page-1)*12,page*12):filtered;
+ const resetSelection=()=>{setSelected("");setPage(1);if(list.current)list.current.scrollTop=0};
+ const selectLocation=(url:string)=>{setSelected(url);setSelectionVersion(v=>v+1);if(compact){const index=filtered.findIndex(i=>i.url===url);if(index>=0)setPage(Math.floor(index/12)+1)}};
+ useEffect(()=>{if(!selected||compact||!list.current)return;const row=Array.from(list.current.querySelectorAll<HTMLElement>("[data-institution]")).find(el=>el.dataset.institution===selected);if(row){const container=list.current;const offset=row.getBoundingClientRect().top-container.getBoundingClientRect().top+container.scrollTop;if(offset<container.scrollTop||offset+row.offsetHeight>container.scrollTop+container.clientHeight)container.scrollTo({top:Math.max(0,offset-12),behavior:"instant"})}},[selected,compact]);
  return <><PageTitle title="Instituciones" description="Conocé las instituciones educativas y sus sedes."/>
- <section className="container section"><div className="directory-filters"><div className="field"><span>Buscar institución</span><Autocomplete value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={directoryEntries} label="Buscar institución" placeholder="Nombre de la institución" onSelect={item=>{if(item.kind==="locality"){setQuery("");setLocality(item.title);setPage(1)}else location.hash=item.href}}/></div><Select label="Localidad" value={locality} change={v=>{setLocality(v);setPage(1)}} options={data.localities} placeholder="Todas las localidades"/></div><div className="map-panel"><h3>Ubicación de instituciones</h3><p>{locations.length} sedes en el mapa</p><InstitutionMap locations={locations}/></div>
- <div className="section-head directory-heading" id="instituciones-resultados"><h2>Instituciones y sedes</h2><p aria-live="polite">{filtered.length} registros encontrados</p></div><div className="institution-grid directory-grid">{filtered.slice((page-1)*12,page*12).map(i=><InstitutionCard key={i.url} institution={i}/>)}</div>
- {!filtered.length&&<Empty title="No encontramos instituciones" description="Probá otro nombre o localidad."/>}{total>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>{setPage(page-1);document.getElementById("instituciones-resultados")?.scrollIntoView()}}>Anterior</Button><span>Página {page} de {total}</span><Button variant="tertiary" disabled={page===total} onClick={()=>{setPage(page+1);document.getElementById("instituciones-resultados")?.scrollIntoView()}}>Siguiente</Button></div>}</section></>;
+ <section className="container section"><div className="directory-filters"><div className="field"><span>Buscar institución</span><Autocomplete value={query} onChange={v=>{setQuery(v);resetSelection()}} entries={directoryEntries} label="Buscar institución" placeholder="Nombre de la institución" onSelect={item=>{if(item.kind==="locality"){setQuery("");setLocality(item.title);resetSelection()}else location.hash=item.href}}/></div><Select label="Localidad" value={locality} change={v=>{setLocality(v);resetSelection()}} options={data.localities} placeholder="Todas las localidades"/></div>
+ <div className="directory-heading section-head" id="instituciones-resultados"><h2>Instituciones y sedes</h2><p aria-live="polite">{filtered.length} registros encontrados</p></div>
+ <div className="directory-split">
+ <div className="directory-results" ref={list} aria-label="Listado de instituciones" tabIndex={0}>
+ {shown.map(i=><div key={i.url} data-institution={i.url} className={"directory-entry"+(selected===i.url?" is-selected":"")}><InstitutionCard institution={i}/>{locations.some(l=>l.url===i.url)&&<button className="directory-map-button" type="button" aria-pressed={selected===i.url} onClick={()=>{selectLocation(i.url);if(compact)document.getElementById("directory-map")?.scrollIntoView({block:"center"})}}>Ver en el mapa</button>}</div>)}
+ {!filtered.length&&<Empty title="No encontramos instituciones" description="Probá otro nombre o localidad."/>}
+ </div>
+ <div className="directory-map" id="directory-map"><div className="directory-map-heading"><h3>Ubicación de instituciones</h3><p>{locations.length} sedes en el mapa</p></div><InstitutionMap locations={locations} selectedUrl={selected} selectionVersion={selectionVersion} onSelect={selectLocation}/></div>
+ </div>
+ {compact&&total>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>{setPage(page-1);document.getElementById("instituciones-resultados")?.scrollIntoView()}}>Anterior</Button><span>Página {page} de {total}</span><Button variant="tertiary" disabled={page===total} onClick={()=>{setPage(page+1);document.getElementById("instituciones-resultados")?.scrollIntoView()}}>Siguiente</Button></div>}</section></>;
 }
 export function InstitutionPage({id}:{id:string}){
  const i=data.institutions.find(x=>x.url.split("/").at(-1)===id);if(!i)return <NotFound/>;

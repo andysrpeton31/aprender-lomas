@@ -110,7 +110,7 @@ for(const width of [390,320]){
 test('featured icon is present and directional arrows remain only in the hero',async({page})=>{
  await page.goto('/#/');
  await expect(page.locator('.hero-links .material-symbols-outlined')).toHaveCount(2);
- await expect(page.locator('main a .material-symbols-outlined').filter({hasText:'arrow_forward'})).toHaveCount(2);
+ await expect(page.locator('main a [data-icon=arrow_forward]')).toHaveCount(2);
  const chip=page.locator('.featured-chip').first();
  const icon=chip.locator('img');await expect(icon).toBeVisible();
  expect(await icon.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);
@@ -174,4 +174,40 @@ test('mobile filters drawer applies selections, cancels drafts and follows a dra
  expect(await drawer.evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(180);
  await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+220,{steps:4});await page.mouse.up();await expect(drawer).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Filtros (3)'})).toBeVisible();
+});
+
+test('icon masks render actual glyphs, dropdown hover shades entire option, footer has both marks',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
+ await expect(page.locator('footer .footer-brand')).toBeVisible();await expect(page.locator('footer .municipal-mark')).toBeVisible();
+ await expect(page.locator('footer .community-mark,footer h2')).toHaveCount(0);
+ const logo=await page.locator('footer .footer-brand').boundingBox(),muni=await page.locator('footer .municipal-mark').boundingBox();expect(Math.abs(logo!.width-muni!.width)).toBeLessThan(2);
+ const search=page.getByRole('combobox',{name:'Buscar un curso o una temática'});await search.fill('gastrnomia');
+ const option=page.getByRole('option').first();await expect(option).toBeVisible();
+ expect(await option.locator('.autocomplete-kind-symbol').evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
+ expect(await page.locator('.hero-links .svg-icon').first().evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
+ const before=await option.evaluate(el=>getComputedStyle(el).backgroundColor);await option.hover();
+ expect(await option.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(before);
+ expect(await option.locator('strong').evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('none');
+ await page.goto('/#/cursos');await page.getByRole('button',{name:'Área temática',exact:true}).click();
+ expect(await page.locator('.filter-trigger .filter-symbol').first().evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
+ expect(await page.locator('.choice-mark').first().evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
+ const choice=page.locator('.choice-option').first();const bg=await choice.evaluate(el=>getComputedStyle(el).backgroundColor);await choice.hover();expect(await choice.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(bg);
+ await page.goto('/#/cursos/taller-narracion-oral-virtual-programa-unite-5325');await expect(page.locator('.requirement-icon').first()).toBeVisible();
+ expect(await page.locator('.requirement-icon').first().evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
+ const outer=await page.locator('.address-card').boundingBox(),map=await page.locator('.address-map-card').boundingBox();
+ expect(Math.abs(outer!.x+outer!.width-map!.x-map!.width)).toBeLessThanOrEqual(2);expect(Math.abs(outer!.y-map!.y)).toBeLessThanOrEqual(2);expect(Math.abs(outer!.y+outer!.height-map!.y-map!.height)).toBeLessThanOrEqual(2);
+});
+test('directory split, selection, popup and single locality filter',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
+ await expect(page.locator('.directory-results .directory-entry')).toHaveCount(69);
+ const left=await page.locator('.directory-results').boundingBox(),right=await page.locator('.directory-map').boundingBox();expect(Math.abs(left!.width-right!.width)).toBeLessThan(2);expect(left!.x+left!.width).toBeLessThanOrEqual(right!.x+1);
+ expect(await page.locator('.directory-results').evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
+ await expect(page.locator('.directory-filters .search-control img').first()).toBeVisible();
+ await page.locator('.directory-map-button').first().click();
+ const popup=page.locator('.institution-map-popup');await expect(popup).toBeVisible();await expect(popup.getByRole('link',{name:'Ver institución'})).toBeVisible();
+ const close=popup.getByRole('button',{name:'Cerrar detalle del mapa'});await close.hover();expect(await close.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgb(255, 255, 255)');await close.click();await expect(popup).toHaveCount(0);
+ await page.getByRole('button',{name:'Localidad',exact:true}).click();await page.getByRole('radio',{name:'Banfield',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
+ expect(await page.locator('.directory-entry').count()).toBeLessThan(69);
+ await page.getByRole('button',{name:'Localidad',exact:true}).click();await expect(page.getByRole('radio',{name:'Banfield',exact:true})).toBeChecked();await expect(page.getByRole('checkbox')).toHaveCount(0);
 });

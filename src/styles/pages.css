@@ -110,3 +110,50 @@
 .choice-option:has(input:focus-visible){outline:2px solid var(--info-500);outline-offset:-2px}
 .filter-control.inline .filter-trigger:focus-visible{outline:2px solid var(--info-500);outline-offset:2px}
 .choice-mark{pointer-events:none}
+
+/* v0.3.3 — lista y mapa a partes iguales, ambos comparten el filtro. */
+.directory-heading{margin-top:32px}
+.directory-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:clamp(520px,72vh,720px);border:1px solid var(--site-divider);border-radius:var(--radius-xl);overflow:hidden;background:white}
+.directory-results{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.directory-entry{display:grid;gap:6px;padding:12px;border-bottom:1px solid var(--site-divider);border-radius:var(--radius-lg);min-width:0}
+.directory-entry:last-child{border-bottom:0}
+.directory-entry:hover,.directory-entry.is-selected{background:var(--primary-50)}
+.directory-entry.is-selected{box-shadow:inset 3px 0 var(--primary-600)}
+.directory-entry .institution-card{grid-template-columns:minmax(90px,132px) minmax(0,1fr);border:0;gap:16px;padding:0}
+.directory-entry .institution-photo img{height:108px}
+.directory-entry .institution-card h3{font-size:18px;line-height:25px}
+.directory-entry .institution-card-content{gap:6px}
+.directory-map-button{border:0;background:transparent;padding:4px 0;color:var(--site-action);font:500 14px/20px var(--font);text-align:left;justify-self:start;margin-left:148px}
+.directory-map-button:hover,.directory-map-button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
+.directory-map{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;background:var(--site-panel);border-left:1px solid var(--site-divider)}
+.directory-map-heading{padding:16px 20px;display:grid;gap:4px}
+.directory-map-heading h3{font-size:18px;line-height:24px}
+.directory-map-heading p{color:var(--site-muted);font-size:14px;line-height:20px}
+.directory-map>.map{height:100%;min-height:0}
+@media(max-width:850px){
+ .directory-split{grid-template-columns:1fr;height:auto}
+ .directory-map{grid-row:1;border-left:0;border-bottom:1px solid var(--site-divider);grid-template-rows:auto 280px}
+ .directory-results{overflow:visible;padding:8px}
+ .directory-entry{padding:12px 8px}
+ .directory-entry .institution-card{grid-template-columns:minmax(75px,104px) minmax(0,1fr);gap:12px}
+ .directory-entry .institution-photo img{height:90px}
+ .directory-map-button{margin-left:116px}
+}
+@media(max-width:360px){.directory-entry .institution-card{grid-template-columns:minmax(0,80px) minmax(0,1fr)}.directory-map-button{margin-left:92px}.directory-entry .institution-card h3{font-size:16px;line-height:22px}}
+.choice-option:hover{background:var(--primary-100)}
+.choice-option:hover>span{text-decoration:none}
+.choice-option:has(input:checked){background:var(--primary-50)}
+.choice-option:has(input:checked):hover{background:var(--primary-100)}
+.choice-options{padding-right:4px}
+.filter-menu-actions button:hover{background:var(--primary-100);text-decoration:none}
+.filter-menu-actions button{border-radius:var(--radius-sm);padding-inline:10px}
+
+/* La vista del mapa llega a los tres bordes exteriores, la tarjeta no compite con el panel celeste. */
+.address-card{padding:0;background:transparent;overflow:hidden;align-items:stretch;gap:12px;border-color:#c3d4de}
+.address-copy{padding:12px;align-content:center}
+.address-card.has-map .address-copy{padding-right:0}
+.address-map-card{border:none;border-radius:0;overflow:hidden}
+.address-map-preview{height:100%;min-height:132px}
+.address-map-preview .map,.institution-detail .address-map-preview .map{position:absolute;inset:0;height:100%;width:100%}
+@media(max-width:720px){.address-map-preview{min-height:112px}.address-copy{padding:10px}}
+@media(max-width:360px){.address-card.has-map{gap:0}.address-card.has-map .address-copy{padding-right:10px}.address-map-preview{min-height:120px}}

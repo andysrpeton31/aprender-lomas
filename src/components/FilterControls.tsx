@@ -1,6 +1,6 @@
 import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {createPortal} from "react-dom";
-import {Button} from "./UI";
+import {Button,iconMask} from "./UI";
 import {normalizeSearch} from "../data/search";
 import chevron from "../assets/ui-expand_more.svg";
 import closeIcon from "../assets/ui-close.svg";
@@ -9,8 +9,8 @@ import checkedBox from "../assets/ui-check_box.svg";
 import emptyBox from "../assets/ui-check_box_outline_blank.svg";
 import checkedRadio from "../assets/ui-radio_button_checked.svg";
 import emptyRadio from "../assets/ui-radio_button_unchecked.svg";
-const ChoiceMark=({multi,checked}:{multi:boolean;checked:boolean})=><span aria-hidden="true" className={"choice-mark"+(checked?" checked":"")} style={{maskImage:`url(${multi?(checked?checkedBox:emptyBox):(checked?checkedRadio:emptyRadio)})`}}/>;
-export const FilterIcon=({name}:{name:"close"|"tune"|"chevron"})=><span className="filter-symbol" aria-hidden="true" style={{maskImage:`url(${name==="close"?closeIcon:name==="tune"?tuneIcon:chevron})`}}/>;
+const ChoiceMark=({multi,checked}:{multi:boolean;checked:boolean})=><span aria-hidden="true" className={"choice-mark"+(checked?" checked":"")} style={iconMask(multi?(checked?checkedBox:emptyBox):(checked?checkedRadio:emptyRadio))}/>;
+export const FilterIcon=({name}:{name:"close"|"tune"|"chevron"})=><span className="filter-symbol" aria-hidden="true" style={iconMask(name==="close"?closeIcon:name==="tune"?tuneIcon:chevron)}/>;
 export function useCompactFilters(){
  const [compact,setCompact]=useState(()=>matchMedia("(max-width:850px)").matches);
  useEffect(()=>{const mq=matchMedia("(max-width:850px)");const update=()=>setCompact(mq.matches);mq.addEventListener("change",update);update();return()=>mq.removeEventListener("change",update)},[]);

@@ -71,3 +71,50 @@ footer{background:var(--site-footer);color:white;padding:96px 0;font-size:15px;l
 .autocomplete-icon.kind-locality,.autocomplete-icon.kind-institution{background:#DEFAE7;color:#1A7B3B}
 .autocomplete-icon.kind-course{background:#E5F0FF;color:#00377F}
 .autocomplete-all:hover{background:white}
+
+/* v0.3.3 — símbolos Material SVG: misma geometría, sin cuadrados de máscara inválida. */
+.svg-icon{background:currentColor;mask-size:contain;mask-position:center;mask-repeat:no-repeat}
+.search-control>.autocomplete-symbol{width:22px;height:22px}
+.autocomplete-option:hover,.autocomplete-option.is-active{background:var(--primary-100);border-color:transparent}
+.autocomplete-option:hover .autocomplete-copy strong,.autocomplete-option.is-active .autocomplete-copy strong{text-decoration:none}
+.autocomplete-icon.kind-category{background:var(--aux-violeta-soft);color:var(--aux-violeta-ink)}
+.autocomplete-icon.kind-locality{background:var(--aux-verde-soft);color:var(--aux-verde-ink)}
+.autocomplete-icon.kind-institution{background:var(--aux-naranja-soft);color:var(--aux-naranja-ink)}
+.autocomplete-icon.kind-course{background:var(--aux-celeste-soft);color:var(--aux-celeste-ink)}
+.autocomplete-all:hover{background:var(--primary-100);text-decoration:none}
+.autocomplete-options{padding-right:4px}
+.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results{scrollbar-width:thin;scrollbar-color:#b7c9d4 transparent}
+@supports selector(::-webkit-scrollbar){
+ .autocomplete-options,.choice-options,.filter-sheet-content,.directory-results{scrollbar-width:auto;scrollbar-color:auto}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results)::-webkit-scrollbar{width:4px;height:4px}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results)::-webkit-scrollbar-track{background:transparent}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results)::-webkit-scrollbar-thumb{background:#b7c9d4;border-radius:99px}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results)::-webkit-scrollbar-thumb:hover{background:#819cae}
+}
+/* Las dos marcas tienen áreas útiles y proporciones comparables. El blanco del fondo del logo
+   de Aprender se convierte en negro y se mezcla con la superficie oscura del pie. */
+footer .municipal-marks{--logo-width:238px;gap:32px;align-items:center;margin-bottom:40px}
+footer .footer-brand{width:var(--logo-width);height:calc(var(--logo-width)*.247);margin:0;mix-blend-mode:screen}
+footer .footer-brand img{width:127.443%;height:171.8%;left:-14.69%;top:-34.75%;filter:grayscale(1) invert(1) brightness(2) contrast(3)}
+footer .municipal-mark{width:var(--logo-width);height:calc(var(--logo-width)*.25)}
+@media(max-width:720px){footer .municipal-marks{--logo-width:clamp(124px,36vw,238px);gap:16px;margin-bottom:32px}}
+
+/* Leaflet comparte la tipografía, geometría, links y controles del producto. */
+.map.leaflet-container{font-family:var(--font);background:#dbe8ec}
+.institution-pin{display:grid;place-items:center;background:transparent;border:0}
+.institution-pin span{display:block;width:16px;height:16px;background:var(--primary-600);border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #102f4670}
+.institution-pin:hover span,.institution-pin.is-selected span{background:var(--primary-900);box-shadow:0 0 0 4px #94c6e588,0 1px 5px #102f4670}
+.institution-map-popup .leaflet-popup-content-wrapper{border-radius:var(--radius-xl);padding:0;box-shadow:0 6px 24px #102f4633}
+.institution-map-popup .leaflet-popup-content{margin:0;color:var(--site-ink);font:400 14px/20px var(--font)}
+.institution-map-popup .leaflet-popup-tip{background:white}
+.institution-popup{padding:14px 16px;display:grid;gap:8px;min-width:0}
+.institution-popup-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.institution-popup-header strong{font-size:16px;line-height:22px;font-weight:700;overflow-wrap:anywhere;min-width:0}
+.institution-popup-close{display:grid;place-items:center;width:36px;height:36px;flex:none;border:0;border-radius:var(--radius-sm);background:white;padding:6px;cursor:pointer;margin:-4px -6px 0 0}
+.institution-popup-close img{width:22px;height:22px}
+.institution-popup-close:hover,.institution-popup-close:focus-visible{background:var(--primary-100)}
+.institution-popup p{margin:0!important;color:var(--site-muted);overflow-wrap:anywhere}
+.institution-popup a{color:var(--site-action);font-weight:500;justify-self:start;text-decoration:none;padding:3px 0}
+.institution-popup a:hover{text-decoration:underline}
+.map .leaflet-bar{border:1px solid var(--site-divider);border-radius:var(--radius-lg);box-shadow:0 2px 8px #102f4629;overflow:hidden}
+.map .leaflet-bar a{color:var(--site-action);width:36px;height:36px;line-height:36px}

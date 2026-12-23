@@ -1,5 +1,5 @@
 import {useEffect,useId,useMemo,useRef,useState,type KeyboardEvent} from "react";
-import {Button} from "./UI";
+import {Button,iconMask} from "./UI";
 import {isSearchReady,suggest,type SearchEntry,type SearchKind} from "../data/search";
 import categoryIcon from "../assets/search-category.svg";
 import locationonIcon from "../assets/search-location_on.svg";
@@ -52,7 +52,7 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
  };
  return <div ref={root} className={"autocomplete"+(hero?" autocomplete-hero":"")} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}>
   <div className={hero?"hero-search":"search-control"}>
-   {hero&&<SearchIcon name="search"/>}
+   <SearchIcon name="search"/>
    <input ref={input} type="search" role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={visible} aria-controls={visible?id:undefined} aria-activedescendant={visible&&active>=0?id+"-"+active:undefined} autoComplete="off" placeholder={placeholder} value={value}
     onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)} onChange={e=>{onChange(e.target.value);setActive(-1);setOpen(true)}} onKeyDown={keyboard}/>
    {value&&<button className="autocomplete-clear" type="button" aria-label="Limpiar búsqueda" onClick={()=>{onChange("");setActive(-1);input.current?.focus()}}><SearchIcon name="close"/></button>}
@@ -61,7 +61,7 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
   {visible&&<div className="autocomplete-panel">
    <div className="autocomplete-options" id={id} role="listbox" aria-label="Coincidencias de búsqueda">
     {results.map((item,i)=><button type="button" role="option" aria-selected={active===i} id={id+"-"+i} key={item.id} className={"autocomplete-option"+(active===i?" is-active":"")} tabIndex={-1} onPointerDown={e=>e.preventDefault()} onClick={()=>select(item)}>
-     <span className={"autocomplete-icon kind-"+item.kind}><span className="autocomplete-kind-symbol" style={{maskImage:`url(${icons[kindInfo[item.kind].icon]})`}} aria-hidden="true"/></span>
+     <span className={"autocomplete-icon kind-"+item.kind}><span className="autocomplete-kind-symbol" style={iconMask(icons[kindInfo[item.kind].icon])} aria-hidden="true"/></span>
      <span className="autocomplete-copy"><strong>{item.title}</strong><span>{kindInfo[item.kind].label}{item.subtitle&&<> · {item.subtitle}</>}</span></span>
 
     </button>)}

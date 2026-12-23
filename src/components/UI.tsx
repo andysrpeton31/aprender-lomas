@@ -1,7 +1,19 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import arrow_forward from "../assets/ui-arrow_forward.svg";
+import chevron_right from "../assets/ui-chevron_right.svg";
+import chevron_left from "../assets/ui-chevron_left.svg";
+import expand_more from "../assets/ui-expand_more.svg";
+import info from "../assets/ui-info.svg";
+import close from "../assets/ui-close.svg";
+import mail from "../assets/ui-mail.svg";
+import search_off from "../assets/search-search_off.svg";
+const materialIcons:Record<string,string>={arrow_forward,chevron_right,chevron_left,expand_more,info,close,mail,search_off};
+// A quoted CSS URL is essential: Vite inlines SVGs as data URLs containing whitespace.
+export const iconMask=(src:string)=>({maskImage:`url(${JSON.stringify(src)})`});
 export function Icon({name, className=""}:{name:string;className?:string}) {
-  return <span className={"material-symbols-outlined "+className} aria-hidden="true">{name}</span>;
+  const src=materialIcons[name];
+  return src?<span className={"material-symbols-outlined svg-icon "+className} data-icon={name} style={iconMask(src)} aria-hidden="true"/>:<span className={"material-symbols-outlined "+className} aria-hidden="true">{name}</span>;
 }
 export function Button({variant="primary",className="",children,...props}:ComponentProps<"button">&{variant?:"primary"|"tertiary"|"ghost";children:ReactNode}){
   return <button {...props} className={"button "+variant+" "+className}>{children}</button>;

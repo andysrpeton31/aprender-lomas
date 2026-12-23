@@ -3,23 +3,44 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type {Location} from "../data/types";
 import {fromSource} from "../routes";
-export default function InstitutionMap({locations,preview=false}:{locations:Location[];preview?:boolean}){
+import closeIcon from "../assets/ui-close.svg";
+
+type Props={locations:Location[];preview?:boolean;selectedUrl?:string;selectionVersion?:number;onSelect?:(url:string)=>void};
+export default function InstitutionMap({locations,preview=false,selectedUrl,selectionVersion,onSelect}:Props){
  const ref=useRef<HTMLDivElement>(null);
+ const live=useRef<{map:L.Map;markers:Map<string,L.Marker>}|null>(null);
+ const selectRef=useRef(onSelect);selectRef.current=onSelect;
  useEffect(()=>{
    if(!ref.current)return;
    const map=L.map(ref.current,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,dragging:!preview,zoomControl:!preview,doubleClickZoom:!preview,touchZoom:!preview,keyboard:!preview,boxZoom:!preview}).setView([-34.77,-58.43],12);
    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(map);
-   const group=L.featureGroup().addTo(map);
+   const group=L.featureGroup().addTo(map),markers=new Map<string,L.Marker>();
+   live.current={map,markers};
    for(const item of locations){
-     const content=document.createElement("div");
-     const title=document.createElement("strong"); title.textContent=item.name;content.append(title);
-     const paragraph=document.createElement("p");paragraph.textContent=item.address||item.info;content.append(paragraph);
+     const marker=L.marker([item.lat,item.lng],{interactive:!preview,keyboard:!preview,title:preview?"":item.name,icon:L.divIcon({className:"institution-pin",html:'<span></span>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-13]})}).addTo(group);
+     if(item.url&&!markers.has(item.url))markers.set(item.url,marker);
+     if(preview)continue;
+     const content=document.createElement("div");content.className="institution-popup";
+     const header=document.createElement("div");header.className="institution-popup-header";
+     const title=document.createElement("strong");title.textContent=item.name;header.append(title);
+     const close=document.createElement("button");close.className="institution-popup-close";close.type="button";close.setAttribute("aria-label","Cerrar detalle del mapa");
+     const icon=document.createElement("img");icon.src=closeIcon;icon.alt="";close.append(icon);
+     close.addEventListener("click",e=>{e.stopPropagation();marker.closePopup();marker.getElement()?.focus({preventScroll:true})});header.append(close);content.append(header);
+     const paragraph=document.createElement("p");paragraph.textContent=item.address||item.locality||item.info;content.append(paragraph);
      if(item.url){const link=document.createElement("a");link.href=fromSource(item.url);link.textContent="Ver institución";content.append(link);}
-     const marker=L.circleMarker([item.lat,item.lng],{radius:preview?9:7,color:"#fff",weight:2,fillColor:"#236999",fillOpacity:1,interactive:!preview}).addTo(group);
-     if(!preview)marker.bindPopup(content);
+     marker.bindPopup(content,{closeButton:false,className:"institution-map-popup",maxWidth:Math.min(280,Math.max(120,map.getSize().x-48)),minWidth:120,autoPan:true,autoPanPadding:[20,20]});
+     marker.on("click",()=>{if(item.url)selectRef.current?.(item.url)});
    }
    if(group.getLayers().length)map.fitBounds(group.getBounds(),{padding:[24,24],maxZoom:preview?16:14,animate:false});
-   return ()=>{map.stop();map.remove();};
+   const observer=new ResizeObserver(()=>map.invalidateSize({animate:false,pan:false}));observer.observe(ref.current);
+   return ()=>{observer.disconnect();live.current=null;map.stop();map.remove();};
  },[locations,preview]);
- return <div ref={ref} className="map" role="region" aria-label={preview?"Ubicación de la institución":"Mapa de instituciones formativas"}/>;
+ useEffect(()=>{
+  if(preview||!live.current)return;
+  const {map,markers}=live.current;
+  for(const [url,marker] of markers)marker.getElement()?.classList.toggle("is-selected",url===selectedUrl);
+  const marker=selectedUrl?markers.get(selectedUrl):undefined;
+  if(marker&&!marker.isPopupOpen()){map.panTo(marker.getLatLng(),{animate:false});marker.openPopup()}
+ },[selectedUrl,selectionVersion,locations,preview]);
+ return <div ref={ref} className={"map"+(preview?" map-preview":"")} role="region" aria-label={preview?"Ubicación de la institución":"Mapa de instituciones formativas"}/>;
 }

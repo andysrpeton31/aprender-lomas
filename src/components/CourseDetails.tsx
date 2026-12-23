@@ -1,4 +1,5 @@
 import {useEffect,useId,useRef,useState} from "react";
+import {iconMask} from "./UI";
 import {parseRequirements,type RequirementIcon} from "../data/requirements";
 import wifi from "../assets/ui-wifi.svg";
 import smartphone from "../assets/ui-smartphone.svg";
@@ -18,5 +19,5 @@ export function CourseDescription({paragraphs}:{paragraphs:string[]}){
 }
 export function RequirementList({body}:{body:string}){
  const {intro,items}=parseRequirements(body);
- return <>{intro&&<p>{intro}</p>}<ul className="requirements-list">{items.map((item,i)=><li key={i}><span className="requirement-icon" aria-hidden="true" style={{maskImage:`url(${icons[item.icon]})`}}/><span>{item.text}</span></li>)}</ul></>
+ return <>{intro&&<p>{intro}</p>}<ul className="requirements-list">{items.map((item,i)=><li key={i}><span className="requirement-icon" aria-hidden="true" style={iconMask(icons[item.icon])}/><span>{item.text}</span></li>)}</ul></>
 }
