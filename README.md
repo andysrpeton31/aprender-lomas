@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.5**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.6**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -12,7 +12,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-React, TypeScript y Vite. El UI Kit MLZ de Andy se toma como referencia obligatoria de tokens, Geometria, controles y Material Symbols Outlined. Se usan componentes comunes, rutas de fragmento compartibles (compatibles con GitHub Pages sin servidor) y módulos condicionales.
+React, TypeScript y Vite. El UI Kit MLZ de Andy se toma como referencia obligatoria de tokens, controles y Material Symbols Outlined. Se usan componentes comunes, rutas de fragmento compartibles (compatibles con GitHub Pages sin servidor) y módulos condicionales.
  
 ## Datos y actualización
 Corte del 21/12/2026: 526 cursos únicos, 526 fichas de cursos con descripción íntegra (460 recuperadas en v0.2.1), 26 áreas, 69 registros de instituciones y sedes con detalle (la portada oficial declara 56 instituciones), diez localidades con oferta, 53 marcadores geográficos y ocho preguntas frecuentes. Se incluyen las páginas públicas de Biblioteca Virtual, Tutoriales y Universidad. No se añaden datos ausentes; la carga horaria numérica solo se destaca si existe. Los estados pendientes que publica el origen se conservan, omitiendo marcadores vacíos como «- horas». Inscripciones se consultan con cada institución, según las fichas oficiales; se conservan enlaces publicados cuando son válidos, excluyendo los marcadores de guion. También se mantienen los enlaces públicos de contacto y las relaciones con sedes y localidades. Las 526 descripciones coinciden con la exportación auditada del 21/12/2026.
@@ -29,7 +29,7 @@ npm test
 El scraper conserva URL de origen y cachea las respuestas. Vaciar `.scrape-cache/` para una nueva extracción. Los datos versionados se encuentran en `src/data/catalog.json`, `src/data/localities.json` y `src/data/details/`. No hay base de datos ni backend aún. No se realiza ninguna inscripción desde el prototipo.
 
 ## Visuales
-El rediseño B usa los recursos aprobados de Figma, con el logo Aprender Lomas, marcas municipales blancas en el pie, gráficos del hero, íconos Material y fotografías provisionales rotuladas como ilustrativas. La grilla central es de 1200 px. La versión visible en el encabezado se toma de package.json. Material Symbols Outlined subconjunto de Google Fonts, licencia Apache 2.0 adjunta; fuente Geometria enlazada desde el UI Kit publicado. Las fotografías de instituciones son ilustrativas y deben reemplazarse por fotografías reales autorizadas antes de producción. El mapa conserva la integración Leaflet existente. Mapa Leaflet y OpenStreetMap con atribución.
+El rediseño B usa los recursos aprobados de Figma, con el logo Aprender Lomas, marcas municipales blancas en el pie, gráficos del hero, íconos Material y fotografías provisionales rotuladas como ilustrativas. La grilla central es de 1200 px. La versión visible en el encabezado se toma de package.json. Material Symbols Outlined subconjunto de Google Fonts, licencia Apache 2.0 adjunta; Manrope variable de Google Fonts alojada localmente, con licencia SIL OFL 1.1 adjunta (excepción tipográfica aprobada para Aprender Lomas). Las fotografías de instituciones son ilustrativas y deben reemplazarse por fotografías reales autorizadas antes de producción. El mapa conserva la integración Leaflet existente. Mapa Leaflet y OpenStreetMap con atribución.
 
 ## Publicación
 GitHub Actions ejecuta tests, build y pruebas Chromium responsive en 1440, 768, 390 y 320 px antes de desplegar GitHub Pages desde `development`. La rama `main` se reserva para aprobaciones.
@@ -42,5 +42,5 @@ Ajustes visuales: chip Destacado con estrella oficial Material Symbols y compens
 ## v0.3.2
 Fichas de cursos con descripción de tres líneas expandible, requisitos con iconografía Material Symbols y separación únicamente de listas explícitas de la fuente. Navegación breadcrumb sin salto de línea en pantallas pequeñas, tarjeta completa clickeable, acciones a la izquierda, paginación cuadrada y tarjeta de dirección de dos columnas con ubicación verificada. Filtros personalizados: áreas, instituciones y tipos múltiples (OR dentro del grupo y AND entre grupos); localidad única, chips removibles y drawer móvil con confirmación, cancelación y arrastre. Iconos de sugerencias en tres pares de colores del kit MLZ (Alert 100/950, Success 100/700, Info 50/700).
 
-## v0.3.5
+## v0.3.6
 Iconos Material SVG con URL CSS entre comillas para corregir las máscaras al compilar; nuevos pares auxiliares HSL del UI Kit y hover de superficie en todos los desplegables, scrollbars finas. Footer con marcas Aprender Lomas y municipio. Directorio desktop en dos columnas sincronizadas, listado completo con scroll propio y mapa vertical, desplegable de localidad única, popups personalizados y mapa de dirección al borde de su tarjeta.

@@ -271,3 +271,20 @@ test('touch drawer repeated upward drag settles without replaying entrance anima
  }
  await context.close();
 });
+
+test('Manrope variable renders all interface text locally and preserves Material Symbols',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/#/');
+ await page.evaluate(async()=>{await document.fonts.load('400 16px Manrope');await document.fonts.load('700 24px Manrope');await document.fonts.ready});
+ expect(await page.evaluate(()=>Array.from(document.fonts).some(f=>f.family==='Manrope'&&f.status==='loaded'))).toBeTruthy();
+ for(const selector of ['body','h1','.hero-search input','.hero-search button','.course-card h3','footer a']){
+  expect(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
+ }
+ expect(await page.locator('.mobile-menu .material-symbols-outlined').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Material Symbols Outlined');
+ await page.getByRole('button',{name:'Abrir menú'}).click();
+ expect(await page.locator('.mobile-nav-panel nav a').first().evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
+ await page.getByRole('button',{name:'Cerrar menú'}).click();
+ await page.goto('/#/cursos');
+ await page.getByRole('button',{name:'Todos los filtros',exact:true}).click();
+ expect(await page.locator('.filter-sheet h2').evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
+});
