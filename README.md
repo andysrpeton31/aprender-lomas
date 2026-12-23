@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.10**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.11**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -53,3 +53,6 @@ Tarjeta de dirección con fondo blanco, mapa a los bordes y atribución compacta
 
 ## v0.3.10
 Módulo de contactos con separación uniforme de 8 px entre las áreas interactivas, el borde interior y las líneas divisorias. Se conservan las áreas interactivas de 48 px.
+
+## v0.3.11
+Lista de requisitos con 24 px de separación vertical entre ítems en desktop y mobile; se mantiene el formato plano.

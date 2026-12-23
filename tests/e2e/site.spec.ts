@@ -311,7 +311,7 @@ test('longest requirement list uses flat rows on desktop and mobile',async({page
    await expect(li).toHaveCSS('padding-left','0px');
    await expect(li).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   }
-  await expect(req).toHaveCSS('row-gap','12px');
+  await expect(req).toHaveCSS('row-gap','24px');
   expect(await req.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
  }
 });
