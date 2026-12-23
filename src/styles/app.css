@@ -20,3 +20,36 @@ footer{background:var(--site-footer);color:white;padding:96px 0;font-size:15px;l
 @media(max-width:1020px){.nav-inner{min-height:84px;flex-wrap:wrap;gap:0}.mobile-nav-controls{display:flex;align-items:center;gap:8px;margin-left:auto}.mobile-menu{width:44px;height:44px;min-height:44px;padding:0}.mobile-menu img{width:24px;height:24px}.navigation{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;gap:0;padding-bottom:16px;font-size:16px}.navigation.open{display:flex}.navigation a{border-top:1px solid var(--site-divider);padding:12px 0}.desktop-version{display:none}.brand{width:142px;height:35.08px}.brand img{width:180.968px;height:60.264px;left:-20.854px;top:-12.194px}.hero-art{opacity:.4}.hero h1{font-size:56px}.area-grid,.resource-grid,.home-institutions{grid-template-columns:repeat(2,minmax(0,1fr))}.section{padding-block:64px}}
 @media(max-width:720px){body{font-size:16px}.bar-inner{min-height:37px}.nav-inner{min-height:84px}.hero{min-height:438px}.hero-art{opacity:1}.hero-art img{width:180px;height:172px}.hero-content{padding-block:29px 45px}.hero-kicker{font-size:13px;line-height:16px;margin-bottom:20px}.hero h1{font-size:clamp(32px,10vw,39px);line-height:1.1;letter-spacing:-.4px}.hero-description{font-size:16px;line-height:1.4;margin-top:16px;max-width:460px}.hero-search{min-height:56px;gap:8px;margin-top:22px;padding-left:14px}.hero-search input{font-size:14px}.hero-search .button{min-height:48px;min-width:95px;padding-inline:12px;font-size:15px}.hero-links{display:grid;gap:12px;margin-top:20px}.hero-links a{font-size:15px}.stat-grid{grid-template-columns:1fr;padding-block:18px}.stat{flex-direction:row;align-items:center;gap:16px;padding:15px 0;border-left:0;border-top:1px solid var(--site-divider)}.stat:first-child{border-top:0}.stat strong{width:88px;flex:none;font-size:36px}.stat span{font-size:15px}.stat a{font-size:13px;margin-top:2px}.section{padding-block:24px}.section-head{gap:12px;margin-bottom:24px}.section-head p{font-size:16px}h2{font-size:28px}.area-grid,.resource-grid,.course-grid,.institution-grid,.two-columns,.directory-grid{grid-template-columns:minmax(0,1fr)}.course-card h3{font-size:20px;line-height:1.4}.course-meta-row{flex-direction:column;gap:10px}.course-link{align-self:flex-end}.institution-card{grid-template-columns:minmax(0,1fr)}.institution-card.compact .institution-photo img,.directory-grid .institution-photo img{height:180px}.map-panel{padding:16px}.map{height:240px}.section-link{margin-top:24px}footer{padding:48px 0}.footer-grid{grid-template-columns:1fr;gap:24px}.municipal-marks{gap:12px;flex-wrap:wrap}.municipal-mark{width:220px;height:55px}.community-mark{width:100px;height:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* Autocomplete MLZ: superficies blancas, opciones de altura de control, foco y selección. */
+.hero{overflow:visible}.hero-art{max-width:100%;overflow:hidden}
+.autocomplete{position:relative;min-width:0;color:var(--site-ink)}
+.autocomplete-hero{width:min(720px,100%);margin-top:24px}
+.autocomplete-hero .hero-search{width:100%;margin-top:0}
+.autocomplete-hero .hero-search>.material-symbols-outlined{font-size:24px;color:var(--site-action)}
+.autocomplete input::-webkit-search-cancel-button,.autocomplete input::-webkit-search-decoration{display:none;appearance:none}
+.autocomplete-clear{display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--site-action)}
+.autocomplete-clear:hover,.autocomplete-clear:focus-visible{background:var(--primary-50)}
+.autocomplete-panel{position:absolute;z-index:20;inset-inline:0;top:calc(100% + 8px);padding:6px;background:var(--white);border:1px solid var(--site-divider);border-radius:var(--radius-lg);box-shadow:0 8px 24px #102f4626;color:var(--site-ink)}
+.autocomplete-options{display:grid;gap:4px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.autocomplete-option{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 10px;border:1px solid transparent;border-radius:var(--radius-sm);background:var(--white);color:var(--site-ink);text-align:left}
+.autocomplete-option:hover,.autocomplete-option.is-active{background:var(--primary-50);border-color:var(--primary-200)}
+.autocomplete-icon{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:var(--radius-md);color:var(--site-action);background:var(--site-panel)}
+.autocomplete-icon .material-symbols-outlined{font-size:22px}
+.autocomplete-copy{display:grid;gap:2px;min-width:0;flex:1;overflow-wrap:anywhere}
+.autocomplete-copy strong{font-size:15px;font-weight:500;line-height:20px}
+.autocomplete-copy>span{font-size:12px;line-height:16px;color:var(--site-muted)}
+.autocomplete-empty{display:flex;align-items:center;gap:10px;padding:12px;font-size:14px;line-height:20px;color:var(--site-muted)}
+.autocomplete-all{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;border:0;border-top:1px solid var(--site-divider);background:white;color:var(--site-action);font-size:14px;font-weight:500;text-align:left}
+.autocomplete-all:hover{background:var(--primary-50)}
+.autocomplete-live{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:720px){.autocomplete-hero{margin-top:22px}.autocomplete-options{max-height:280px}.autocomplete-option{gap:8px;padding:8px}.autocomplete-icon{width:32px;height:32px}.autocomplete-copy strong{font-size:14px}.autocomplete-clear{width:26px;height:32px}.autocomplete-hero .hero-search{gap:6px;padding-left:10px}}
+/* La caja óptica del símbolo deja aire interno: se reduce el padding izquierdo y se compensa a la derecha. */
+.featured-chip{padding:5px 12px 5px 7px;gap:4px;min-height:26px;justify-content:center;align-items:center;line-height:16px}
+.featured-chip img{width:16px;height:16px;object-fit:contain;flex:none}
+.course-category-row.is-featured{align-items:center}
+.text-link:hover,.section-link:hover,.course-link:hover,.card-heading:hover,.area-card a:hover,.resource-link a:hover,.stat a:hover,.address-map-link:hover,.autocomplete-all:hover{text-decoration:underline;text-underline-offset:3px}
+.autocomplete-symbol{width:22px;height:22px;flex:none;object-fit:contain}
+.autocomplete-hero .hero-search>.autocomplete-symbol{width:24px;height:24px}
+.autocomplete-clear .autocomplete-symbol{width:20px;height:20px}
+.autocomplete-all{justify-content:flex-start}

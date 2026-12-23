@@ -17,7 +17,7 @@ for(const width of [1440,768,390,320]){
 }
 test('course search, course details, internal institution and missing route',async({page})=>{
  await page.goto('/#/cursos',{waitUntil:'domcontentloaded'});
- await page.getByRole('searchbox').fill('Crianza Artificial de Abejas Reinas');
+ await page.getByRole('combobox',{name:'Buscar por curso o tema'}).fill('Crianza Artificial de Abejas Reinas');
  await expect(page.getByText('1 curso encontrado',{exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Ver curso',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Crianza Artificial de Abejas Reinas',exact:true})).toBeVisible();
@@ -30,7 +30,7 @@ test('course search, course details, internal institution and missing route',asy
 });
 test('search empty state and filter reset',async({page})=>{
  await page.goto('/#/cursos',{waitUntil:'domcontentloaded'});
- await page.getByRole('searchbox').fill('zzzz-no-course-12345');
+ await page.getByRole('combobox',{name:'Buscar por curso o tema'}).fill('zzzz-no-course-12345');
  await expect(page.getByRole('heading',{name:'No encontramos cursos'})).toBeVisible();
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();
  await expect(page.getByText('526 cursos encontrados')).toBeVisible();
@@ -61,4 +61,60 @@ test('version, grid, featured cards and mobile menu',async({page})=>{
  await expect(page.getByRole('button',{name:'Abrir menú'})).toBeVisible();
  await page.getByRole('button',{name:'Abrir menú'}).click();
  await expect(page.getByRole('navigation',{name:'Navegación principal'}).getByRole('link',{name:'Cursos',exact:true})).toBeVisible();
+});
+
+test('home autocomplete handles typos, result types, navigation and dismissal',async({page})=>{
+ await page.goto('/#/',{waitUntil:'domcontentloaded'});
+ const search=page.getByRole('combobox',{name:'Buscar un curso o una temática'});
+ const list=page.getByRole('listbox',{name:'Coincidencias de búsqueda'});
+ await search.fill('ga');await expect(list).toHaveCount(0);
+ await search.fill('gastrnomia');
+ await expect(list.getByRole('option').first()).toContainText('Gastronomía');
+ await expect(list.getByRole('option').first()).toContainText('Categoría');
+ await search.press('ArrowDown');await expect(list.getByRole('option').first()).toHaveAttribute('aria-selected','true');
+ await search.press('Enter');await expect(page.getByRole('heading',{name:'Gastronomía',exact:true})).toBeVisible();
+ await page.goto('/#/');await search.fill('banfiled');
+ await expect(list.getByRole('option').first()).toContainText('Lugar · Localidad');
+ await list.getByRole('option').first().click();
+ await expect(page).toHaveURL(/localidad=Banfield/);
+ await page.goto('/#/');await search.fill('cfl 411');
+ await expect(list.getByRole('option').first()).toContainText('Lugar · Institución');
+ await list.getByRole('option').first().click();await expect(page).toHaveURL(/#\/instituciones\//);
+ await page.goto('/#/');await search.fill('hognos');
+ await expect(list.getByRole('option').first()).toContainText('Curso');
+ await search.press('Escape');await expect(list).toHaveCount(0);
+ await search.fill('xxxzzznomatch');await expect(page.getByText('No encontramos coincidencias. Probá con otra palabra.')).toBeVisible();
+ await page.getByRole('button',{name:'Limpiar búsqueda'}).click();await expect(search).toHaveValue('');
+ await search.fill('orquideas');await list.getByRole('option').first().click();
+ await expect(page.getByRole('heading',{name:/Cultivo de Orquídeas/})).toBeVisible();
+});
+for(const width of [390,320]){
+ test('autocomplete and address card fit mobile '+width,async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto('/#/');
+  const search=page.getByRole('combobox',{name:'Buscar un curso o una temática'});
+  await search.fill('hognos');
+  const panel=page.locator('.autocomplete-panel');
+  await expect(panel).toBeVisible();
+  const box=await panel.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width);
+  await expect(page.locator('.autocomplete-option img').first()).toBeVisible();
+  await page.goto('/#/cursos/taller-narracion-oral-virtual-programa-unite-5325');
+  const address=page.getByRole('region',{name:'Dirección de la institución'});
+  await expect(address.getByText('Camino de Cintura y Juan XXIII NºS/N - Lomas de Zamora')).toBeVisible();
+  await expect(address.getByRole('region',{name:'Ubicación de la institución'})).toBeVisible();
+  await expect(address.getByRole('link',{name:'Ver en el mapa'})).toHaveAttribute('href',/openstreetmap.org\/\?mlat=/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ });
+}
+test('featured icon is present and directional arrows remain only in the hero',async({page})=>{
+ await page.goto('/#/');
+ await expect(page.locator('.hero-links .material-symbols-outlined')).toHaveCount(2);
+ await expect(page.locator('main a .material-symbols-outlined').filter({hasText:'arrow_forward'})).toHaveCount(2);
+ const chip=page.locator('.featured-chip').first();
+ const icon=chip.locator('img');await expect(icon).toBeVisible();
+ expect(await icon.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);
+ const chipBox=await chip.boundingBox(),iconBox=await icon.boundingBox();
+ expect(Math.abs(chipBox!.y+chipBox!.height/2-iconBox!.y-iconBox!.height/2)).toBeLessThan(1);
+ await page.locator('.area-card .text-link').first().hover();
+ expect(await page.locator('.area-card .text-link').first().evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('underline');
 });

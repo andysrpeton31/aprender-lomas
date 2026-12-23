@@ -1,0 +1,40 @@
+import {data,details,localityCourses} from "./content";
+import {catalog,courseRoute,institutionRoute} from "../routes";
+import {isSearchReady,normalizeSearch,searchScore,suggest,type SearchEntry} from "./search";
+import type {Course} from "./types";
+
+const categoryEntries:SearchEntry[]=data.categories.map(c=>({id:"category:"+c.name,kind:"category",title:c.name,href:catalog({area:c.name})}));
+const localityEntries:SearchEntry[]=Object.keys(localityCourses).map(name=>({id:"locality:"+name,kind:"locality",title:name,href:catalog({localidad:name})}));
+const institutionEntries:SearchEntry[]=data.institutions.map(i=>{
+ const loc=data.locations.find(l=>l.url===i.url);
+ const d=details.institutions[i.url];
+ return {id:"institution:"+i.url,kind:"institution",title:i.name,subtitle:loc?.locality||d?.subtitle,href:institutionRoute(i),aliases:[d?.name||"",loc?.name||"",loc?.address||""]};
+});
+const courseEntries:SearchEntry[]=data.courses.map(c=>({id:"course:"+c.id,kind:"course",title:c.name,subtitle:c.institution,href:courseRoute(c)}));
+export const directoryEntries=[...localityEntries,...institutionEntries];
+export const allSearchEntries=[...categoryEntries,...directoryEntries,...courseEntries];
+const localitiesByCourse=new Map<string,string[]>();
+for(const [name,entry] of Object.entries(localityCourses))for(const url of entry.courses){
+ const localities=localitiesByCourse.get(url)||[];localities.push(name);localitiesByCourse.set(url,localities);
+}
+export function courseSearch(courses:Course[],query:string){
+ if(!isSearchReady(query))return courses;
+ const q=normalizeSearch(query);
+ // Exact complete titles retain the existing precision of the catalogue.
+ const exact=courses.filter(c=>normalizeSearch(c.name)===q);
+ if(exact.length)return exact;
+ return courses.flatMap(c=>{
+  const name=searchScore(query,c.name);
+  const other=Math.min(...[c.category,c.institution,c.type,...(localitiesByCourse.get(c.url)||[])].map(x=>searchScore(query,x)+3));
+  const description=normalizeSearch((details.courses[c.url]?.description||[]).join(" ")).includes(q)?12:Infinity;
+  const score=Math.min(name,other,description);
+  return Number.isFinite(score)?[{c,score}]:[];
+ }).sort((a,b)=>a.score-b.score).map(({c})=>c);
+}
+export function directoryMatches(query:string){
+ if(!isSearchReady(query))return new Set(data.institutions.map(i=>i.url));
+ const localities=suggest(query,localityEntries,localityEntries.length).map(r=>r.title);
+ const matches=suggest(query,institutionEntries,institutionEntries.length).map(r=>r.id.slice("institution:".length));
+ for(const entry of institutionEntries)if(entry.subtitle&&localities.some(l=>normalizeSearch(entry.subtitle!).includes(normalizeSearch(l))))matches.push(entry.id.slice("institution:".length));
+ return new Set(matches);
+}

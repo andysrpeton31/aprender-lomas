@@ -10,6 +10,3 @@ export function Action({variant="primary",className="",children,...props}:Compon
   return <a {...props} className={"button "+variant+" "+className}>{children}</a>;
 }
 export function Field({label,children}:{label:string;children:ReactNode}) {return <label className="field"><span>{label}</span>{children}</label>;}
-export function SearchField({value,onChange}:{value:string;onChange:(v:string)=>void}) {
-  return <div className="search-control"><input value={value} onChange={e=>onChange(e.target.value)} type="search" placeholder="Nombre del curso" aria-label="Buscar por curso o tema"/>{value&&<button type="button" className="clear" aria-label="Limpiar búsqueda" onClick={()=>onChange("")}><Icon name="close"/></button>}</div>;
-}

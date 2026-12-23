@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.0**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.1**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -33,3 +33,8 @@ El rediseño B usa los recursos aprobados de Figma, con el logo Aprender Lomas, 
 
 ## Publicación
 GitHub Actions ejecuta tests, build y pruebas Chromium responsive en 1440, 768, 390 y 320 px antes de desplegar GitHub Pages desde `development`. La rama `main` se reserva para aprobaciones.
+
+## Búsqueda v0.3.1
+Autocompletado local desde tres caracteres, insensible a tildes y mayúsculas, con prefijos y distancia de edición (incluye errores de letras consecutivas invertidas). Hasta ocho sugerencias ordenadas por relevancia, identificadas como categoría, localidad, institución o curso; navegación directa, teclado y cierre con Escape. El catálogo también admite errores y conserva las coincidencias de descripción; el directorio limita las sugerencias a lugares e instituciones. Sin servicios externos ni cambios de datos.
+
+Ajustes visuales: chip Destacado con estrella oficial Material Symbols y compensación óptica; flechas decorativas retiradas de enlaces secundarios, subrayado al pasar el puntero. La tarjeta de Dirección usa coordenadas publicadas del mismo domicilio para la vista previa OpenStreetMap; si no existe una coincidencia de domicilio, ofrece búsqueda de dirección sin inventar ubicación. SVG de Material Symbols Outlined procedentes de google/material-design-icons (Apache 2.0).
