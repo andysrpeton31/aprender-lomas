@@ -17,7 +17,8 @@ import "./styles/app.css";
 import "./styles/pages.css";
 const areas=["Gastronomía","Informática","Textil e Indumentaria","Electrónica","Administración y Gestión","Mecánica, Metalmecánica y Metalurgia"];
 const nav=[["Inicio","#/"],["Cursos","#/cursos"],["Instituciones","#/instituciones"],["Áreas temáticas","#/areas"],["Localidades","#/localidades"],["Preguntas frecuentes","#/preguntas"]];
-const resources=[...(availableLearningResources(details.resources).length?[["Recursos para aprender","#/recursos","Biblioteca y tutoriales"]]:[]),["Universidad","#/universidad","Universidad Nacional de Lomas de Zamora"]];
+const learningResources=availableLearningResources(details.resources).map(key=>key==="biblioteca"?["Biblioteca","#/biblioteca","Material de consulta para tu formación"]:["Tutoriales","#/tutoriales","Guías para seguir aprendiendo"]);
+const resources=[...learningResources,["Universidad","#/universidad","Universidad Nacional de Lomas de Zamora"]];
 const edition=latestEdition(data.courses);
 const showVersion=import.meta.env.VITE_SHOW_VERSION!=="false";
 function MobileMenu({route,onClose,header,trigger}:{route:string;onClose:()=>void;header:RefObject<HTMLDivElement|null>;trigger:RefObject<HTMLButtonElement|null>}){
@@ -52,8 +53,8 @@ function Home(){
  <section className="container section"><SectionHeading title="Encontrá lo que te gusta" description="Explorá la oferta por área temática." href="#/areas" action="Ver todas las áreas"/><div className="area-grid">{areas.map(a=>data.categories.find(c=>c.name===a)).filter(c=>c!==undefined).map(c=><AreaLink key={c.name} category={c}/>)}</div></section>
  <section className="course-section"><div className="container section"><SectionHeading title="Cursos destacados" description="Conocé algunas de las propuestas de formación disponibles." href={catalog()} action="Ver todos los cursos"/><div className="course-grid two-columns">{featured.map(c=><CourseCard key={c.url} course={c}/>)}</div></div></section>
  <section className="container section"><InstitutionCarousel/></section>
- <section className="employment"><div className="container section"><SectionHeading title="Formación y trabajo" description="Conocé las oportunidades de empleo y capacitación del Municipio." href="https://empleo.lomasdezamora.gov.ar/" action="Conocer más"/></div></section>
- <section className="container section"><div className="section-head"><h2>Seguí aprendiendo</h2><p>Recursos para tu formación.</p></div><div className="resource-grid">{resources.map(([label,href,description])=><article className="resource-link" key={href}><a className="card-surface resource-card-link" href={href} aria-label={label}><h3>{label}</h3><p>{description}</p><span className="text-link">Ver más</span></a></article>)}</div></section>
+ <section className="container employment"><div className="employment-banner"><img className="employment-photo" src={asset("774b3505d10576ac.jpg")} alt="" loading="lazy"/><div className="employment-copy"><h2>Formación y trabajo</h2><p>Conocé las oportunidades de empleo y capacitación del Municipio.</p></div><Action className="employment-action" href="https://empleo.lomasdezamora.gov.ar/">Conocé más</Action></div></section>
+ {learningResources.length>0&&<section className="container section"><div className="section-head"><h2>Seguí aprendiendo</h2><p>Recursos para tu formación.</p></div><div className="resource-grid">{learningResources.map(([label,href,description])=><article className="resource-link" key={href}><a className="card-surface resource-card-link" href={href} aria-label={label}><h3>{label}</h3><p>{description}</p><span className="text-link">Ver más</span></a></article>)}</div></section>}
  <section className="container section faq"><SectionHeading title="Preguntas frecuentes" href="#/preguntas" action="Ver todas las preguntas"/><div className="accordion">{details.faq.slice(0,3).map(f=><details key={f.question}><summary>{f.question}<Icon name="expand_more"/></summary><div className="accordion-body">{f.answer.map((a,i)=><p key={i}>{a}</p>)}</div></details>)}</div></section></>;
 }
 function App(){

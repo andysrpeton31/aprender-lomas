@@ -6,6 +6,7 @@ import {publishedResourceLinks,availableLearningResources} from "../data/resourc
 import {enrollmentOptions} from "../data/enrollment";
 import instagramLogo from "../assets/social-instagram.svg";
 import facebookLogo from "../assets/social-facebook.svg";
+import youtubeLogo from "../assets/social-youtube.svg";
 import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
 import {Autocomplete} from "./Autocomplete";
@@ -29,14 +30,20 @@ export function CourseCard({course}:{course:Course}){
  const detail=details.courses[course.url],facts=courseFacts(detail);
  const site=detail?.institutionUrl?details.institutions[detail.institutionUrl]:undefined;
  const siteEntry=data.institutions.find(i=>i.url===detail?.institutionUrl);
- const locationLabel=[siteEntry?.name!==course.institution?siteEntry?.name.replace(course.institution,"").trim():"",site?.subtitle].filter(Boolean).join(" · ");
+ const locations=detail?.institutionUrl?data.locations.filter(l=>l.url===detail.institutionUrl):[];
+ const siteSuffix=siteEntry?.name.startsWith(site?.name||course.institution)?siteEntry.name.slice((site?.name||course.institution).length).replace(/^[\s·–—-]+/,""):"";
+ const siteName=siteSuffix||locations[0]?.site||"";
+ const siteLabel=/^principal$/i.test(siteName)?"Sede principal":editorialName(siteName);
+ const address=addressWithLocality(detail?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||site?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||(locations.length===1?locations[0].address:undefined),locations);
+ const place=facts.modality==="Virtual"?site?.subtitle:address||site?.subtitle;
+ const locationLabel=[siteLabel,place].filter(Boolean).join(" · ");
  const duration=facts.hours!==null?facts.hours.toLocaleString("es-AR")+" horas":null;
  const featured=data.featured.includes(course.url);
  const titleId=useId();
  const edition=courseEdition(course);
  const editionCount=editionGroups.get(courseGroupKey(course))?.length||1;
  const modality=facts.modality!=="No informada"?facts.modality:null;
- return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{displayCourseName(course.name)}</h3><p className="institution">{course.institution}</p>{(course.type||featured||modality||duration||edition)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}{editionCount>1&&<span className="course-attribute-chip">{editionCount} ediciones/sedes</span>}</div>}{locationLabel&&<div className="course-card-fact"><Icon name="location_on"/><span>{editorialName(locationLabel)}</span></div>}<span className="course-link">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{displayCourseName(course.name)}</h3><div className="course-card-institution"><p className="institution">{course.institution}</p>{locationLabel&&<p className="course-card-site">{locationLabel}</p>}</div>{(course.type||featured||modality||duration||edition)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}{editionCount>1&&<span className="course-attribute-chip">{editionCount} ediciones/sedes</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
  const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name,anio:"todos"})} aria-labelledby={id}><h3 id={id}>{c.name}</h3><p>{courseCount(data.courses.filter(x=>x.category===c.name).length)}</p><span className="text-link">Explorar área</span></a></article>;
@@ -148,7 +155,7 @@ function contactUrl(c:Contact){
 function ContactList({contacts,compact=false}:{contacts:Contact[];compact?:boolean}){
  let emailIndex=0;
  return <dl className={"contact-list "+(compact?"contact-shortcuts":"contact-actions")} aria-label={compact?"Canales de contacto de la institución":undefined}>{contacts.map((c,i)=>{
- const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono|celular|whatsapp/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label),isWeb=/p[aá]gina web|sitio web/i.test(c.label);
+ const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono|celular|whatsapp/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label),isYouTube=/youtube|youtu\.be/i.test(c.label+" "+c.value+" "+(c.url||"")),isWeb=/p[aá]gina web|sitio web/i.test(c.label);
  if(isMail){
  const emails=c.value.match(/[^\s/;,@]+@[^\s/;,@]+\.[^\s/;,@]+/g)||[];
  return emails.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map(email=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{emailIndex++===0?(compact?"Enviar e-mail":"Escribinos un correo electrónico"):(compact?"E-mail alternativo":"Escribinos a un correo alternativo")}</span></a>)}</dd></div>:null;
@@ -159,8 +166,8 @@ function ContactList({contacts,compact=false}:{contacts:Contact[];compact?:boole
  }
  const handle=c.value.replace(/^@/,"").replace(/^https?:\/\/(?:www\.)?instagram\.com\//i,"").replace(/\/$/,"");
  const url=isInstagram?contactUrl(c)||(/^[a-z0-9._]+$/i.test(handle)?"https://www.instagram.com/"+handle:""):isFacebook?contactUrl(c)||(/^[a-z0-9.]+$/i.test(c.value)?"https://www.facebook.com/"+c.value:""):contactUrl(c);
- const text=isInstagram?"Instagram":isFacebook?"Facebook":isWeb?(compact?"Sitio web":"Visitá nuestro sitio web"):c.label;
- return url?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd><a href={url} className="contact-action" target="_blank" rel="noopener noreferrer">{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:<Icon name="language"/>}<span>{text}</span></a></dd></div>:null;
+ const text=isInstagram?"Instagram":isFacebook?"Facebook":isYouTube?"YouTube":isWeb?(compact?"Sitio web":"Visitá nuestro sitio web"):c.label;
+ return url?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd><a href={url} className="contact-action" target="_blank" rel="noopener noreferrer">{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:isYouTube?<img src={youtubeLogo} alt=""/>:<Icon name="language"/>}<span>{text}</span></a></dd></div>:null;
  })}</dl>;
 }
 function ContactSelector({contacts,onClose}:{contacts:Contact[];onClose:()=>void}){

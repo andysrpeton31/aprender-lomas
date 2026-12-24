@@ -342,3 +342,13 @@
 .contact-shortcuts .contact-action .material-symbols-outlined,.contact-shortcuts .contact-action img{width:18px;height:18px;flex:none;font-size:18px}
 .contact-shortcuts .contact-action>span:not(.material-symbols-outlined){min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){.enrollment-facts{gap:12px 8px}.enrollment-facts .material-symbols-outlined{font-size:18px}.enrollment-facts dd{font-size:14px}.contact-shortcuts .contact-action{min-height:44px}}
+
+/* La sede es parte de la identidad de la institución; no un atributo del curso. */
+.course-card-institution{display:grid;gap:2px;min-width:0}
+.course-card-institution .course-card-site{font-size:13px;line-height:1.45;color:var(--site-muted);overflow-wrap:anywhere}
+.side-card{border-radius:var(--radius-lg)}
+.side-card>.category-label{text-transform:uppercase;font-weight:700;letter-spacing:.045em}
+.contact-action img{filter:none}
+.contact-action[href^="tel:"] .svg-icon{color:#208c43}
+.contact-action[href^="mailto:"] .svg-icon{color:#c43c47}
+.contact-shortcuts .contact-action,.contact-actions .contact-action{color:var(--grey-900)}

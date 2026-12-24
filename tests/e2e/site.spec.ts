@@ -448,7 +448,7 @@ test('course attribute chips display real modality and hours left aligned',async
 
 test('shared card hover, spacing and links across home, courses, areas and resources',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
- for(const selector of ['.course-card','.area-card','.institution-card','.resource-link']){
+ for(const selector of ['.course-card','.area-card','.institution-card']){
   const card=page.locator(selector).first(),link=card.locator('.card-surface');
   await expect(link).toBeVisible();await link.hover();
   await expect(link).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
@@ -468,6 +468,11 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  await summary.hover();await expect(summary).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  await expect(summary).toHaveCSS('padding-left','16px');await expect(faq).toHaveCSS('padding-bottom','8px');
  await summary.click();await expect(faq).toHaveAttribute('open','');
+ await page.goto('/#/localidades');
+ const resource=page.locator('.resource-link .card-surface').first();await resource.hover();
+ await expect(resource).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
+ await expect(resource).toHaveCSS('padding-left','16px');
+ await expect(resource).toHaveCSS('text-decoration-line','none');
  await page.goto('/#/instituciones');
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),surface=row.locator('.directory-entry-surface');
  await surface.hover();await expect(surface).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
@@ -480,7 +485,7 @@ test('shared card hover, spacing and links across home, courses, areas and resou
 
 test('card CTAs stay aligned at the bottom even when titles wrap',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
- for(const group of ['.area-grid','.course-grid','.home-institutions','.resource-grid']){
+ for(const group of ['.area-grid','.course-grid','.home-institutions']){
   const cards=page.locator(group).first().locator('.card-surface');
   await expect(cards.first()).toBeVisible();
   const boxes=await cards.evaluateAll(nodes=>nodes.map(el=>{
@@ -498,7 +503,7 @@ test('card CTAs stay aligned at the bottom even when titles wrap',async({page})=
 test('section links follow the heading and home institutions slide without a map',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
  await expect(page.locator('main .map')).toHaveCount(0);
- const rows=page.locator('.section-heading-row');await expect(rows).toHaveCount(4);
+ const rows=page.locator('.section-heading-row');await expect(rows).toHaveCount(3);
  for(const row of await rows.all()){
   const h=await row.getByRole('heading').boundingBox(),a=await row.getByRole('link').boundingBox();
   expect(a!.x).toBeGreaterThan(h!.x);expect(Math.abs(a!.y+a!.height/2-h!.y-h!.height/2)).toBeLessThan(2);
@@ -601,6 +606,8 @@ test('resource section hides unpublished library and tutorials with a safe legac
  await page.goto('/#/');
  await expect(page.getByRole('link',{name:'Biblioteca',exact:true})).toHaveCount(0);
  await expect(page.getByRole('link',{name:'Tutoriales',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'Seguí aprendiendo'})).toHaveCount(0);
+ await expect(page.locator('footer').getByRole('link',{name:'Universidad Nacional de Lomas de Zamora'})).toHaveAttribute('href','#/universidad');
  await page.goto('/#/biblioteca');
  await expect(page.getByRole('heading',{name:'No hay recursos publicados'})).toBeVisible();
 });
@@ -645,4 +652,35 @@ test('course detail groups course facts and enrollment facts, with direct instit
   for(const link of await shortcuts.locator('a').all())await expect(link).toHaveCSS('background-color','rgb(255, 255, 255)');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
+});
+
+test('home hero, stats, sede metadata and photo banner adapt to desktop and mobile',async({page})=>{
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/');
+  const hero=page.locator('.hero'),content=hero.locator('.hero-content');
+  await expect(content).toHaveCSS('padding-top',width<=720?'56px':'80px');
+  await expect(content).toHaveCSS('padding-bottom',width<=720?'56px':'80px');
+  await expect(page.locator('.stat strong').first()).toHaveCSS('font-weight','800');
+  const card=page.locator('.course-card').filter({has:page.getByRole('heading',{name:/Habilidades Digitales/})}).first();
+  await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408/);
+  await expect(card.locator('.course-card-site')).toHaveText(/Sede principal.*Fonrouge.*326.*Lomas de Zamora/);
+  await expect(card.locator('.course-card-site .svg-icon')).toHaveCount(0);
+  const banner=page.locator('.employment-banner'),cta=banner.getByRole('link',{name:'Conocé más'});
+  await expect(cta).toHaveAttribute('href','https://empleo.lomasdezamora.gov.ar/');
+  await banner.scrollIntoViewIfNeeded();
+  await expect.poll(()=>banner.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+  const title=await banner.getByRole('heading').boundingBox(),button=await cta.boundingBox();
+  if(width>720)expect(button!.x).toBeGreaterThan(title!.x);else expect(button!.y).toBeGreaterThan(title!.y+title!.height);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
+});
+test('institution contact chips have neutral labels and semantic icon colors',async({page})=>{
+ await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
+ const side=page.locator('.side-card');
+ await expect(side).toHaveCSS('border-radius','8px');
+ await expect(side.locator('.category-label')).toHaveCSS('text-transform','uppercase');
+ await expect(side.locator('a[href^="tel:"]')).toHaveCSS('color','rgb(61, 61, 61)');
+ await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(32, 140, 67)');
+ await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(196, 60, 71)');
+ await expect(side.getByRole('link',{name:'Instagram'}).locator('img')).toHaveCSS('filter','none');
 });
