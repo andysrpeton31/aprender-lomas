@@ -4,7 +4,7 @@ import {courseEdition} from "../data/courseEditions";
 import {courseFacts} from "../data/courseFacts";
 import instagramLogo from "../assets/social-instagram.svg";
 import facebookLogo from "../assets/social-facebook.svg";
-import {useEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
+import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
 import {Autocomplete} from "./Autocomplete";
 import {courseEntries,directoryEntries,courseSearch,directoryMatches} from "../data/searchIndex";
@@ -12,6 +12,7 @@ import InstitutionMap from "./InstitutionMap";
 import {groupCoursesByLocation} from "../data/courseMap";
 import {data,details,localityCourses} from "../data/content";
 import type {Course,Contact,Institution,Category,DetailSection} from "../data/types";
+import {rememberResults,replaceCatalogue,readResults} from "../data/navigation";
 import {catalog,courseRoute,institutionRoute,norm} from "../routes";
 import {asset} from "./Brand";
 import featuredStar from "../assets/featured-star.svg";
@@ -20,6 +21,7 @@ import {FilterDropdown,FilterSheet,FilterIcon,useCompactFilters} from "./FilterC
 import {CourseDescription,RequirementList,CourseFacts} from "./CourseDetails";
 import {emptyFilters,filterCount,matchesFilters,type CourseFilters} from "../data/filters";
 
+const courseCount=(n:number)=>n+" "+(n===1?"curso":"cursos");
 export function CourseCard({course}:{course:Course}){
  const facts=courseFacts(details.courses[course.url]);
  const duration=facts.hours!==null?facts.hours.toLocaleString("es-AR")+" horas":null;
@@ -27,10 +29,10 @@ export function CourseCard({course}:{course:Course}){
  const titleId=useId();
  const edition=courseEdition(course);
  const modality=facts.modality!=="No informada"?facts.modality:null;
- return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p>{(course.type||featured||modality||duration||(edition??0)>=2027)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{(edition??0)>=2027&&<span className="edition-chip">Edición {edition}</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p>{(course.type||featured||modality||duration||(edition??0)>=2027)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{(edition??0)>=2027&&<span className="edition-chip">Edición {edition}</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
- const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name})} aria-labelledby={id}><h3 id={id}>{c.name}</h3><p>{data.courses.filter(x=>x.category===c.name).length} cursos</p><span className="text-link">Explorar área</span></a></article>;
+ const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name})} aria-labelledby={id}><h3 id={id}>{c.name}</h3><p>{courseCount(data.courses.filter(x=>x.category===c.name).length)}</p><span className="text-link">Explorar área</span></a></article>;
 }
 const photoFiles=["bcf7932b7e9cebb0.jpg","1dca3b81a2b33f83.jpg","23201eb923d56849.jpg","774b3505d10576ac.jpg","ba94a72257b5ec2e.jpg","12d3203077dffa4e.jpg"];
 function InstitutionPhoto({institutionUrl}:{institutionUrl?:string}){
@@ -93,16 +95,18 @@ function CourseMapView({courses,onList}:{courses:Course[];onList:()=>void}){
  </section>;
 }
 export function CataloguePage({params}:{params:URLSearchParams}){
- const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||""})),[page,setPage]=useState(1);
- const [view,setView]=useState<"list"|"map">("list");
+ const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||""})),[page,setPage]=useState(()=>Math.max(1,Number(params.get("pagina"))||1));
+ const [view,setView]=useState<"list"|"map">(params.get("vista")==="mapa"?"map":"list");
  const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):null);const compact=useCompactFilters();
  useEffect(()=>{if(!compact)setDraft(null)},[compact]);
  const filtered=useMemo(()=>courseSearch(data.courses.filter(c=>(edition===null||courseEdition(c)===edition)&&matchesFilters(c,filters,localityCourses)),query),[query,filters,edition]);
  const draftCount=useMemo(()=>draft?courseSearch(data.courses.filter(c=>(edition===null||courseEdition(c)===edition)&&matchesFilters(c,draft,localityCourses)),query).length:0,[draft,query,edition]);
  const pages=Math.max(1,Math.ceil(filtered.length/12));
+ useLayoutEffect(()=>{const previous=history.state?.scrollY??(readResults()?.hash===location.hash?readResults()?.scrollY:0);if(previous)requestAnimationFrame(()=>window.scrollTo({top:previous,behavior:"instant"}));const capture=()=>rememberResults();window.addEventListener("scroll",capture,{passive:true});return()=>window.removeEventListener("scroll",capture)},[]);
+ useLayoutEffect(()=>{const next=new URLSearchParams();if(query)next.set("q",query);for(const a of filters.area)next.append("area",a);for(const i of filters.institution)next.append("institucion",i);for(const t of filters.type)next.append("tipo",t);if(filters.locality)next.set("localidad",filters.locality);if(edition)next.set("anio",String(edition));if(page>1)next.set("pagina",String(page));if(view==="map")next.set("vista","mapa");replaceCatalogue(next);rememberResults()},[query,filters,edition,page,view]);
  const changeFilters=(next:CourseFilters)=>{setFilters(next);setPage(1)};
- const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters());if(params.has("anio"))location.hash=catalog()};
- const clearEdition=()=>{setEdition(null);setPage(1);const next=new URLSearchParams();if(query)next.set("q",query);for(const a of filters.area)next.append("area",a);for(const i of filters.institution)next.append("institucion",i);for(const t of filters.type)next.append("tipo",t);if(filters.locality)next.set("localidad",filters.locality);location.hash="#/cursos"+(next.size?"?"+next.toString():"")};
+ const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters());};
+ const clearEdition=()=>{setEdition(null);setPage(1)};
  const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
  const search=<div className="field"><span>Buscar curso</span><Autocomplete value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={courseEntries} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
  const heading=filters.area.length===1?filters.area[0]:edition?"Cursos "+edition:"Cursos";
@@ -151,9 +155,10 @@ export function CoursePage({id}:{id:string}){
  const address=addressWithLocality(d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||(locations.length===1?locations[0].address:undefined),locations);
  const institution=inst?data.institutions.find(i=>i.url===inst):undefined;
 
+ const back=readResults();
  const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category).slice(0,3);
   return <><PageTitle title={c.name} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category})}]}/>
- <section className="container section detail-layout"><div className="detail-main"><p className="course-type">{c.type}</p>
+ <section className="container section detail-layout"><div className="detail-main"><a className="course-back-link" href={back?.hash||catalog()}>{back?"Volver a los resultados":"Ver todos los cursos"}</a><p className="course-type">{c.type}</p>
  {!!d?.notices?.length&&<div className="notice"><Icon name="info"/><div>{d.notices.map((notice,i)=><p key={i}>{notice}</p>)}</div></div>}
  {d?.description.length>0&&<CourseDescription paragraphs={d.description}/>}
  {d&&<CourseFacts detail={d}/>}
@@ -166,10 +171,11 @@ export function CoursePage({id}:{id:string}){
  </aside></section>
  {related.length>0&&<section className="course-section"><div className="container section"><SectionHeading title="Cursos relacionados" href={catalog({area:c.category})} action="Ver todos los cursos del área"/><div className="course-grid">{related.map(o=><CourseCard key={o.url} course={o}/>)}</div></div></section>}</>;
 }
-export function LocalitiesPage(){return <><PageTitle title="Localidades" description="Encontrá propuestas de formación cerca tuyo."/><section className="container section"><div className="resource-grid">{Object.entries(localityCourses).map(([name,entry])=><article className="resource-link" key={name}><a className="card-surface resource-card-link" href={catalog({localidad:name})} aria-label={name}><h3>{name}</h3><p className="course-type">{entry.courses.filter(u=>data.courses.some(c=>c.url===u)).length} cursos</p><span className="text-link">Explorar cursos</span></a></article>)}</div></section></>;}
+export function LocalitiesPage(){return <><PageTitle title="Localidades" description="Encontrá propuestas de formación cerca tuyo."/><section className="container section"><div className="resource-grid">{Object.entries(localityCourses).map(([name,entry])=><article className="resource-link" key={name}><a className="card-surface resource-card-link" href={catalog({localidad:name})} aria-label={name}><h3>{name}</h3><p className="course-type">{courseCount(entry.courses.filter(u=>data.courses.some(c=>c.url===u)).length)}</p><span className="text-link">Explorar cursos</span></a></article>)}</div></section></>;}
 export function AreasPage(){return <><PageTitle title="Áreas temáticas" description="Elegí un área y conocé todos sus cursos."/><section className="container section"><div className="area-grid">{data.categories.map(c=><AreaLink key={c.name} category={c}/>)}</div></section></>;}
 const localityOf=(i:Institution)=>details.institutions[i.url]?.subtitle||data.locations.find(l=>l.url===i.url)?.locality||"";
-export function InstitutionsPage(){
+export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
+ useEffect(()=>{if(mapFirst)requestAnimationFrame(()=>document.getElementById("directory-map")?.scrollIntoView({block:"center"}))},[mapFirst]);
  const [query,setQuery]=useState(""),[locality,setLocality]=useState(""),[page,setPage]=useState(1),[selected,setSelected]=useState<string>(""),[selectionVersion,setSelectionVersion]=useState(0);
  const compact=useCompactFilters(),list=useRef<HTMLDivElement>(null);
  const matched=useMemo(()=>directoryMatches(query),[query]);

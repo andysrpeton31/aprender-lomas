@@ -521,7 +521,7 @@ test('section links follow the heading and home institutions slide without a map
  await expect(page.getByRole('button',{name:'Instituciones siguientes'})).toBeHidden();
  await expect(track).toHaveCSS('scrollbar-width','none');
  for(const section of await page.locator('.section-head-with-action,.institution-carousel-heading').all()){
-  const head=await section.getByRole('heading').boundingBox(),link=await section.getByRole('link').boundingBox();
+  const head=await section.getByRole('heading').boundingBox(),link=await section.getByRole('link').first().boundingBox();
   expect(link!.y).toBeGreaterThan(head!.y+head!.height-1);
   expect(Math.abs(link!.x-head!.x)).toBeLessThanOrEqual(1);
  }
@@ -576,3 +576,7 @@ test('virtual courses remain in list without misleading map coordinates',async({
  await page.getByRole('button',{name:'Ver en lista',exact:true}).click();
  await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
 });
+
+ test('catalogue search survives opening a course and returning',async({page})=>{
+ await page.goto('/#/cursos');const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('Crianza Artificial de Abejas Reinas');await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();await page.getByRole('link',{name:'Volver a los resultados'}).click();await expect(search).toHaveValue('Crianza Artificial de Abejas Reinas');await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
+ });
