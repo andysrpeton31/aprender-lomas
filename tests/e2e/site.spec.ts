@@ -206,7 +206,10 @@ test('icon masks render actual glyphs, dropdown hover shades entire option, foot
 test('directory split, selection, popup and single locality filter',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
  await expect(page.locator('.directory-results .directory-entry')).toHaveCount(69);
- const left=await page.locator('.directory-results').boundingBox(),right=await page.locator('.directory-map').boundingBox();expect(Math.abs(left!.width-right!.width)).toBeLessThan(2);expect(left!.x+left!.width).toBeLessThanOrEqual(right!.x+1);
+ const left=await page.locator('.directory-results').boundingBox(),right=await page.locator('.directory-map').boundingBox();expect(Math.abs(left!.width-right!.width)).toBeLessThan(2);expect(Math.abs(right!.x-left!.x-left!.width-24)).toBeLessThanOrEqual(1);
+ await expect(page.locator('.directory-split')).toHaveCSS('border-top-width','0px');
+ await expect(page.locator('.directory-map')).toHaveCSS('border-radius','12px');
+ await expect(page.locator('.directory-map-heading')).toHaveCount(0);
  expect(await page.locator('.directory-results').evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
  await expect(page.locator('.directory-filters .search-control img').first()).toBeVisible();
  await page.locator('.directory-map-button').first().click();
@@ -247,15 +250,16 @@ test('mobile navigation preserves the original banner and header; banner filters
  await page.locator('.course-announcement a').click();await expect(page.getByText('414 cursos encontrados')).toBeVisible();
 });
 
-test('institution contact links show email and phone, never raw site URL; split mobile number',async({page})=>{
+test('institution contact links hide email addresses and URLs but show phone numbers',async({page})=>{
  await page.goto('/#/instituciones/escuelamunicipaldeenfermeriaeinstrumentacionquirur');
  const contacts=page.locator('.contact-actions');
- await expect(contacts.getByRole('link',{name:'isftn6008@hotmail.com'})).toHaveAttribute('href','mailto:isftn6008@hotmail.com');
- await expect(contacts.getByRole('link',{name:'isftn6008@gmail.com'})).toHaveAttribute('href','mailto:isftn6008@gmail.com');
+ await expect(contacts.getByRole('link',{name:'Escribinos un correo electrónico',exact:true})).toHaveAttribute('href','mailto:isftn6008@hotmail.com');
+ await expect(contacts.getByRole('link',{name:'Escribinos a un correo alternativo',exact:true})).toHaveAttribute('href','mailto:isftn6008@gmail.com');
  await expect(contacts.getByRole('link',{name:'11 4472-5095'})).toHaveAttribute('href','tel:+541144725095');
  await expect(contacts.getByRole('link',{name:/11 15 5963-6776/})).toHaveAttribute('href','tel:+5491159636776');
  await expect(contacts.getByRole('link',{name:'Visitá nuestro sitio web'})).toHaveAttribute('href',/lomasdezamora.gov.ar/);
  await expect(contacts.getByRole('link',{name:'Enviar WhatsApp'})).toHaveCount(0);
+ await expect(contacts).not.toContainText('@');
 });
 
 test('touch drawer repeated upward drag settles without replaying entrance animation',async({browser})=>{
@@ -302,7 +306,7 @@ test('course facts are structured and contact hover stays inside separators with
  for(const row of await page.locator('.contact-actions .contact-row').all()){
   const link=row.locator('.contact-action').first();if(!await link.count())continue;
   await link.hover();expect(await link.evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('none');
-  const b=await row.boundingBox(),a=await link.boundingBox();expect(a!.y-b!.y).toBeGreaterThanOrEqual(6);expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(6);
+  const b=await row.boundingBox(),a=await link.boundingBox();expect(a!.y-b!.y).toBeGreaterThanOrEqual(0);expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(0);
  }
 });
 
@@ -347,18 +351,19 @@ test('contact hover has equal 8px clearance and no internal dividers',async({pag
   await page.setViewportSize({width,height:900});
   await expect(card).toHaveCSS('padding-left','8px');
   await expect(card).toHaveCSS('padding-right','8px');
-  await expect(card).toHaveCSS('padding-top','0px');
+  await expect(card).toHaveCSS('padding-top','8px');
+  await expect(card).toHaveCSS('row-gap','8px');
   for(const row of await rows.all()){
    await expect(row).toHaveCSS('border-top-width','0px');
-   await expect(row).toHaveCSS('padding-top','8px');
-   await expect(row).toHaveCSS('padding-bottom','8px');
+   await expect(row).toHaveCSS('padding-top','0px');
+   await expect(row).toHaveCSS('padding-bottom','0px');
    const link=row.locator('.contact-action').first();
    await expect(link).toHaveCSS('min-height','48px');
    const a=await link.boundingBox(), b=await row.boundingBox(),c=await card.boundingBox();
    expect(Math.abs(a!.x-c!.x-9)).toBeLessThanOrEqual(1);
    expect(Math.abs(c!.x+c!.width-a!.x-a!.width-9)).toBeLessThanOrEqual(1);
-   expect(a!.y-b!.y).toBeGreaterThanOrEqual(8);
-   expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(8);
+   expect(a!.y-b!.y).toBeGreaterThanOrEqual(0);
+   expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(0);
   }
  }
 });
@@ -480,6 +485,7 @@ test('card CTAs stay aligned at the bottom even when titles wrap',async({page})=
    const r=el.getBoundingClientRect(),cta=el.querySelector('.text-link,.course-link')!.getBoundingClientRect();
    return {top:r.top,bottom:r.bottom,ctaBottom:cta.bottom};
   }));
+  if(group===".area-grid")for(const b of boxes)expect(Math.abs(b.bottom-b.top-(boxes[0].bottom-boxes[0].top))).toBeLessThanOrEqual(1);
   for(const b of boxes){
    expect(Math.abs(b.bottom-b.ctaBottom-16)).toBeLessThanOrEqual(1);
    for(const other of boxes.filter(o=>Math.abs(o.top-b.top)<1))expect(Math.abs(other.ctaBottom-b.ctaBottom)).toBeLessThanOrEqual(1);

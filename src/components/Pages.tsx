@@ -110,11 +110,12 @@ function contactUrl(c:Contact){
  return "";
 }
 function ContactList({contacts}:{contacts:Contact[]}){
+ let emailIndex=0;
  return <dl className="contact-list contact-actions">{contacts.map((c,i)=>{
  const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono|celular|whatsapp/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label),isWeb=/p[aá]gina web|sitio web/i.test(c.label);
  if(isMail){
  const emails=c.value.match(/[^\s/;,@]+@[^\s/;,@]+\.[^\s/;,@]+/g)||[];
- return emails.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map(email=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{email}</span></a>)}</dd></div>:null;
+ return emails.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map(email=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{emailIndex++===0?"Escribinos un correo electrónico":"Escribinos a un correo alternativo"}</span></a>)}</dd></div>:null;
  }
  if(isPhone){
  const numbers=phoneMethods(c);
@@ -170,7 +171,7 @@ export function InstitutionsPage(){
  {shown.map(i=><div key={i.url} data-institution={i.url} className={"directory-entry"+(selected===i.url?" is-selected":"")}><div className="directory-entry-surface"><InstitutionCard institution={i}/>{locations.some(l=>l.url===i.url)&&<button className="directory-map-button" type="button" aria-pressed={selected===i.url} onClick={()=>{selectLocation(i.url);if(compact)document.getElementById("directory-map")?.scrollIntoView({block:"center"})}}>Ver en el mapa</button>}</div></div>)}
  {!filtered.length&&<Empty title="No encontramos instituciones" description="Probá otro nombre o localidad."/>}
  </div>
- <div className="directory-map" id="directory-map"><div className="directory-map-heading"><h3>Ubicación de instituciones</h3><p>{locations.length} sedes en el mapa</p></div><InstitutionMap locations={locations} selectedUrl={selected} selectionVersion={selectionVersion} onSelect={selectLocation}/></div>
+ <div className="directory-map" id="directory-map"><InstitutionMap locations={locations} selectedUrl={selected} selectionVersion={selectionVersion} onSelect={selectLocation}/></div>
  </div>
  {compact&&total>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>{setPage(page-1);document.getElementById("instituciones-resultados")?.scrollIntoView()}}>Anterior</Button><span>Página {page} de {total}</span><Button variant="tertiary" disabled={page===total} onClick={()=>{setPage(page+1);document.getElementById("instituciones-resultados")?.scrollIntoView()}}>Siguiente</Button></div>}</section></>;
 }

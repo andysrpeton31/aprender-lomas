@@ -156,3 +156,6 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 .accordion summary:is(:hover,:focus-visible){background:var(--site-card-hover);text-decoration:none;outline-color:var(--site-action)}
 .accordion-body{padding:0 var(--space-16) var(--space-16)}
 @media(max-width:1020px){.institution-card .institution-card-link{grid-template-columns:minmax(0,1fr)}}
+
+/* Every thematic card shares the tallest row, not just its immediate neighbours. */
+@media(min-width:721px){.area-grid{grid-auto-rows:1fr}}

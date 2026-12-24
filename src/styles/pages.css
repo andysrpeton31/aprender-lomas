@@ -113,8 +113,8 @@
 
 /* v0.3.3 — lista y mapa a partes iguales, ambos comparten el filtro. */
 .directory-heading{margin-top:32px}
-.directory-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:clamp(520px,72vh,720px);border:1px solid var(--site-divider);border-radius:var(--radius-xl);overflow:hidden;background:white}
-.directory-results{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.directory-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:clamp(520px,72vh,720px);gap:var(--space-24);background:transparent}
+.directory-results{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--space-8) 0 0;display:flex;flex-direction:column;gap:8px}
 .directory-entry{display:grid;gap:6px;padding:12px;border-bottom:1px solid var(--site-divider);border-radius:var(--radius-lg);min-width:0}
 .directory-entry:last-child{border-bottom:0}
 .directory-entry:hover,.directory-entry.is-selected{background:var(--primary-50)}
@@ -125,15 +125,12 @@
 .directory-entry .institution-card-content{gap:6px}
 .directory-map-button{border:0;background:transparent;padding:4px 0;color:var(--site-action);font:500 14px/20px var(--font);text-align:left;justify-self:start;margin-left:148px}
 .directory-map-button:hover,.directory-map-button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:3px}
-.directory-map{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;background:var(--site-panel);border-left:1px solid var(--site-divider)}
-.directory-map-heading{padding:16px 20px;display:grid;gap:4px}
-.directory-map-heading h3{font-size:18px;line-height:24px}
-.directory-map-heading p{color:var(--site-muted);font-size:14px;line-height:20px}
+.directory-map{display:grid;grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;background:var(--site-panel);border-radius:var(--radius-xl);overflow:hidden}
 .directory-map>.map{height:100%;min-height:0}
 @media(max-width:850px){
  .directory-split{grid-template-columns:1fr;height:auto}
- .directory-map{grid-row:1;border-left:0;border-bottom:1px solid var(--site-divider);grid-template-rows:auto 280px}
- .directory-results{overflow:visible;padding:8px}
+ .directory-map{grid-row:1;grid-template-rows:320px}
+ .directory-results{overflow:visible;padding:0}
  .directory-entry{padding:12px 8px}
  .directory-entry .institution-card{grid-template-columns:minmax(75px,104px) minmax(0,1fr);gap:12px}
  .directory-entry .institution-photo img{height:90px}
@@ -183,13 +180,12 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Contact links as compact full-width rows, with clear touch targets. */
-.contact-actions{gap:0;border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);padding:0 var(--space-8);min-width:0}
-.contact-actions .contact-row{min-width:0;padding:var(--space-8) 0}
+.contact-actions{gap:var(--space-8);border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);padding:var(--space-8);min-width:0}
+.contact-actions .contact-row{min-width:0;padding:0}
 .contact-actions .contact-action{width:100%;margin:0;padding:10px 12px;min-height:48px;font-size:15px;line-height:22px;min-width:0}
 .contact-actions .contact-action span:not(.svg-icon):not(.material-symbols-outlined){min-width:0;overflow-wrap:anywhere}
 .contact-action small{display:block;color:var(--site-muted);font-size:12px;line-height:16px;font-weight:400}
 .contact-phone{display:grid;gap:var(--space-8)}
-.contact-phone+.contact-phone{border-top:1px solid var(--site-divider);padding-top:var(--space-8)}
 .contact-actions .contact-action img,.contact-actions .contact-action .svg-icon{width:22px;height:22px;flex:none}
 .edition-chip{background:var(--aux-naranja-soft);color:var(--aux-naranja-ink);padding:4px 8px;border-radius:var(--radius-md);font-size:12px;line-height:18px;font-weight:700;white-space:nowrap}
 
@@ -263,9 +259,13 @@
 .directory-map-button{position:relative;z-index:1;border-radius:var(--radius-sm)}
 .directory-map-button:hover,.directory-map-button[aria-pressed="true"]{text-decoration:none}
 .directory-map-button:hover{background:var(--site-card-hover)}
-.contact-actions .contact-action{padding:var(--space-16)}
+.contact-actions .contact-action{padding:var(--space-12) var(--space-16)}
 .contact-actions .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover);text-decoration:none}
 @media(max-width:850px){.directory-entry .institution-card-link{grid-template-columns:minmax(75px,104px) minmax(0,1fr);gap:12px}}
 @media(max-width:360px){.directory-entry .institution-card-link{grid-template-columns:minmax(0,80px) minmax(0,1fr)}}
 /* Each row meets its next divider after exactly one 8px inset. */
 .course-grid,.area-grid,.institution-grid,.resource-grid,.listing-grid,.directory-grid{row-gap:0}
+
+/* The list and map are separate surfaces, with a single count above. */
+.directory-entry{flex:none}
+.directory-map-button{margin-left:0}
