@@ -304,3 +304,12 @@
 @media(max-width:850px){.course-results-map{height:420px}.result-view-switch button{padding-inline:12px}}
 .related-search{display:grid;gap:16px;margin-top:24px}.related-search>.button{justify-self:start}
 @media(max-width:850px){.mobile-filter-row.main-filter-scroll{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;gap:8px}.main-filter-scroll>.course-filter-controls{display:flex;gap:8px;flex:none}.main-filter-scroll .filter-control{min-width:132px;flex:none}.main-filter-scroll>.button{white-space:nowrap;flex:none}.main-filter-scroll::-webkit-scrollbar{display:none}}
+.course-card-fact{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--site-muted)}.course-card-fact .material-symbols-outlined{font-size:18px;flex:none}.course-attributes .edition-chip{background:white;color:var(--site-muted);box-shadow:inset 0 0 0 1px var(--site-divider)}
+/* Leaflet.markercluster: weighted totals, semantic density and shared Material icons. */
+.map-cluster{border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--cluster-color) 35%,transparent);font:700 14px/1 var(--font);color:#163744}
+.map-cluster span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--cluster-color);border:1px solid #ffffff80}
+.map-cluster-low{--cluster-color:#78ce54}.map-cluster-medium{--cluster-color:#f2cf4d}.map-cluster-high{--cluster-color:#f6a353}.map-cluster-very-high{--cluster-color:#ef806e}
+.map-drop{display:block;position:relative;filter:drop-shadow(0 2px 3px #142a3d55)}
+.map-drop-shape{position:absolute;top:2px;left:2px;width:32px;height:32px;transform:rotate(-45deg);border-radius:50% 50% 50% 0;background:var(--primary-600);border:2px solid white}
+.map-drop-glyph{position:absolute;top:10px;left:9px;width:18px;height:18px;background:#fff;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
+.map-drop:is(:hover,.is-selected) .map-drop-shape{background:var(--primary-900)}

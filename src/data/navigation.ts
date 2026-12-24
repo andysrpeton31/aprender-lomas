@@ -2,7 +2,13 @@
 export const isCatalogue=(hash:string)=>/^#\/cursos(?:\?|$)/.test(hash);
 export function replaceCatalogue(params:URLSearchParams){
  const hash="#/cursos"+(params.size?"?"+params:"");
- if(location.hash!==hash)history.replaceState({...history.state}, "",hash);
+ if(location.hash!==hash){
+  const previous=new URLSearchParams(location.hash.split("?")[1]||"");
+  previous.delete("vista");previous.delete("pagina");
+  const next=new URLSearchParams(params);next.delete("vista");next.delete("pagina");
+  const state={...history.state};if(previous.toString()!==next.toString())delete state.map;
+  history.replaceState(state,"",hash);
+ }
  return hash;
 }
 export function rememberResults(){

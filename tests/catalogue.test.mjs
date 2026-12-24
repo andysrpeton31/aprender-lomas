@@ -60,6 +60,6 @@ test("all 526 course descriptions are present and source links are valid",()=>{
  const mushroom=catalogue.courses.find(c=>c.id==="cultivo-de-hongos-comestibles-actividades-agropecu");
  assert.match(details.courses[mushroom.url].description.join(" "),/manejo de sustratos/);
  assert.match(details.courses[mushroom.url].description.join(" "),/alto valor nutricional/);
- assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Duración del estudio"&&/^\d+(?:[.,]\d+)? horas?$/.test(s.body))).length,393);
- assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Requisitos mínimos de acceso")).length,488);
+ assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Duración del estudio"&&/^\d+(?:[.,]\d+)? horas?$/.test(s.body))).length,399);
+ assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Requisitos mínimos de acceso")).length,494);
 });

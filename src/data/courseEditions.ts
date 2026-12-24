@@ -8,3 +8,7 @@ export function latestEdition(courses:readonly {name:string}[]):number|null{
  const years=courses.map(courseEdition).filter((year):year is number=>year!==null);
  return years.length?Math.max(...years):null;
 }
+export function displayCourseName(name:string){
+ return name.replace(/\s*(?:[-–—]\s*)?\b20\d{2}\s*$/,"").trim().replace(/\bArbitros\b/gi,"Árbitros").replace(/\bQuirurgica\b/gi,"Quirúrgica");
+}
+export function editorialName(name:string){return name.replace(/\bAntartida\b/gi,"Antártida").replace(/\bQuirurgica\b/gi,"Quirúrgica").replace(/\bArbitros\b/gi,"Árbitros")}

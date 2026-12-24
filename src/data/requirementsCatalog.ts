@@ -1,5 +1,6 @@
 // Reviewed exact source fields; original text remains in details. Do not split alternatives into independent conditions.
 export const requirementsCatalog = {
+ "Ser mayor de 18 años y residir en el partido de Lomas de Zamora.":{items:[{text:"Ser mayor de 18 años",icon:"person"},{text:"Residir en el partido de Lomas de Zamora",icon:"fact_check"}]},
   "Primaria ó EGB terminada.": {
     "items": [
       {

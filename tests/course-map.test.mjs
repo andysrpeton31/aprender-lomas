@@ -7,13 +7,15 @@ test("map groups only real nonvirtual courses at their source-linked sites",()=>
  const data=JSON.parse(readFileSync(new URL("catalog.json",root),"utf8"));
  const details=Object.assign({},...readdirSync(new URL("details/",root)).filter(p=>p.endsWith(".json")).map(p=>JSON.parse(readFileSync(new URL("details/"+p,root),"utf8")).courses||{}));
  const result=groupCoursesByLocation(data.courses,details,data.locations);
- assert.equal(result.located,402);
+ assert.equal(result.located,414);
  assert.equal(result.virtual,24);
- assert.equal(result.unlocated,100);
- assert.equal(result.locations.length,53);
+ assert.equal(result.unlocated,94);
+ assert.equal(result.locations.length,43);
  assert.equal(result.located+result.virtual+result.unlocated,data.courses.length);
  for(const [url,courses] of result.byLocation)for(const course of courses)assert.equal(details[course.url].institutionUrl,url);
  const subset=data.courses.filter(c=>c.name==="Crianza Artificial de Abejas Reinas");
  const filtered=groupCoursesByLocation(subset,details,data.locations);
  assert.equal(filtered.located,1);assert.equal(filtered.locations.length,1);
 });
+import {clusterLevel,clusterTotal} from "../src/data/cluster.ts";
+test("cluster displays weighted number of course editions",()=>{assert.equal(clusterTotal([2,5,12]),19);assert.equal(clusterLevel(9),"low");assert.equal(clusterLevel(10),"medium");assert.equal(clusterLevel(30),"high");assert.equal(clusterLevel(100),"very-high")});

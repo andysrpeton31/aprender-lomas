@@ -1,0 +1,258 @@
+{
+  "checked": "2026-12-24",
+  "source": "https://aprender.lomasdezamora.gov.ar/",
+  "publishedCourseCount": 519,
+  "retainedCourseCount": 532,
+  "historicalCourseUrls": [
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/economia-para-emprendedores-2-administracion-y-ges",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electricidad-domiciliaria-2-energia-electrica",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/peluquero-estetica-profesional-5",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/perfilado-de-cejas-y-lifting-de-pestanas-estetica",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/panificacion-2026-1834",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/panificacion-2026-1399",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/panificacion-2026-1355",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/panificacion-2026-1345",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/panificacion-2026-1334",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/panificacion-2026-1353",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/pasteleria-2026-13546",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/reparacion-de-herramientas-electricas-mecanica-met",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/confeccion-de-mochilas-y-cartucheras-textil-e-indu"
+  ],
+  "newCourseUrls": [
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/reparacion-de-celulares-2027-1075",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/reparacion-e-instalacion-de-aires-5675",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electricista-domiciliario-2027-1j1",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/introduccion-a-la-ia-2027-19",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/introduccion-a-la-tecnologia-2027-19",
+    "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/marketing-digital-2027-19"
+  ],
+  "newInstitutionUrls": [
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica"
+  ],
+  "previouslyPublishedLocationsNotInCurrentMap": [
+    {
+      "name": "Centro Comunitario \"El Arrollito\"",
+      "info": "Centro Comunitario \"El Arrollito\" Principal Dirección: Felipe Castro y Florecio Sánchez - Ingeniero Budge Contacto: No disponible Ver más",
+      "lat": -34.751809946701584,
+      "lng": -58.44352894184709,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/Centro-Comunitario-ElArrollito-1",
+      "address": "Felipe Castro y Florecio Sánchez - Ingeniero Budge",
+      "locality": "Ingeniero Budge",
+      "site": "Principal"
+    },
+    {
+      "name": "Centro de Formación Profesional (CFP) N° 402",
+      "info": "Centro de Formación Profesional (CFP) N° 402 Subsede San José Dirección: El Zorzal 3531 - San José Contacto: 11 6084-2295 Ver más",
+      "lat": -34.761364,
+      "lng": -58.353769,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionprofesionalcfpndeg402-sanjose",
+      "address": "El Zorzal 3531 - San José",
+      "locality": "San José",
+      "site": "Subsede San José"
+    },
+    {
+      "name": "Centro de Jubilados \"Los Pasivos\"",
+      "info": "Centro de Jubilados \"Los Pasivos\" Principal Dirección: ayolas 2649 - Ingeniero Budge Contacto: No disponible Ver más",
+      "lat": -34.72353748271796,
+      "lng": -58.46456354417828,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/Centro-de-Jubilados-LosPasivos-1",
+      "address": "ayolas 2649 - Ingeniero Budge",
+      "locality": "Ingeniero Budge",
+      "site": "Principal"
+    },
+    {
+      "name": "Centro Martha Brea (ex Pueblo de la Paz)",
+      "info": "Centro Martha Brea (ex Pueblo de la Paz) Principal Dirección: Juan XXIII 1551 - Lomas de Zamora Contacto: Sin datos Ver más",
+      "lat": -34.773603,
+      "lng": -58.450045,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/centromarthabreaexpueblodelapaz-principal",
+      "address": "Juan XXIII 1551 - Lomas de Zamora",
+      "locality": "Lomas de Zamora",
+      "site": "Principal"
+    },
+    {
+      "name": "CGM Ingeniero Budge",
+      "info": "CGM Ingeniero Budge Principal Dirección: Campana 1780 - Ingeniero Budge Contacto: Sin datos Ver más",
+      "lat": -34.714025,
+      "lng": -58.456346,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/cgmingenierobudge-principal",
+      "address": "Campana 1780 - Ingeniero Budge",
+      "locality": "Ingeniero Budge",
+      "site": "Principal"
+    },
+    {
+      "name": "CGM Santa Marta",
+      "info": "CGM Santa Marta Principal Dirección: Voltaire 1552 - Ingeniero Budge Contacto: No disponible Ver más",
+      "lat": -34.750575724438384,
+      "lng": -58.44936466884342,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/CGM-Santa-Marta-1",
+      "address": "Voltaire 1552 - Ingeniero Budge",
+      "locality": "Ingeniero Budge",
+      "site": "Principal"
+    },
+    {
+      "name": "CGM Temperley",
+      "info": "CGM Temperley Principal Dirección: Avellaneda 126 - Temperley Contacto: Sin datos Ver más",
+      "lat": -34.77461,
+      "lng": -58.397982,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/cgmtemperley-principal",
+      "address": "Avellaneda 126 - Temperley",
+      "locality": "Temperley",
+      "site": "Principal"
+    },
+    {
+      "name": "Círculo Católico Obrero",
+      "info": "Círculo Católico Obrero Principal Dirección: Puig 563 - Turdera Contacto: Sin datos Ver más",
+      "lat": -34.791722,
+      "lng": -58.403472,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/circulocatolicoobrero-principal",
+      "address": "Puig 563 - Turdera",
+      "locality": "Turdera",
+      "site": "Principal"
+    },
+    {
+      "name": "Club Social Deportivo y Cultural Córdoba",
+      "info": "Club Social Deportivo y Cultural Córdoba Principal Dirección: José pereyra lucena 1436 - Lomas de Zamora Contacto: No disponible Ver más",
+      "lat": -34.75234887179331,
+      "lng": -58.4163974622519,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/Club-Social-Deportivo-y-Cultural-Cordoba-1",
+      "address": "José pereyra lucena 1436 - Lomas de Zamora",
+      "locality": "Lomas de Zamora",
+      "site": "Principal"
+    },
+    {
+      "name": "Escuela de Enseñanza Secundaria Técnica N° 9",
+      "info": "Escuela de Enseñanza Secundaria Técnica N° 9 Anexo-Mascagni Dirección: Mascagni 397 - Lomas de Zamora Contacto: No disponible Ver más",
+      "lat": -34.75115,
+      "lng": -58.432711,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-anexo-mas",
+      "address": "Mascagni 397 - Lomas de Zamora",
+      "locality": "Lomas de Zamora",
+      "site": "Anexo-Mascagni"
+    },
+    {
+      "name": "Ex colegio Edward",
+      "info": "Ex colegio Edward Principal Dirección: Valentín Vergara 1587 - Banfield Contacto: No disponible Ver más",
+      "lat": -34.741972,
+      "lng": -58.394254,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/excolegioedward-principal",
+      "address": "Valentín Vergara 1587 - Banfield",
+      "locality": "Banfield",
+      "site": "Principal"
+    },
+    {
+      "name": "Institución \"Sonrisas Felices\"",
+      "info": "Institución \"Sonrisas Felices\" Principal Dirección: Homero 3044 - Ingeniero Budge Contacto: No disponible Ver más",
+      "lat": -34.7370255,
+      "lng": -58.4609201,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/Institucion-SonrisasFelices-1",
+      "address": "Homero 3044 - Ingeniero Budge",
+      "locality": "Ingeniero Budge",
+      "site": "Principal"
+    },
+    {
+      "name": "Junta Vecinal \"Todo Corazón\"",
+      "info": "Junta Vecinal \"Todo Corazón\" Principal Dirección: Ginebra 1680 - Ingeniero Budge Contacto: No disponible Ver más",
+      "lat": -34.724914376985375,
+      "lng": -58.44640519541931,
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/Junta-Vecinal-TodoCorazon-1",
+      "address": "Ginebra 1680 - Ingeniero Budge",
+      "locality": "Ingeniero Budge",
+      "site": "Principal"
+    }
+  ],
+  "currentLocationCount": 43,
+  "missingLocationInstitutionUrls": [
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/Centro-Comunitario-ElArrollito-1",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionlaboralcflndeg403-subsede",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionlaboralcflndeg405-subsede-MS",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionlaboralcflndeg405-subsede-iparrag",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionlaboralcflndeg405-anexo-avantarti",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionlaboralcflndeg407-subsededragado",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionlaboralcflndeg407-subsede",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionprofesionalcfpndeg401-Homero",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionprofesionalcfpndeg401-principal",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionprofesionalcfpndeg401-Caritas",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionprofesionalcfpndeg402-estevez",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionprofesionalcfpndeg402-libremente",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centrodeformacionprofesionalcfpndeg402-sanjose",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/Centro-de-Jubilados-LosPasivos-1",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/centromarthabreaexpueblodelapaz-principal",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/cgmingenierobudge-principal",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/CGM-Santa-Marta-1",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/cgmtemperley-principal",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/circulocatolicoobrero-principal",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/Club-Social-Deportivo-y-Cultural-Cordoba-1",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-anexo-mas",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/excolegioedward-principal",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/Institucion-SonrisasFelices-1",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/isfd102",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperior103-principal",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/Junta-Vecinal-TodoCorazon-1",
+    "https://aprender.lomasdezamora.gov.ar/courses/academies/puntodigital-principal"
+  ],
+  "sourceResources": {
+    "biblioteca": {
+      "url": "https://aprender.lomasdezamora.gov.ar/library/library",
+      "headings": [
+        "Biblioteca",
+        "Documentación para tu formación y expandir tu conocimiento",
+        "No hay documentos disponibles"
+      ],
+      "links": [
+        {
+          "name": "HTML Codex",
+          "url": "https://htmlcodex.com"
+        },
+        {
+          "name": "ThemeWagon",
+          "url": "https://themewagon.com"
+        }
+      ],
+      "paragraphs": []
+    },
+    "tutoriales": {
+      "url": "https://aprender.lomasdezamora.gov.ar/tutorials/tutorials",
+      "headings": [
+        "Biblioteca",
+        "Videos educativos y de formación profesional"
+      ],
+      "links": [
+        {
+          "name": "HTML Codex",
+          "url": "https://htmlcodex.com"
+        },
+        {
+          "name": "ThemeWagon",
+          "url": "https://themewagon.com"
+        }
+      ],
+      "paragraphs": []
+    },
+    "universidad": {
+      "url": "https://aprender.lomasdezamora.gov.ar/universidad",
+      "headings": [
+        "Universidad Nacional de Lomas de Zamora",
+        "Universidad Nacional de Lomas de Zamora"
+      ],
+      "links": [
+        {
+          "name": "Universidad de Lomas de Zamora",
+          "url": "http://www.unlz.edu.ar"
+        },
+        {
+          "name": "HTML Codex",
+          "url": "https://htmlcodex.com"
+        },
+        {
+          "name": "ThemeWagon",
+          "url": "https://themewagon.com"
+        }
+      ],
+      "paragraphs": [
+        "La universidad Nacional de Lomas de Zamora es la primera del Conurbano y es un actor social clave para nuestra comunidad. Cuenta con más de 45 mil alumnos en diversas carreras gratuitas, algunas de ellas pioneras en su introducción en Argentina. Aprender Lomas tiene como objetivo dar a conocer la oferta formativa de la Universidad para que cada vez más vecinos y vecinas estudien y se reciban en el lugar en el que viven. Queremos que el Municipio sea un puente entre los estudiantes y el mundo del trabajo local, para que aquellas personas que estudian en Lomas tengan oportunidades de trabajo cerca de sus casas. La UNLZ ofrece un gran abanico de carreras, doctorados, especializaciones y maestrías, a través de sus 5 facultades, así como también talleres de orientación vocacional abiertos a la Comunidad.",
+        "A través de nuestros programas, buscamos fortalecer a la gente que vive en Lomas para que transformen sus vidas y alcancen su máximo potencial."
+      ]
+    }
+  }
+}

@@ -33,7 +33,7 @@ test('search empty state and filter reset',async({page})=>{
  await page.getByRole('combobox',{name:'Buscar por curso o tema'}).fill('zzzz-no-course-12345');
  await expect(page.getByRole('heading',{name:'No encontramos cursos'})).toBeVisible();
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();
- await expect(page.getByText('526 cursos encontrados')).toBeVisible();
+ await expect(page.getByText('532 cursos encontrados')).toBeVisible();
 });
 test('recovered course description, requirements and institution data',async({page})=>{
  await page.goto('/#/cursos/cultivo-de-hongos-comestibles-actividades-agropecu',{waitUntil:'domcontentloaded'});
@@ -46,7 +46,7 @@ test('recovered course description, requirements and institution data',async({pa
  await expect(page.getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Datos de contacto'})).toBeVisible();
- await expect(page.getByRole('link',{name:'Cultivo de Hongos Comestibles - 2026',exact:true})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Cultivo de Hongos Comestibles',exact:true})).toBeVisible();
 });
 
 test('version, grid, featured cards and mobile menu',async({page})=>{
@@ -157,7 +157,7 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
  await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
- await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('526 cursos encontrados')).toBeVisible();
+ await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('532 cursos encontrados')).toBeVisible();
  const card=page.locator('.course-card-link').first();await card.hover();await expect(card).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  const pagination=page.locator('.page-index .button').first();const b=await pagination.boundingBox();expect(b!.width).toBe(b!.height);
  await card.click();await expect(page).toHaveURL(/#\/cursos\//);
@@ -205,7 +205,7 @@ test('icon masks render actual glyphs, dropdown hover shades entire option, foot
 });
 test('directory split, selection, popup and single locality filter',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
- await expect(page.locator('.directory-results .directory-entry')).toHaveCount(69);
+ await expect(page.locator('.directory-results .directory-entry')).toHaveCount(70);
  const left=await page.locator('.directory-results').boundingBox(),right=await page.locator('.directory-map').boundingBox();expect(Math.abs(left!.width-right!.width)).toBeLessThan(2);expect(Math.abs(right!.x-left!.x-left!.width-24)).toBeLessThanOrEqual(1);
  await expect(page.locator('.directory-split')).toHaveCSS('border-top-width','0px');
  await expect(page.locator('.directory-map')).toHaveCSS('border-radius','12px');
@@ -217,7 +217,7 @@ test('directory split, selection, popup and single locality filter',async({page}
  const close=popup.getByRole('button',{name:'Cerrar detalle del mapa'});await close.hover();expect(await close.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgb(255, 255, 255)');await close.click();await expect(popup).toHaveCount(0);
  await page.getByRole('button',{name:'Localidad',exact:true}).click();await page.getByRole('radio',{name:'Banfield',exact:true}).click();
  await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
- expect(await page.locator('.directory-entry').count()).toBeLessThan(69);
+ expect(await page.locator('.directory-entry').count()).toBeLessThan(70);
  await page.getByRole('button',{name:'Localidad',exact:true}).click();await expect(page.getByRole('radio',{name:'Banfield',exact:true})).toBeChecked();await expect(page.getByRole('checkbox')).toHaveCount(0);
 });
 
@@ -245,9 +245,9 @@ test('mobile navigation preserves the original banner and header; banner filters
  await expect(page.getByRole('button',{name:'Cerrar menú'})).toBeVisible();
  await page.getByRole('button',{name:'Cerrar menú'}).click();await expect(panel).toHaveCount(0);
  await page.locator('.course-announcement a').click();
- await expect(page.getByRole('heading',{name:'Cursos 2026',exact:true})).toBeVisible();await expect(page.getByText('414 cursos encontrados')).toBeVisible();
- await page.getByRole('button',{name:'Quitar filtro de edición 2026'}).click();await expect(page.getByText('526 cursos encontrados')).toBeVisible();
- await page.locator('.course-announcement a').click();await expect(page.getByText('414 cursos encontrados')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Cursos 2027',exact:true})).toBeVisible();await expect(page.getByText('6 cursos encontrados')).toBeVisible();
+ await page.getByRole('button',{name:'Quitar filtro de edición 2027'}).click();await expect(page.getByText('532 cursos encontrados')).toBeVisible();
+ await page.locator('.course-announcement a').click();await expect(page.getByText('6 cursos encontrados')).toBeVisible();
 });
 
 test('institution contact links hide email addresses and URLs but show phone numbers',async({page})=>{
@@ -469,7 +469,7 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  await expect(summary).toHaveCSS('padding-left','16px');await expect(faq).toHaveCSS('padding-bottom','8px');
  await summary.click();await expect(faq).toHaveAttribute('open','');
  await page.goto('/#/instituciones');
- const row=page.locator('.directory-entry').first(),surface=row.locator('.directory-entry-surface');
+ const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),surface=row.locator('.directory-entry-surface');
  await surface.hover();await expect(surface).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  await expect(surface).toHaveCSS('padding-left','16px');await expect(surface).toHaveCSS('padding-right','16px');
  await expect(row.locator('.institution-card-link')).toHaveAttribute('href',/^#\/instituciones\//);
@@ -504,7 +504,7 @@ test('section links follow the heading and home institutions slide without a map
   expect(a!.x).toBeGreaterThan(h!.x);expect(Math.abs(a!.y+a!.height/2-h!.y-h!.height/2)).toBeLessThan(2);
  }
  const track=page.getByRole('region',{name:'Carrusel de instituciones'});
- await expect(track.locator('.institution-card')).toHaveCount(69);
+ await expect(track.locator('.institution-card')).toHaveCount(70);
  await expect(track).toHaveCSS('scrollbar-width','none');
  await expect(track.locator('.institution-card').first()).toHaveCSS('border-top-width','0px');
  const copy=page.locator('.institution-carousel-copy'),actions=page.locator('.institution-carousel-actions');
@@ -533,7 +533,7 @@ test('directory title precedes filters, compact photo left and map action indepe
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
  const heading=await page.getByRole('heading',{name:'Instituciones y sedes'}).boundingBox(),filter=await page.locator('.directory-filters').boundingBox(),count=await page.locator('.directory-count').boundingBox();
  expect(heading!.y+heading!.height).toBeLessThan(filter!.y);expect(filter!.y+filter!.height).toBeLessThan(count!.y);
- const row=page.locator('.directory-entry').first(),surface=row.locator('.directory-entry-surface'),photo=row.locator('.institution-photo'),copy=row.locator('.directory-card-copy'),primary=row.locator('.institution-card-link'),map=row.locator('.directory-map-button');
+ const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),surface=row.locator('.directory-entry-surface'),photo=row.locator('.institution-photo'),copy=row.locator('.directory-card-copy'),primary=row.locator('.institution-card-link'),map=row.locator('.directory-map-button');
  const p=await photo.boundingBox(),c=await copy.boundingBox(),a=await primary.boundingBox(),b=await map.boundingBox();
  expect(p!.x+p!.width).toBeLessThan(c!.x);expect(Math.abs(p!.y-c!.y)).toBeLessThan(2);
  expect(a!.x).toBeLessThan(b!.x);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);
