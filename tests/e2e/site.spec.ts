@@ -184,6 +184,28 @@ test('mobile filters drawer applies selections, cancels drafts and follows a dra
  await expect(page.getByRole('button',{name:'Más filtros (3)'})).toBeVisible();
 });
 
+test('footer separates navigation and municipal identity at all breakpoints',async({page})=>{
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/');
+  const footer=page.locator('.site-footer'),grid=footer.locator('.footer-grid'),bar=footer.locator('.footer-municipal');
+  const brand=grid.locator('.footer-brand'),logo=bar.locator('.municipal-mark');
+  const explore=grid.getByRole('navigation',{name:'Explorá'}),info=grid.getByRole('navigation',{name:'Información'});
+  await expect(brand).toBeVisible();await expect(logo).toBeVisible();await expect(grid.locator('.municipal-mark')).toHaveCount(0);
+  expect(await footer.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 46, 67)');
+  expect(await bar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(11, 35, 53)');
+  const [b,m,g,r,e,i]=await Promise.all([brand.boundingBox(),logo.boundingBox(),grid.boundingBox(),bar.boundingBox(),explore.boundingBox(),info.boundingBox()]);
+  expect(Math.abs(b!.width-m!.width)).toBeLessThan(2);
+  expect(Math.abs(r!.y-g!.y-g!.height)).toBeLessThan(2);
+  expect(m!.y).toBeGreaterThan(g!.y+g!.height);
+  expect(await footer.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  if(width>720){expect(Math.abs(b!.y-e!.y)).toBeLessThan(2);expect(Math.abs(e!.y-i!.y)).toBeLessThan(2);expect(e!.x).toBeGreaterThan(b!.x);expect(i!.x).toBeGreaterThan(e!.x)}
+  else{expect(e!.y).toBeGreaterThan(b!.y+b!.height);if(width<360){expect(i!.y).toBeGreaterThan(e!.y+e!.height)}else{expect(Math.abs(e!.y-i!.y)).toBeLessThan(2);expect(i!.x).toBeGreaterThan(e!.x)}}
+  const images=await footer.locator('img').evaluateAll(els=>els.every(el=>el instanceof HTMLImageElement&&el.complete&&el.naturalWidth>0));expect(images).toBe(true);
+  await expect(explore.getByRole('link',{name:'Cursos',exact:true})).toHaveAttribute('href','#/cursos');
+  await expect(info.getByRole('link',{name:'Preguntas frecuentes'})).toHaveAttribute('href','#/preguntas');
+ }
+});
+
 test('icon masks render actual glyphs, dropdown hover shades entire option, footer has both marks',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
  await expect(page.locator('footer .footer-brand')).toBeVisible();await expect(page.locator('footer .municipal-mark')).toBeVisible();

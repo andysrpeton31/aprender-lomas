@@ -4,7 +4,7 @@ import {createRoot} from "react-dom/client";
 import {Action,Button,Icon} from "./components/UI";
 import {Autocomplete} from "./components/Autocomplete";
 import {allSearchEntries} from "./data/searchIndex";
-import {Brand,MunicipalMarks,asset} from "./components/Brand";
+import {Brand,MunicipalMark,asset} from "./components/Brand";
 import {CourseCard,AreaLink,InstitutionCard,SectionHeading,CataloguePage,CoursePage,AreasPage,LocalitiesPage,InstitutionsPage,InstitutionPage,FAQPage,ResourcePage,NotFound} from "./components/Pages";
 import {data,details} from "./data/content";
 import type {Course} from "./data/types";
@@ -36,7 +36,14 @@ function Header({route}:{route:string}){
  <header className="header"><div className="container nav-inner"><div onClick={close}><Brand/></div><div className="mobile-nav-controls">{showVersion&&<span className="version-chip mobile-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span>}<button ref={trigger} type="button" className="button ghost mobile-menu" aria-expanded={menu} aria-controls={menu?"mobile-navigation":undefined} aria-label={menu?"Cerrar menú":"Abrir menú"} onClick={()=>setMenu(v=>!v)}><Icon name={menu?"close":"menu"}/></button></div>
  <nav className="navigation" aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}{showVersion&&<span className="version-chip desktop-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span>}</nav></div></header></div>{menu&&<MobileMenu route={route} onClose={close} header={header} trigger={trigger}/>}</>;
 }
-function Footer(){return <footer><div className="container"><MunicipalMarks/><div className="footer-grid"><div><h3>Explorá</h3>{nav.slice(1,5).map(([label,href])=><a key={href} href={href}>{label}</a>)}</div><div><h3>Información</h3><a href="#/preguntas">Preguntas frecuentes</a>{resources.map(([label,href])=><a key={href} href={href}>{label==="Universidad"?"Universidad Nacional de Lomas de Zamora":label}</a>)}</div></div></div></footer>}
+function Footer(){return <footer className="site-footer">
+ <div className="container footer-grid">
+  <div className="footer-identity"><Brand footer/><p>Encontrá oportunidades para aprender y desarrollar nuevas habilidades.</p></div>
+  <nav className="footer-links" aria-label="Explorá"><h3>Explorá</h3>{nav.slice(1,5).map(([label,href])=><a key={href} href={href}>{label}</a>)}</nav>
+  <nav className="footer-links" aria-label="Información"><h3>Información</h3><a href="#/preguntas">Preguntas frecuentes</a>{resources.map(([label,href])=><a key={href} href={href}>{label==="Universidad"?"Universidad Nacional de Lomas de Zamora":label}</a>)}</nav>
+ </div>
+ <div className="footer-municipal"><div className="container footer-municipal-inner"><p>Municipalidad de Lomas de Zamora</p><MunicipalMark/></div></div>
+ </footer>}
 function InstitutionCarousel(){
  const track=useRef<HTMLDivElement>(null),[edges,setEdges]=useState({start:true,end:false});
  const update=()=>{const el=track.current;if(el)setEdges({start:el.scrollLeft<2,end:el.scrollLeft+el.clientWidth>=el.scrollWidth-2})};
