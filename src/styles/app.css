@@ -1,6 +1,6 @@
 *{box-sizing:border-box}html{scroll-padding-top:24px;scroll-behavior:smooth}body{margin:0;min-width:320px;font:400 18px/1.45 var(--font);color:var(--site-ink);background:white;font-synthesis:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:var(--site-action);text-underline-offset:3px}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--info-500);outline-offset:3px}h1,h2,h3,p,figure{margin:0}h1,h2,h3{color:var(--site-ink);font-weight:700}h1{font-size:56px;line-height:1.13}h2{font-size:34px;line-height:1.2}h3{font-size:22px;line-height:1.4}img{display:block;max-width:100%}
 :root{--site-ink:#102f46;--site-muted:#536975;--site-action:#005d85;--site-accent:#007da8;--site-panel:#edf3f6;--site-divider:#d7e1e7;--site-card-hover:rgba(16,47,70,.035);--hero-navy:#232579;--hero-cyan:#7addf2;--site-footer:#102e43;--featured-bg:#fff1d2;--featured-ink:#704508}
-.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;width:1em;height:1em;overflow:hidden;flex:none}
+.material-symbols-outlined{font-size:20px;line-height:1;display:inline-block;width:1em;height:1em;overflow:hidden;flex:none}
 .container{width:min(1200px,calc(100% - 48px));margin-inline:auto}
 .skip{position:absolute;left:16px;top:-100px;padding:12px;background:white;z-index:100}.skip:focus{top:12px}
 .municipal-bar{background:var(--site-footer);color:white;font-size:12px;font-weight:500;line-height:17px}.bar-inner{min-height:41px;display:flex;align-items:center}
@@ -242,3 +242,7 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 .institution-carousel-actions .carousel-action:hover:not(:disabled){background:var(--site-card-hover)}
 /* Highlight the action itself, not the entire card copy. */
 .card-surface:is(:hover,:focus-visible) :is(.course-link,.text-link){text-decoration:underline;text-underline-offset:3px}
+
+/* Glyphs never depend on a webfont or unsupported ligature. */
+.autocomplete-symbol{color:var(--site-action)}
+:is(.svg-icon,.autocomplete-kind-symbol,.choice-mark,.filter-symbol,.requirement-icon,.map-drop-glyph){-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center}

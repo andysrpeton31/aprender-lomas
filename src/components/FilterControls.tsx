@@ -1,17 +1,16 @@
 import {useEffect,useId,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {createPortal} from "react-dom";
-import {Button,iconMask} from "./UI";
+import {Button} from "./UI";
+import {iconMask,type MaterialIconName} from "./materialIcons";
 import {normalizeSearch} from "../data/search";
-import searchIcon from "../assets/search-search.svg";
-import chevron from "../assets/ui-expand_more.svg";
-import closeIcon from "../assets/ui-close.svg";
-import tuneIcon from "../assets/ui-tune.svg";
-import checkedBox from "../assets/ui-check_box.svg";
-import emptyBox from "../assets/ui-check_box_outline_blank.svg";
-import checkedRadio from "../assets/ui-radio_button_checked.svg";
-import emptyRadio from "../assets/ui-radio_button_unchecked.svg";
-const ChoiceMark=({multi,checked}:{multi:boolean;checked:boolean})=><span aria-hidden="true" className={"choice-mark"+(checked?" checked":"")} style={iconMask(multi?(checked?checkedBox:emptyBox):(checked?checkedRadio:emptyRadio))}/>;
-export const FilterIcon=({name}:{name:"close"|"tune"|"chevron"})=><span className="filter-symbol" aria-hidden="true" style={iconMask(name==="close"?closeIcon:name==="tune"?tuneIcon:chevron)}/>;
+const ChoiceMark=({multi,checked}:{multi:boolean;checked:boolean})=>{
+ const name:MaterialIconName=multi?(checked?"check_box":"check_box_outline_blank"):(checked?"radio_button_checked":"radio_button_unchecked");
+ return <span aria-hidden="true" className={"choice-mark"+(checked?" checked":"")} data-icon={name} style={iconMask(name)}/>;
+};
+export const FilterIcon=({name}:{name:"close"|"tune"|"chevron"})=>{
+ const symbol=name==="chevron"?"expand_more":name;
+ return <span className="filter-symbol" aria-hidden="true" data-icon={symbol} style={iconMask(symbol)}/>;
+};
 export function useCompactFilters(){
  const [compact,setCompact]=useState(()=>matchMedia("(max-width:850px)").matches);
  useEffect(()=>{const mq=matchMedia("(max-width:850px)");const update=()=>setCompact(mq.matches);mq.addEventListener("change",update);update();return()=>mq.removeEventListener("change",update)},[]);
@@ -23,7 +22,7 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,onDon
  const shown=options.filter(o=>normalizeSearch(o).includes(normalizeSearch(query)));
  const choose=(option:string)=>{onChange(multi?(values.includes(option)?values.filter(v=>v!==option):[...values,option]):option?[option]:[]);if(!multi)onDone?.()};
  return <div className="filter-choices">
-  {options.length>9&&<div className="filter-option-search-wrap"><input type="search" className="filter-option-search" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-symbol" aria-hidden="true" style={iconMask(searchIcon)}/></div>}
+  {options.length>9&&<div className="filter-option-search-wrap"><input type="search" className="filter-option-search" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-symbol" aria-hidden="true" data-icon="search" style={iconMask("search")}/></div>}
   <div className="choice-options" role="group" aria-label={"Opciones de "+label}>
    {!multi&&<label className="choice-option"><span>{placeholder}</span><input type="radio" name={id} checked={!values.length} onChange={()=>choose("")}/><ChoiceMark multi={false} checked={!values.length}/></label>}
    {shown.map(option=><label className="choice-option" key={option}><span>{option}</span><input type={multi?"checkbox":"radio"} name={multi?undefined:id} checked={values.includes(option)} onChange={()=>choose(option)}/><ChoiceMark multi={multi} checked={values.includes(option)}/></label>)}

@@ -11,7 +11,6 @@
  --control-height:48px;--container:1200px;
 }
 
-@font-face{font-family:"Material Symbols Outlined";src:url("../assets/material-symbols-outlined.woff2") format("woff2");font-style:normal;font-weight:400;font-display:block}
 /* Auxiliars del UI Kit Andy. Fondos: misma tonalidad HSL, luminosidad elevada. */
 :root{
  --aux-celeste:#5BC0FF;--aux-verde:#03B899;--aux-violeta:#9747FF;--aux-naranja:#FFB856;

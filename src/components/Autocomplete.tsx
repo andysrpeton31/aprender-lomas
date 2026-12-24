@@ -1,20 +1,13 @@
 import {useEffect,useId,useMemo,useRef,useState,type KeyboardEvent} from "react";
-import {Button,iconMask} from "./UI";
+import {Button} from "./UI";
+import {iconMask,type MaterialIconName} from "./materialIcons";
 import {isSearchReady,suggest,type SearchEntry,type SearchKind} from "../data/search";
-import categoryIcon from "../assets/search-category.svg";
-import locationonIcon from "../assets/search-location_on.svg";
-import apartmentIcon from "../assets/ui-account_balance.svg";
-import schoolIcon from "../assets/search-school.svg";
-import searchIcon from "../assets/search-search.svg";
-import searchoffIcon from "../assets/search-search_off.svg";
-import closeIcon from "../assets/search-close.svg";
-const icons:Record<string,string>={category:categoryIcon,location_on:locationonIcon,apartment:apartmentIcon,school:schoolIcon,search:searchIcon,search_off:searchoffIcon,close:closeIcon};
-function SearchIcon({name}:{name:string}){return <img className="autocomplete-symbol" src={icons[name]} alt=""/>;}
+function SearchIcon({name}:{name:MaterialIconName}){return <span className="autocomplete-symbol svg-icon" data-icon={name} style={iconMask(name)} aria-hidden="true"/>;}
 
-const kindInfo:Record<SearchKind,{label:string;icon:string}>={
+const kindInfo:Record<SearchKind,{label:string;icon:MaterialIconName}>={
  category:{label:"Categoría",icon:"category"},
  locality:{label:"Lugar · Localidad",icon:"location_on"},
- institution:{label:"Lugar · Institución",icon:"apartment"},
+ institution:{label:"Lugar · Institución",icon:"account_balance"},
  course:{label:"Curso",icon:"school"}
 };
 interface Props {
@@ -61,7 +54,7 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
   {visible&&<div className="autocomplete-panel">
    <div className="autocomplete-options" id={id} role="listbox" aria-label="Coincidencias de búsqueda">
     {results.map((item,i)=><button type="button" role="option" aria-selected={active===i} id={id+"-"+i} key={item.id} className={"autocomplete-option"+(active===i?" is-active":"")} tabIndex={-1} onPointerDown={e=>e.preventDefault()} onClick={()=>select(item)}>
-     <span className={"autocomplete-icon kind-"+item.kind}><span className="autocomplete-kind-symbol" style={iconMask(icons[kindInfo[item.kind].icon])} aria-hidden="true"/></span>
+     <span className={"autocomplete-icon kind-"+item.kind}><span className="autocomplete-kind-symbol" data-icon={kindInfo[item.kind].icon} style={iconMask(kindInfo[item.kind].icon)} aria-hidden="true"/></span>
      <span className="autocomplete-copy"><strong>{item.title}</strong><span>{kindInfo[item.kind].label}{item.subtitle&&<> · {item.subtitle}</>}</span></span>
 
     </button>)}

@@ -292,7 +292,8 @@ test('Manrope variable renders all interface text locally and preserves Material
  for(const selector of ['body','h1','.hero-search input','.hero-search button','.course-card h3','footer a']){
   expect(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
  }
- expect(await page.locator('.mobile-menu .material-symbols-outlined').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Material Symbols Outlined');
+ await expect(page.locator('.mobile-menu [data-icon=menu]')).toHaveCSS('mask-image',/^url\(/);
+ await expect(page.locator('.mobile-menu [data-icon=menu]')).toBeEmpty();
  await page.getByRole('button',{name:'Abrir menú'}).click();
  expect(await page.locator('.mobile-nav-panel nav a').first().evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
  await page.getByRole('button',{name:'Cerrar menú'}).click();
@@ -756,4 +757,43 @@ test('directory focus and scrollbar are consistent, independent map action and w
  await page.mouse.click(rect.x+rect.width*.75,rect.y+rect.height*.6);
  await page.mouse.wheel(0,-450);
  await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(start);
+});
+
+test('Material Symbols are registered SVGs with visible glyphs on desktop and mobile',async({page})=>{
+ const checked=new Set<string>();
+ async function audit(){
+  const issues=await page.locator('[data-icon]').evaluateAll(async nodes=>{
+   const distinct=new Map<string,Element>();
+   for(const el of nodes){
+    if(el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden")distinct.set(el.getAttribute('data-icon')!,el);
+   }
+   const results=await Promise.all([...distinct].map(async([name,el])=>{
+    if(el.textContent?.trim())return {name,error:'literal text instead of icon'};
+    const css=getComputedStyle(el).maskImage;
+    const url=el instanceof HTMLImageElement?el.src:css.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+    if(!url)return {name,error:'missing SVG mask'};
+    try{
+     const img=new Image();img.src=url;await img.decode();
+     const canvas=document.createElement('canvas');canvas.width=canvas.height=24;
+     const ctx=canvas.getContext('2d')!;ctx.drawImage(img,0,0,24,24);
+     const pixels=ctx.getImageData(0,0,24,24).data;let opaque=0,transparent=0;
+     for(let i=3;i<pixels.length;i+=4){if(pixels[i]>0)opaque++;else transparent++}
+     return {name,error:opaque&&transparent?'':'blank or solid square glyph'};
+    }catch{return {name,error:'SVG failed to decode'};}
+   }));
+   return results;
+  });
+  for(const result of issues){expect(result.error,result.name).toBe('');checked.add(result.name)}
+ }
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/');
+  await expect(page.locator('a[href="#/instituciones?vista=mapa"] [data-icon=map]')).toBeVisible();
+  await expect(page.locator('.hero-links [data-icon=map]')).toHaveCSS('mask-image',/^url\(/);
+  await page.getByRole('combobox',{name:'Buscar un curso o una temática'}).fill('gastronomia');await expect(page.getByRole('option').first()).toBeVisible();await audit();
+  await page.goto('/#/instituciones');
+  await expect(page.locator('.directory-map-button [data-icon=map]').first()).toBeVisible();await audit();
+  await page.goto('/#/cursos?anio=todos');await audit();
+  await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');await audit();
+ }
+ for(const required of ['map','account_balance','search','menu','location_on','mail','expand_more','payments','schedule'])expect(checked.has(required),required).toBe(true);
 });

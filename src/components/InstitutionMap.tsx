@@ -6,11 +6,9 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import {clusterLevel,clusterTotal} from "../data/cluster";
 import {displayCourseName,courseEdition} from "../data/courseEditions";
 import {isCatalogue,rememberResults,readResults,mapForHash} from "../data/navigation";
-import school from "../assets/ui-school.svg";
-import institution from "../assets/ui-account_balance.svg";
+import {iconMask,materialIcons} from "./materialIcons";
 import type {Location,Course} from "../data/types";
 import {fromSource,courseRoute} from "../routes";
-import closeIcon from "../assets/ui-close.svg";
 
 type Props={locations:Location[];preview?:boolean;selectedUrl?:string;selectionVersion?:number;onSelect?:(url:string)=>void;coursesByLocation?:ReadonlyMap<string,readonly Course[]>};
 export default function InstitutionMap({locations,preview=false,selectedUrl,selectionVersion,onSelect,coursesByLocation}:Props){
@@ -42,7 +40,9 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    live.current={map,markers,cluster};
    for(const item of locations){
      const courses=item.url?coursesByLocation?.get(item.url):undefined;
-     const marker=L.marker([item.lat,item.lng],{interactive:!preview,keyboard:!preview,title:preview?"":item.name+(courses?" · "+courses.length+" cursos":""),icon:L.divIcon({className:"institution-pin map-drop"+(courses?" course-map-pin":""),html:'<div class="map-drop-shape"></div><div class="map-drop-glyph" style="mask-image:url('+JSON.stringify(courses?school:institution).replace(/"/g,"&quot;")+')"></div>',iconSize:[36,44],iconAnchor:[18,42],popupAnchor:[0,-42]})});
+     const markerSymbol=courses?"school":"account_balance";
+     const glyph=iconMask(markerSymbol).maskImage.replace(/"/g,"&quot;");
+     const marker=L.marker([item.lat,item.lng],{interactive:!preview,keyboard:!preview,title:preview?"":item.name+(courses?" · "+courses.length+" cursos":""),icon:L.divIcon({className:"institution-pin map-drop"+(courses?" course-map-pin":""),html:'<div class="map-drop-shape"></div><div class="map-drop-glyph" data-icon="'+markerSymbol+'" aria-hidden="true" style="mask-image:'+glyph+';-webkit-mask-image:'+glyph+'"></div>',iconSize:[36,44],iconAnchor:[18,42],popupAnchor:[0,-42]})});
      weights.set(marker,courses?.length||1);group.addLayer(marker);
      if(item.url&&!markers.has(item.url))markers.set(item.url,marker);
      if(preview)continue;
@@ -50,7 +50,7 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
      const header=document.createElement("div");header.className="institution-popup-header";
      const title=document.createElement("strong");title.textContent=item.name;header.append(title);
      const close=document.createElement("button");close.className="institution-popup-close";close.type="button";close.setAttribute("aria-label","Cerrar detalle del mapa");
-     const icon=document.createElement("img");icon.src=closeIcon;icon.alt="";close.append(icon);
+     const icon=document.createElement("img");icon.src=materialIcons.close;icon.dataset.icon="close";icon.alt="";close.append(icon);
      close.addEventListener("click",e=>{e.stopPropagation();marker.closePopup();marker.getElement()?.focus({preventScroll:true})});header.append(close);content.append(header);
      const paragraph=document.createElement("p");paragraph.textContent=item.address||item.locality||item.info;content.append(paragraph);
      if(courses){
