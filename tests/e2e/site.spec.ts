@@ -430,6 +430,12 @@ test('course attribute chips display real modality and hours left aligned',async
  await expect(chips.locator('.featured-chip')).toHaveText('Destacado');
  await expect(chips.locator('.modality-chip')).toHaveText('Presencial');
  await expect(chips.locator('.duration-chip')).toHaveText('60 horas');
+ for(const selector of ['.modality-chip','.duration-chip']){
+  const chip=chips.locator(selector);
+  await expect(chip).toHaveCSS('background-color','rgb(255, 255, 255)');
+  await expect(chip).toHaveCSS('color','rgb(83, 105, 117)');
+  await expect(chip).toHaveCSS('box-shadow',/rgb\(215, 225, 231\).*1px.*inset/);
+ }
  expect((await chips.boundingBox())!.x).toBe((await card.locator('.course-link').boundingBox())!.x);
 });
 
