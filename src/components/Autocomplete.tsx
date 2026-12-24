@@ -20,7 +20,7 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
  const root=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null);
  const id=useId();
  const results=useMemo(()=>suggest(value,entries),[value,entries]);
- const visible=open&&isSearchReady(value);
+ const visible=open&&isSearchReady(value)&&(!prominent||results.length>0);
  const close=()=>{setOpen(false);setActive(-1)};
  const select=(item:SearchEntry)=>{close();if(onSelect)onSelect(item);else location.hash=item.href};
  useEffect(()=>{
