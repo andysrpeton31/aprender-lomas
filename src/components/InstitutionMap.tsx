@@ -19,11 +19,22 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
  const selectRef=useRef(onSelect);selectRef.current=onSelect;
  useEffect(()=>{
    if(!ref.current)return;
-   const map=L.map(ref.current,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,dragging:!preview,zoomControl:!preview,doubleClickZoom:!preview,touchZoom:!preview,keyboard:!preview,boxZoom:!preview}).setView([-34.77,-58.43],12);
+   const animate=!preview&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   const map=L.map(ref.current,{scrollWheelZoom:false,zoomAnimation:animate,fadeAnimation:animate,markerZoomAnimation:animate,dragging:!preview,zoomControl:!preview,doubleClickZoom:!preview,touchZoom:!preview,keyboard:!preview,boxZoom:!preview}).setView([-34.77,-58.43],12);
+   // Activate wheel zoom only after the user explicitly interacts with the map.
+   // Leaving the map restores ordinary page scrolling.
+   if(!preview){
+    const enableWheel=()=>map.scrollWheelZoom.enable();
+    const disableWheel=()=>map.scrollWheelZoom.disable();
+    map.on("mousedown focus",enableWheel);
+    map.on("blur",disableWheel);
+    L.DomEvent.on(map.getContainer(),"mouseleave",disableWheel);
+    map.on("unload",()=>L.DomEvent.off(map.getContainer(),"mouseleave",disableWheel));
+   }
    if(preview)map.attributionControl.setPrefix('<a href="https://leafletjs.com" title="Leaflet">Leaflet</a>');
    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(map);
    const weights=new WeakMap<L.Marker,number>();
-   const cluster=preview?null:L.markerClusterGroup({maxClusterRadius:54,showCoverageOnHover:false,spiderfyOnMaxZoom:true,zoomToBoundsOnClick:true,animate:false,iconCreateFunction:node=>{
+   const cluster=preview?null:L.markerClusterGroup({maxClusterRadius:54,showCoverageOnHover:false,spiderfyOnMaxZoom:true,zoomToBoundsOnClick:true,animate,spiderfyDistanceMultiplier:1.4,iconCreateFunction:node=>{
      const count=clusterTotal(node.getAllChildMarkers().map(m=>weights.get(m)||1));
      return L.divIcon({className:"map-cluster map-cluster-"+clusterLevel(count),html:"<span aria-label=\""+count+" "+(coursesByLocation?"cursos":"sedes")+"\">"+count+"</span>",iconSize:[48,48]});
    }});
@@ -57,6 +68,8 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    if(saved)map.setView([saved.lat,saved.lng],saved.zoom,{animate:false});
    else if(group.getLayers().length)map.fitBounds(group.getBounds(),{padding:[24,24],maxZoom:preview?16:14,animate:false});
    const rememberMap=()=>{if(coursesByLocation&&isCatalogue(mapHash)&&location.hash===mapHash){const center=map.getCenter();history.replaceState({...history.state,map:{hash:mapHash,lat:center.lat,lng:center.lng,zoom:map.getZoom()}},"",location.href);rememberResults()}};
+   const updateZoom=()=>{map.getContainer().dataset.mapZoom=String(map.getZoom())};
+   updateZoom();map.on("zoomend",updateZoom);
    map.on("moveend zoomend",rememberMap);
    const observer=new ResizeObserver(()=>map.invalidateSize({animate:false,pan:false}));observer.observe(ref.current);
    return ()=>{observer.disconnect();map.off("moveend zoomend",rememberMap);live.current=null;map.stop();map.remove();};

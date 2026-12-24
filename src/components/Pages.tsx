@@ -19,7 +19,7 @@ import {rememberResults,replaceCatalogue,readResults} from "../data/navigation";
 import {catalog,courseRoute,institutionRoute,norm} from "../routes";
 import {asset} from "./Brand";
 import featuredStar from "../assets/featured-star.svg";
-import {AddressCard} from "./AddressCard";
+import {AddressCard,InstitutionAddress,addressLocation} from "./AddressCard";
 import {FilterDropdown,FilterSheet,FilterIcon,useCompactFilters} from "./FilterControls";
 import {CourseDescription,RequirementList,CourseFacts} from "./CourseDetails";
 import {emptyFilters,filterCount,matchesFilters,durationRanges,type CourseFilters} from "../data/filters";
@@ -62,7 +62,7 @@ export function SectionHeading({title,description,href,action}:{title:string;des
 }
 function DirectoryInstitutionCard({institution:i,selected,onMap}:{institution:Institution;selected:boolean;onMap?:()=>void}){
  const d=details.institutions[i.url],name=d?.name||i.name;
- return <div className="directory-entry-surface"><InstitutionPhoto institutionUrl={i.url}/><div className="directory-card-copy"><h3>{name}</h3>{i.name!==d?.name&&<p className="course-type">{editorialName(i.name)}</p>}<div className="directory-card-actions"><a className="institution-card-link text-link" href={institutionRoute(i)} aria-label={"Ver institución: "+name}>Ver institución</a>{onMap&&<button type="button" className="directory-map-button" aria-pressed={selected} onClick={onMap}>Ver en el mapa</button>}</div></div></div>;
+ return <div className="directory-entry-surface"><InstitutionPhoto institutionUrl={i.url}/><div className="directory-card-copy"><h3>{name}</h3>{i.name!==d?.name&&<p className="course-type">{editorialName(i.name)}</p>}<div className="directory-card-actions"><a className="institution-card-link text-link" href={institutionRoute(i)} aria-label={"Ver institución: "+name}>Ver institución</a>{onMap&&<button type="button" className="directory-map-button" aria-pressed={selected} onClick={onMap}><Icon name="map"/>Ver en el mapa</button>}</div></div></div>;
 }
 export function PageTitle({crumbs,title,description,eyebrow}:{crumbs?:{label:string;href:string}[];title:string;description?:string;eyebrow?:string}){
  return <section className="page-intro"><div className="container"><nav className="breadcrumbs" aria-label="Ruta de navegación"><a href="#/">Inicio</a>{crumbs?.map(c=><span key={c.href}><Icon name="chevron_right"/><a href={c.href} title={c.label}>{c.label}</a></span>)}<span><Icon name="chevron_right"/><span aria-current="page" title={title}>{title}</span></span></nav><h1>{title}</h1>{eyebrow&&<p className="category-label">{eyebrow}</p>}{description&&<p className="intro-description">{description}</p>}</div></section>;
@@ -162,12 +162,12 @@ function ContactList({contacts,compact=false}:{contacts:Contact[];compact?:boole
  }
  if(isPhone){
  const numbers=phoneMethods(c);
- return numbers.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{numbers.map(n=><div key={n.tel} className="contact-phone"><a href={"tel:"+n.tel} className="contact-action"><Icon name={n.mobile?"smartphone":"call"}/><span>{compact?"Llamar ("+n.display+")":n.display}{!compact&&n.mobile&&<small>Celular</small>}</span></a>{n.whatsapp&&<a href={n.whatsapp} target="_blank" rel="noopener noreferrer" className="contact-action"><img src={whatsappLogo} alt=""/><span>{compact?"WhatsApp":"Enviar WhatsApp"}</span></a>}</div>)}</dd></div>:null;
+ return numbers.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{numbers.map(n=><div key={n.tel} className="contact-phone"><a href={"tel:"+n.tel} className="contact-action"><Icon name={n.mobile?"smartphone":"call"}/><span>{compact?"Llamar ("+n.display+")":n.display}{!compact&&n.mobile&&<small>Celular</small>}</span></a>{n.whatsapp&&<a href={n.whatsapp} target="_blank" rel="noopener noreferrer" className="contact-action"><img className="contact-brand-neutral" src={whatsappLogo} alt=""/><span>{compact?"WhatsApp":"Enviar WhatsApp"}</span></a>}</div>)}</dd></div>:null;
  }
  const handle=c.value.replace(/^@/,"").replace(/^https?:\/\/(?:www\.)?instagram\.com\//i,"").replace(/\/$/,"");
  const url=isInstagram?contactUrl(c)||(/^[a-z0-9._]+$/i.test(handle)?"https://www.instagram.com/"+handle:""):isFacebook?contactUrl(c)||(/^[a-z0-9.]+$/i.test(c.value)?"https://www.facebook.com/"+c.value:""):contactUrl(c);
  const text=isInstagram?"Instagram":isFacebook?"Facebook":isYouTube?"YouTube":isWeb?(compact?"Sitio web":"Visitá nuestro sitio web"):c.label;
- return url?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd><a href={url} className="contact-action" target="_blank" rel="noopener noreferrer">{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:isYouTube?<img src={youtubeLogo} alt=""/>:<Icon name="language"/>}<span>{text}</span></a></dd></div>:null;
+ return url?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd><a href={url} className="contact-action" target="_blank" rel="noopener noreferrer">{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:isYouTube?<img className="contact-brand-neutral" src={youtubeLogo} alt=""/>:<Icon name="language"/>}<span>{text}</span></a></dd></div>:null;
  })}</dl>;
 }
 function ContactSelector({contacts,onClose}:{contacts:Contact[];onClose:()=>void}){
@@ -240,8 +240,13 @@ export function InstitutionPage({id}:{id:string}){
  const address=addressWithLocality(d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||loc[0]?.address,loc);
  const contactList=d?.contacts.filter(c=>!/direcci[oó]n/i.test(c.label))||[];
  const categories=[...new Set(courses.map(c=>c.category))];
+ const match=addressLocation(address,loc);
+ const mapLocations=useMemo(()=>match?[match]:[],[match]);
+ const suffix=d?.name&&i.name.startsWith(d.name)?i.name.slice(d.name.length).replace(/^[\s·–—-]+/,""):"";
+ const site=suffix||match?.site||"";
+ const siteLabel=/^principal$/i.test(site)?"Sede principal":editorialName(site);
  return <><PageTitle title={editorialName(i.name)} crumbs={[{label:"Instituciones",href:"#/instituciones"}]}/>
- <section className="container section institution-detail"><div className="detail-main"><InstitutionPhoto institutionUrl={i.url}/><h2>Datos de contacto</h2>{contactList.length?<ContactList contacts={contactList}/>:!address?<p>Información de contacto no disponible.</p>:null}</div>{address&&<AddressCard address={address} locations={loc}/>}</section>
+ <section className={"container section institution-detail"+(match?" has-location":"")}><div className="detail-main"><InstitutionPhoto institutionUrl={i.url}/><h2>Datos de contacto</h2>{contactList.length?<ContactList contacts={contactList} compact/>:!address?<p>Información de contacto no disponible.</p>:null}{address&&<InstitutionAddress address={address} location={match} site={siteLabel}/>}</div>{match&&<div className="institution-detail-map"><InstitutionMap locations={mapLocations}/></div>}</section>
  <section className="course-section"><div className="container section"><div className="section-head"><div><h2>Cursos de esta institución</h2><p>{courseCount(courses.length)} en el catálogo</p></div><FilterDropdown label="Área temática" values={area} onChange={setArea} options={categories} placeholder="Todas las áreas" multi/></div><div className="course-grid two-columns">{courses.filter(c=>!area.length||area.includes(c.category)).map(c=><CourseCard key={c.url} course={c}/>)}</div>{!courses.length&&<Empty title="No hay cursos publicados" description="Consultá a la institución para conocer su oferta actual."/>}</div></section></>;
 }
 export function FAQPage(){

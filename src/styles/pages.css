@@ -352,3 +352,39 @@
 .contact-action[href^="tel:"] .svg-icon{color:#208c43}
 .contact-action[href^="mailto:"] .svg-icon{color:#c43c47}
 .contact-shortcuts .contact-action,.contact-actions .contact-action{color:var(--grey-900)}
+
+/* Contact buttons use the same flat, wrapping treatment on both detail pages. */
+.address-label{text-transform:uppercase;font-weight:700;letter-spacing:.035em}
+.contact-shortcuts .contact-action{box-shadow:none}
+.contact-action[href^="tel:"] .svg-icon,.contact-action[href^="mailto:"] .svg-icon,.contact-action .svg-icon{color:var(--grey-900)}
+.contact-action img.contact-brand-neutral{filter:brightness(0) invert(24%)}
+.contact-shortcuts .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover);border-color:var(--site-divider);text-decoration:none}
+.institution-detail{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:32px}
+.institution-detail.has-location{grid-template-columns:repeat(2,minmax(0,1fr))}
+.institution-detail .detail-main{align-content:start}
+.institution-detail-map{min-width:0;min-height:360px;position:relative;border-radius:var(--radius-lg);overflow:hidden;isolation:isolate}
+.institution-detail-map .map{position:absolute;inset:0;width:100%;height:100%}
+.institution-address{display:flex;align-items:flex-start;gap:10px;padding-top:8px;min-width:0}
+.institution-address>.svg-icon{width:24px;height:24px;color:var(--site-action);flex:none}
+.institution-address>div{display:grid;min-width:0;gap:4px}
+.institution-address .address-label{font-size:14px;line-height:24px}
+.institution-address .address-value{font-size:16px;line-height:24px}
+.institution-address-site{font-size:14px;line-height:20px;color:var(--site-muted)}
+@media(max-width:850px){.institution-detail.has-location{grid-template-columns:minmax(0,1fr)}.institution-detail-map{min-height:340px}}
+@media(max-width:360px){.institution-detail-map{min-height:300px}}
+
+/* The entire directory card opens the institution, except the discrete map action. */
+.directory-card-actions{align-items:center}
+.directory-card-actions .directory-map-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;min-height:40px;border-radius:var(--radius-lg);transition:background-color .15s ease;font-weight:600}
+.directory-map-button .material-symbols-outlined{font-size:18px;width:18px;height:18px;flex:none}
+.directory-card-actions .directory-map-button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--primary-100);text-decoration:none}
+.directory-entry-surface:not(:has(.directory-map-button:hover)):hover .institution-card-link,.directory-card-actions .institution-card-link:focus-visible{text-decoration:underline;text-underline-offset:3px;color:var(--site-action)}
+.directory-card-actions .institution-card-link:focus-visible::after{outline-color:var(--info-500)}
+
+/* Same Info 500 focus state for every filter, regardless of the screen. */
+.filter-trigger:is(:hover,.has-value,.is-open){border-color:var(--info-500)}
+.filter-trigger.is-open{outline:1px solid var(--info-500)}
+.filter-trigger:focus-visible,.filter-control.inline .filter-trigger:focus-visible,.filter-option-search:focus-visible,.filter-sheet :focus-visible,.filter-menu :focus-visible,.choice-option:has(input:focus-visible){outline-color:var(--info-500)}
+@supports selector(::-webkit-scrollbar){
+ .filter-menu .choice-options,.choice-options{scrollbar-width:auto;scrollbar-color:auto}
+}

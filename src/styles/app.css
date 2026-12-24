@@ -219,3 +219,29 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
  .employment-banner{min-height:250px;align-items:flex-start;flex-direction:column;justify-content:center;gap:var(--space-24);padding:var(--space-24)}
  .employment-banner::before{background:linear-gradient(110deg,rgba(16,47,70,.95),rgba(16,47,70,.68))}
 }
+
+/* Consistent interaction accent and thin scrollbars, including nested menus. */
+:root{--scroll-thumb:#b7c9d4;--scroll-thumb-hover:#819cae}
+:focus-visible,.card-surface:focus-visible,.accordion summary:focus-visible{outline-color:var(--info-500)}
+.hero-search:focus-within,.search-control:focus-within{outline:2px solid var(--info-500);outline-offset:2px}
+:is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel){scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+@supports selector(::-webkit-scrollbar){
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel){scrollbar-width:auto;scrollbar-color:auto}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar{width:4px;height:4px}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-track{background:transparent}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:99px}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
+ :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-button{display:none;width:0;height:0}
+}
+/* A taller hero, with the diagonal mark contained at the right edge. */
+.hero{min-height:680px}
+.hero-content{padding-block:112px}
+.hero-art{top:0;bottom:0;transform:none;display:flex;align-items:center;width:min(43%,760px)}
+.hero-art img{width:100%;height:100%;object-fit:cover;object-position:right center}
+@media(max-width:1020px){.hero-art{width:46%;opacity:.38}}
+@media(max-width:720px){
+ .hero{min-height:590px}
+ .hero-content{padding-block:72px}
+ .hero-art{top:0;bottom:auto;width:166px;height:158px;opacity:.7}
+ .hero-art img{object-fit:contain;object-position:right top}
+}

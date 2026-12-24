@@ -254,13 +254,13 @@ test('mobile navigation preserves the original banner and header; banner filters
 
 test('institution contact links hide email addresses and URLs but show phone numbers',async({page})=>{
  await page.goto('/#/instituciones/escuelamunicipaldeenfermeriaeinstrumentacionquirur');
- const contacts=page.locator('.contact-actions');
- await expect(contacts.getByRole('link',{name:'Escribinos un correo electrónico',exact:true})).toHaveAttribute('href','mailto:isftn6008@hotmail.com');
- await expect(contacts.getByRole('link',{name:'Escribinos a un correo alternativo',exact:true})).toHaveAttribute('href','mailto:isftn6008@gmail.com');
+ const contacts=page.locator('.institution-detail .contact-shortcuts');
+ await expect(contacts.getByRole('link',{name:'Enviar e-mail',exact:true})).toHaveAttribute('href','mailto:isftn6008@hotmail.com');
+ await expect(contacts.getByRole('link',{name:'E-mail alternativo',exact:true})).toHaveAttribute('href','mailto:isftn6008@gmail.com');
  await expect(contacts.getByRole('link',{name:'11 4472-5095'})).toHaveAttribute('href','tel:+541144725095');
  await expect(contacts.getByRole('link',{name:/11 15 5963-6776/})).toHaveAttribute('href','tel:+5491159636776');
- await expect(contacts.getByRole('link',{name:'Visitá nuestro sitio web'})).toHaveAttribute('href',/lomasdezamora.gov.ar/);
- await expect(contacts.getByRole('link',{name:'Enviar WhatsApp'})).toHaveCount(0);
+ await expect(contacts.getByRole('link',{name:'Sitio web'})).toHaveAttribute('href',/lomasdezamora.gov.ar/);
+ await expect(contacts.getByRole('link',{name:'WhatsApp'})).toHaveCount(0);
  await expect(contacts).not.toContainText('@');
 });
 
@@ -658,8 +658,8 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/');
   const hero=page.locator('.hero'),content=hero.locator('.hero-content');
-  await expect(content).toHaveCSS('padding-top',width<=720?'56px':'80px');
-  await expect(content).toHaveCSS('padding-bottom',width<=720?'56px':'80px');
+  await expect(content).toHaveCSS('padding-top',width<=720?'72px':'112px');
+  await expect(content).toHaveCSS('padding-bottom',width<=720?'72px':'112px');
   await expect(page.locator('.stat strong').first()).toHaveCSS('font-weight','800');
   const card=page.locator('.course-card').filter({has:page.getByRole('heading',{name:/Habilidades Digitales/})}).first();
   await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408/);
@@ -674,13 +674,56 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });
-test('institution contact chips have neutral labels and semantic icon colors',async({page})=>{
+test('institution contact chips have neutral labels and uncolored non-social icons',async({page})=>{
  await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
  const side=page.locator('.side-card');
  await expect(side).toHaveCSS('border-radius','8px');
  await expect(side.locator('.category-label')).toHaveCSS('text-transform','uppercase');
+ await expect(side.locator('.address-label')).toHaveCSS('text-transform','uppercase');
+ await expect(side.locator('.contact-action').first()).toHaveCSS('box-shadow','none');
  await expect(side.locator('a[href^="tel:"]')).toHaveCSS('color','rgb(61, 61, 61)');
- await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(32, 140, 67)');
- await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(196, 60, 71)');
+ await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(61, 61, 61)');
+ await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(61, 61, 61)');
  await expect(side.getByRole('link',{name:'Instagram'}).locator('img')).toHaveCSS('filter','none');
+});
+
+test('institution detail stacks contact chips and address against a full height map',async({page})=>{
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/instituciones/centrodeformacionlaboralcflndeg408-principal');
+  const detail=page.locator('.institution-detail'),copy=detail.locator('.detail-main'),map=detail.locator('.institution-detail-map'),address=detail.locator('.institution-address'),chips=detail.locator('.contact-shortcuts');
+  await expect(chips).toHaveCSS('flex-wrap','wrap');
+  await expect(chips.getByRole('link',{name:/Llamar/})).toHaveAttribute('href','tel:+541120847260');
+  await expect(address.locator('.address-value')).toContainText(/Fonrouge.*326/);
+  await expect(address.locator('.address-label')).toHaveCSS('text-transform','uppercase');
+  await expect(address.locator('.svg-icon')).toHaveCount(1);
+  await expect(address.locator('.map')).toHaveCount(0);
+  await expect(map.locator('.map')).toBeVisible();
+  const left=await copy.boundingBox(),right=await map.boundingBox(),contact=await chips.boundingBox(),place=await address.boundingBox();
+  expect(place!.y).toBeGreaterThanOrEqual(contact!.y+contact!.height);
+  if(width>850){expect(right!.x).toBeGreaterThan(left!.x+left!.width);expect(Math.abs(right!.height-left!.height)).toBeLessThanOrEqual(1)}
+  else expect(right!.y).toBeGreaterThan(left!.y+left!.height);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
+});
+test('directory focus and scrollbar are consistent, independent map action and wheel zoom work',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
+ const search=page.getByRole('combobox',{name:'Buscar institución'});
+ await search.focus();await expect(page.locator('.directory-filters .search-control')).toHaveCSS('outline-color','rgb(0, 110, 255)');
+ const filter=page.locator('.directory-filters .filter-trigger');await filter.click();
+ await expect(filter).toHaveCSS('border-top-color','rgb(0, 110, 255)');
+ const options=page.locator('.filter-menu .choice-options');
+ await expect(options).toBeVisible();
+ const measure=async(el:any)=>el.evaluate((node:Element)=>getComputedStyle(node,'::-webkit-scrollbar').width);
+ expect(await measure(options)).toBe(await measure(page.locator('.directory-results')));
+ await page.keyboard.press('Escape');
+ const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),cta=row.locator('.institution-card-link'),mapButton=row.locator('.directory-map-button');
+ await row.locator('h3').hover();await expect(cta).toHaveCSS('text-decoration-line','underline');
+ await mapButton.hover();await expect(cta).toHaveCSS('text-decoration-line','none');await expect(mapButton).toHaveCSS('padding-left','12px');
+ const map=page.locator('.directory-map .map');await map.scrollIntoViewIfNeeded();
+ await expect(map).toHaveAttribute('data-map-zoom',/\d+/);
+ const start=Number(await map.getAttribute('data-map-zoom'));
+ const rect=(await map.boundingBox())!;
+ await page.mouse.click(rect.x+rect.width*.75,rect.y+rect.height*.6);
+ await page.mouse.wheel(0,-450);
+ await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(start);
 });
