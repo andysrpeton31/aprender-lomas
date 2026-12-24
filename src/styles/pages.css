@@ -237,7 +237,7 @@
 
 /* Shared filter palette and compact, horizontally scrolling active filters. */
 .filter-trigger:focus-visible,.filter-control.inline .filter-trigger:focus-visible,.filter-option-search:focus-visible,.filter-sheet :focus-visible,.filter-menu :focus-visible{outline-color:var(--site-action)}
-.filter-sheet .choice-option:not(:has(input:checked)):hover,.filter-menu .choice-option:not(:has(input:checked)):hover{background:var(--primary-100);text-decoration:none}
+.filter-sheet .choice-option:not(:has(input:checked)):hover,.filter-menu .choice-option:not(:has(input:checked)):hover{background:var(--site-card-hover);text-decoration:none}
 .filter-sheet .choice-option:has(input:checked),.filter-menu .choice-option:has(input:checked){background:var(--site-action);color:white}
 .choice-option:has(input:checked):has(input:focus-visible){outline:2px solid white;outline-offset:-4px}
 .filter-sheet-footer .button.primary:hover:not(:disabled){background:var(--primary-800)}
@@ -263,7 +263,7 @@
 .directory-entry .institution-card-link:is(:hover,:focus-visible){background:transparent}
 .directory-map-button{position:relative;z-index:1;border-radius:var(--radius-sm)}
 .directory-map-button:hover,.directory-map-button[aria-pressed="true"]{text-decoration:none}
-.directory-map-button:hover{background:var(--site-panel)}
+.directory-map-button:hover{background:var(--site-card-hover)}
 .contact-actions .contact-action{padding:var(--space-16)}
 .contact-actions .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover);text-decoration:none}
 @media(max-width:850px){.directory-entry .institution-card-link{grid-template-columns:minmax(75px,104px) minmax(0,1fr);gap:12px}}

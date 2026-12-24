@@ -58,9 +58,9 @@ test('version, grid, featured cards and mobile menu',async({page})=>{
  const chip=await card.locator('.featured-chip').boundingBox(), action=await card.locator('.course-link').boundingBox();
  const surface=await card.locator(".course-card-link").boundingBox();expect(action!.x).toBe(chip!.x);expect(action!.x-surface!.x).toBe(16);
  await expect(card.locator('.course-link')).toHaveText('Ver curso');
- const cardLink=card.locator('.course-card-link');await cardLink.hover();await expect(cardLink).toHaveCSS('background-color','rgb(219, 232, 236)');
+ const cardLink=card.locator('.course-card-link');await cardLink.hover();await expect(cardLink).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  await expect(card.locator('.course-link')).toHaveCSS('text-decoration-line','none');
- await expect(card.locator('.category-label')).toHaveCSS('color','rgb(0, 93, 133)');
+ await expect(card.locator('.category-label')).toHaveCSS('color','rgb(0, 125, 168)');
  await page.setViewportSize({width:390,height:900});
  await expect(page.getByRole('button',{name:'Abrir menú'})).toBeVisible();
  await page.getByRole('button',{name:'Abrir menú'}).click();
@@ -158,7 +158,7 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('526 cursos encontrados')).toBeVisible();
- const card=page.locator('.course-card-link').first();await card.hover();await expect(card).toHaveCSS('background-color','rgb(219, 232, 236)');
+ const card=page.locator('.course-card-link').first();await card.hover();await expect(card).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  const pagination=page.locator('.page-index .button').first();const b=await pagination.boundingBox();expect(b!.width).toBe(b!.height);
  await card.click();await expect(page).toHaveURL(/#\/cursos\//);
 });
@@ -438,20 +438,25 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  for(const selector of ['.course-card','.area-card','.institution-card','.resource-link']){
   const card=page.locator(selector).first(),link=card.locator('.card-surface');
   await expect(link).toBeVisible();await link.hover();
-  await expect(link).toHaveCSS('background-color','rgb(219, 232, 236)');
+  await expect(link).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
   await expect(link).toHaveCSS('border-radius','8px');
+  await expect(link).toHaveCSS('text-align','left');
+  const heading=link.locator('h3'),cta=link.locator('.course-link,.text-link');
+  await expect(heading).toHaveCSS('text-align','left');
+  const titleBox=await heading.boundingBox(),ctaBox=await cta.boundingBox();
+  expect(Math.abs(titleBox!.x-ctaBox!.x)).toBeLessThanOrEqual(1);
   for(const edge of ['top','right','bottom','left'])await expect(link).toHaveCSS('padding-'+edge,'16px');
   await expect(card).toHaveCSS('padding-top','8px');await expect(card).toHaveCSS('padding-bottom','8px');
   await expect(link).toHaveCSS('text-decoration-line','none');
   await expect(link).toHaveAttribute('href',/^#\//);
  }
  const faq=page.locator('.accordion details').first(),summary=faq.locator('summary');
- await summary.hover();await expect(summary).toHaveCSS('background-color','rgb(219, 232, 236)');
+ await summary.hover();await expect(summary).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  await expect(summary).toHaveCSS('padding-left','16px');await expect(faq).toHaveCSS('padding-bottom','8px');
  await summary.click();await expect(faq).toHaveAttribute('open','');
  await page.goto('/#/instituciones');
  const row=page.locator('.directory-entry').first(),surface=row.locator('.directory-entry-surface');
- await surface.hover();await expect(surface).toHaveCSS('background-color','rgb(219, 232, 236)');
+ await surface.hover();await expect(surface).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  await expect(surface).toHaveCSS('padding-left','16px');await expect(surface).toHaveCSS('padding-right','16px');
  await expect(row.locator('.institution-card-link')).toHaveAttribute('href',/^#\/instituciones\//);
  await row.locator('.directory-map-button').click();
