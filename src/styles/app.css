@@ -233,15 +233,3 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
  :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
  :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-button{display:none;width:0;height:0}
 }
-/* A taller hero, with the diagonal mark contained at the right edge. */
-.hero{min-height:680px}
-.hero-content{padding-block:112px}
-.hero-art{top:0;bottom:0;transform:none;display:flex;align-items:center;width:min(43%,760px)}
-.hero-art img{width:100%;height:100%;object-fit:cover;object-position:right center}
-@media(max-width:1020px){.hero-art{width:46%;opacity:.38}}
-@media(max-width:720px){
- .hero{min-height:590px}
- .hero-content{padding-block:72px}
- .hero-art{top:0;bottom:auto;width:166px;height:158px;opacity:.7}
- .hero-art img{object-fit:contain;object-position:right top}
-}

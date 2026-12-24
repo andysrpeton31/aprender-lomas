@@ -321,10 +321,6 @@
 .enrollment-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding-top:16px;border-top:1px solid var(--site-divider)}
 .enrollment-facts dt{font-size:13px;color:var(--site-muted);margin-bottom:4px}
 .enrollment-facts dd{margin:0;overflow-wrap:anywhere}
-.contact-dialog{width:min(480px,calc(100% - 32px));max-height:85vh;border:0;border-radius:12px;padding:24px;color:inherit;background:white;box-shadow:0 12px 48px #18344033}
-.contact-dialog::backdrop{background:#172b3670}
-.contact-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.contact-dialog-heading h2{margin:0;font-size:20px}
 @media(max-width:720px){.enrollment-card{padding:16px}.enrollment-facts{grid-template-columns:1fr}.enrollment-actions>*{width:100%}}
 
 /* Ficha de curso: datos de inscripción agrupados y accesos rápidos a la sede. */
@@ -387,4 +383,29 @@
 .filter-trigger:focus-visible,.filter-control.inline .filter-trigger:focus-visible,.filter-option-search:focus-visible,.filter-sheet :focus-visible,.filter-menu :focus-visible,.choice-option:has(input:focus-visible){outline-color:var(--info-500)}
 @supports selector(::-webkit-scrollbar){
  .filter-menu .choice-options,.choice-options{scrollbar-width:auto;scrollbar-color:auto}
+}
+
+/* Institution and site share the primary metadata line; address is secondary. */
+.course-card-institution .institution{color:var(--site-ink);font-size:15px;line-height:22px}
+.course-card-institution .course-card-sede{font:inherit}
+.course-card-institution .course-card-site{color:var(--site-muted);font-size:13px;line-height:20px}
+
+/* Contact actions are links, not selectable filter values. Desktop popover, mobile sheet. */
+.enrollment-contact-anchor{position:relative;min-width:0;max-width:100%}
+.enrollment-contact-button{width:100%;justify-content:space-between;gap:12px}
+.enrollment-contact-button .svg-icon{width:20px;height:20px;flex:none}
+.enrollment-contact-button.is-open{outline:2px solid var(--info-500);outline-offset:2px}
+.enrollment-contact-button.primary.is-open{background:var(--primary-800)}
+.enrollment-contact-button.tertiary.is-open{background:var(--primary-50);border-color:var(--info-500)}
+.enrollment-contact-button.is-open .svg-icon{transform:rotate(180deg)}
+.contact-popover{width:max(100%,280px);max-width:calc(100vw - 48px);max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:0;border:0;gap:0;z-index:35;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+.contact-popover>.contact-actions{flex:none}
+.contact-popover .contact-action:hover{background:var(--site-card-hover)}
+.contact-popover .contact-empty{padding:16px;border:1px solid var(--site-divider);border-radius:var(--radius-lg);font-size:14px}
+@supports selector(::-webkit-scrollbar){
+ .contact-popover{scrollbar-width:auto;scrollbar-color:auto}
+ .contact-popover::-webkit-scrollbar{width:4px;height:4px}
+ .contact-popover::-webkit-scrollbar-track{background:transparent}
+ .contact-popover::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:99px}
+ .contact-popover::-webkit-scrollbar-button{display:none;width:0;height:0}
 }

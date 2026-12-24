@@ -44,8 +44,8 @@ test('recovered course description, requirements and institution data',async({pa
  await expect(page.getByRole('heading',{name:'Requisitos mínimos de acceso'})).toBeVisible();
  await expect(page.getByText('Primaria o EGB completa',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Contactar a la institución'}).click();
- await expect(page.getByRole('dialog').getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
- await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Contactar a la institución'}).getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
+ await page.keyboard.press('Escape');
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Datos de contacto'})).toBeVisible();
  await expect(page.getByRole('link',{name:'Cultivo de Hongos Comestibles',exact:true})).toBeVisible();
@@ -618,10 +618,24 @@ test('enrollment is before description, and contact selection adapts to viewport
   const enrollment=page.locator('.enrollment-card'),description=page.getByRole('heading',{name:'Acerca del curso'});
   expect((await enrollment.boundingBox())!.y).toBeLessThan((await description.boundingBox())!.y);
   await enrollment.getByRole('button',{name:'Contactar a la institución'}).click();
-  await expect(page.getByRole('dialog',{name:'Contactar a la institución'})).toBeVisible();
-  await expect(page.getByRole('dialog').getByRole('link',{name:'Instagram',exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Cerrar',exact:true}).click();
-  await expect(page.getByRole('dialog',{name:'Contactar a la institución'})).toHaveCount(0);
+  const trigger=enrollment.getByRole('button',{name:'Contactar a la institución'});
+  const popup=page.getByRole(width>850?'region':'dialog',{name:'Contactar a la institución'});
+  await expect(popup).toBeVisible();
+  await expect(popup.getByRole('link',{name:'Instagram',exact:true})).toBeVisible();
+  if(width>850){
+   const b=(await trigger.boundingBox())!,p=(await popup.boundingBox())!;
+   expect(Math.abs(p.x-b.x)).toBeLessThanOrEqual(1);
+   expect(p.y).toBeGreaterThanOrEqual(b.y+b.height);
+   await expect(trigger).toHaveAttribute('aria-expanded','true');
+   await expect(trigger).toHaveCSS('outline-color','rgb(0, 110, 255)');
+   await expect(page.locator('.filter-sheet-layer')).toHaveCount(0);
+   await page.keyboard.press('Escape');
+   await expect(trigger).toBeFocused();
+   await expect(trigger).toHaveAttribute('aria-expanded','false');
+   await trigger.click();await expect(popup).toBeVisible();
+   await enrollment.getByRole('heading',{name:'Inscripción'}).click();
+  }else await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+  await expect(popup).toHaveCount(0);
  }
 });
 
@@ -658,12 +672,18 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/');
   const hero=page.locator('.hero'),content=hero.locator('.hero-content');
-  await expect(content).toHaveCSS('padding-top',width<=720?'72px':'112px');
-  await expect(content).toHaveCSS('padding-bottom',width<=720?'72px':'112px');
+  await expect(content).toHaveCSS('padding-top',width<=720?'56px':'80px');
+  await expect(content).toHaveCSS('padding-bottom',width<=720?'56px':'80px');
   await expect(page.locator('.stat strong').first()).toHaveCSS('font-weight','800');
   const card=page.locator('.course-card').filter({has:page.getByRole('heading',{name:/Habilidades Digitales/})}).first();
-  await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408/);
-  await expect(card.locator('.course-card-site')).toHaveText(/Sede principal.*Fonrouge.*326.*Lomas de Zamora/);
+  await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408.*Sede principal/);
+  await expect(card.locator('.course-card-site')).toHaveText(/Fonrouge.*326.*Lomas de Zamora/);
+  await expect(card.locator('.course-card-site')).not.toContainText('Sede principal');
+  await expect(card.locator('.course-card-site')).toHaveCSS('font-size','13px');
+  await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
+  await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(83, 105, 117)');
+  await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(16, 47, 70)');
+  await expect(hero).toHaveCSS('min-height',width<=720?'500px':'560px');
   await expect(card.locator('.course-card-site .svg-icon')).toHaveCount(0);
   const banner=page.locator('.employment-banner'),cta=banner.getByRole('link',{name:'Conocé más'});
   await expect(cta).toHaveAttribute('href','https://empleo.lomasdezamora.gov.ar/');
