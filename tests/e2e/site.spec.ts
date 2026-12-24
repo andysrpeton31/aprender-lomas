@@ -339,7 +339,7 @@ test('address card is white with compact, accessible map credits',async({page})=
  }
 });
 
-test('contact hover has equal 8px clearance from card edges and dividers',async({page})=>{
+test('contact hover has equal 8px clearance and no internal dividers',async({page})=>{
  await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
  const card=page.locator('.contact-actions'), rows=card.locator('.contact-row');
  await expect(rows).toHaveCount(3);
@@ -349,6 +349,7 @@ test('contact hover has equal 8px clearance from card edges and dividers',async(
   await expect(card).toHaveCSS('padding-right','8px');
   await expect(card).toHaveCSS('padding-top','0px');
   for(const row of await rows.all()){
+   await expect(row).toHaveCSS('border-top-width','0px');
    await expect(row).toHaveCSS('padding-top','8px');
    await expect(row).toHaveCSS('padding-bottom','8px');
    const link=row.locator('.contact-action').first();
@@ -467,4 +468,21 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  await expect(row.locator('.institution-card-link')).toHaveAttribute('href',/^#\/instituciones\//);
  await row.locator('.directory-map-button').click();
  await expect(row).toHaveClass(/is-selected/);
+});
+
+
+test('card CTAs stay aligned at the bottom even when titles wrap',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
+ for(const group of ['.area-grid','.course-grid','.home-institutions','.resource-grid']){
+  const cards=page.locator(group).first().locator('.card-surface');
+  await expect(cards.first()).toBeVisible();
+  const boxes=await cards.evaluateAll(nodes=>nodes.map(el=>{
+   const r=el.getBoundingClientRect(),cta=el.querySelector('.text-link,.course-link')!.getBoundingClientRect();
+   return {top:r.top,bottom:r.bottom,ctaBottom:cta.bottom};
+  }));
+  for(const b of boxes){
+   expect(Math.abs(b.bottom-b.ctaBottom-16)).toBeLessThanOrEqual(1);
+   for(const other of boxes.filter(o=>Math.abs(o.top-b.top)<1))expect(Math.abs(other.ctaBottom-b.ctaBottom)).toBeLessThanOrEqual(1);
+  }
+ }
 });

@@ -184,7 +184,6 @@
 
 /* Contact links as compact full-width rows, with clear touch targets. */
 .contact-actions{gap:0;border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);padding:0 var(--space-8);min-width:0}
-.contact-actions .contact-row+.contact-row{border-top:1px solid var(--site-divider)}
 .contact-actions .contact-row{min-width:0;padding:var(--space-8) 0}
 .contact-actions .contact-action{width:100%;margin:0;padding:10px 12px;min-height:48px;font-size:15px;line-height:22px;min-width:0}
 .contact-actions .contact-action span:not(.svg-icon):not(.material-symbols-outlined){min-width:0;overflow-wrap:anywhere}

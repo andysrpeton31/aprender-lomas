@@ -59,8 +59,7 @@ footer{background:var(--site-footer);color:white;padding:96px 0;font-size:15px;l
 .course-card-link{display:flex;flex-direction:column;flex:1;gap:7px;min-width:0;color:inherit;text-decoration:none;padding:12px 14px 14px;border-radius:var(--radius-lg);background:transparent;transition:background .15s ease}
 .course-card-link:hover,.course-card-link:focus-visible{background:var(--site-card-hover);text-decoration:none}
 .course-card-link:hover .course-link,.course-card-link:focus-visible .course-link{text-decoration:none}
-.course-card-link .course-link{display:inline-flex;align-self:flex-start;margin:8px 0 0;text-align:left}
-.course-card-link .course-type{margin-top:auto}
+.course-card-link .course-link{display:inline-flex;align-self:flex-start;margin:auto 0 0;padding-top:2px;text-align:left}
 .course-category-row.is-featured{padding-top:0}
 .featured-chip{padding:5px 10px 5px 9px;gap:4px}
 .autocomplete-option:hover,.autocomplete-option.is-active{background:white;border-color:transparent}
@@ -145,9 +144,10 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 :is(.card-surface,.resource-link a.card-surface,.area-card a.card-surface){display:flex;flex-direction:column;flex:1;align-items:stretch;justify-content:flex-start;text-align:left;gap:var(--space-6);min-width:0;padding:var(--space-16);border-radius:var(--radius-lg);color:var(--site-ink);text-decoration:none;background:transparent;transition:background-color .15s ease}
 :is(.card-surface,.resource-link a.card-surface,.area-card a.card-surface):is(:hover,:focus-visible){background:var(--site-card-hover);text-decoration:none}
 .card-surface:focus-visible{outline-color:var(--site-action)}
-.card-surface .text-link{align-self:flex-start;justify-self:start;text-align:left}
+.card-surface .text-link{align-self:flex-start;justify-self:start;text-align:left;margin-top:auto}
 .card-surface :is(h3,p,.institution-card-content){text-align:left}
-.institution-card .institution-card-link{align-items:start}
+.institution-card .institution-card-link{align-items:stretch}
+.institution-card-content{display:flex;flex-direction:column;align-items:stretch;flex:1}
 .card-surface:is(:hover,:focus-visible) .text-link{text-decoration:none}
 .institution-card .institution-card-link{display:grid;grid-template-columns:minmax(130px,.45fr) minmax(0,1fr);gap:20px}
 .institution-card.compact .institution-card-link{display:flex;flex-direction:column;gap:8px}
