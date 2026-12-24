@@ -249,3 +249,24 @@
 .active-filters-row .active-filter-chip>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .active-filters-row .filter-reset-link{flex:none;white-space:nowrap;border-left:1px solid var(--site-divider);padding:6px 0 6px 12px;font-size:13px}
 @media(prefers-reduced-motion:reduce){.filter-sheet,.filter-sheet-content{transition:none}}
+
+/* Directory cards separate the divider from the interactive surface; map action remains independent. */
+.directory-results{gap:0}
+.directory-entry{display:block;padding:var(--space-8) 0;border-radius:0;background:transparent;box-shadow:none}
+.directory-entry:hover,.directory-entry.is-selected{background:transparent;box-shadow:none}
+.directory-entry-surface{position:relative;display:grid;gap:var(--space-6);padding:var(--space-16);border-radius:var(--radius-lg);min-width:0;transition:background-color .15s ease}
+.directory-entry-surface:is(:hover,:focus-within),.directory-entry.is-selected .directory-entry-surface{background:var(--site-card-hover)}
+.directory-entry.is-selected .directory-entry-surface{box-shadow:inset 3px 0 var(--site-action)}
+.directory-entry .institution-card{display:block;padding:0;border:0}
+.directory-entry .institution-card-link{padding:0;grid-template-columns:minmax(90px,132px) minmax(0,1fr);gap:16px;background:transparent}
+.directory-entry .institution-card-link::after{content:"";position:absolute;inset:0;border-radius:var(--radius-lg)}
+.directory-entry .institution-card-link:is(:hover,:focus-visible){background:transparent}
+.directory-map-button{position:relative;z-index:1;border-radius:var(--radius-sm)}
+.directory-map-button:hover,.directory-map-button[aria-pressed="true"]{text-decoration:none}
+.directory-map-button:hover{background:var(--site-panel)}
+.contact-actions .contact-action{padding:var(--space-16)}
+.contact-actions .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover);text-decoration:none}
+@media(max-width:850px){.directory-entry .institution-card-link{grid-template-columns:minmax(75px,104px) minmax(0,1fr);gap:12px}}
+@media(max-width:360px){.directory-entry .institution-card-link{grid-template-columns:minmax(0,80px) minmax(0,1fr)}}
+/* Each row meets its next divider after exactly one 8px inset. */
+.course-grid,.area-grid,.institution-grid,.resource-grid,.listing-grid,.directory-grid{row-gap:0}
