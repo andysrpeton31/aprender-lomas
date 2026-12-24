@@ -442,6 +442,32 @@ for(const width of [1440,390]){
   await search.fill('');await expect(page.getByRole('button',{name:'Quitar búsqueda cocina'})).toHaveCount(0);
  });
 }
+test('catalogue A places search and chips above filters and results',async({page})=>{
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos&modalidad=Presencial&q=FRJ');
+  const search=page.locator('.catalogue-search-panel'),chipRow=page.locator('.catalogue-search-head .active-filters-row'),layout=page.locator('.catalogue-layout'),count=page.locator('.results-heading');
+  await expect(page.getByRole('combobox',{name:'Buscar por curso o tema'})).toHaveCount(1);
+  await expect(search.getByRole('button',{name:'Buscar',exact:true})).toBeVisible();
+  await expect(chipRow.getByRole('button',{name:'Quitar búsqueda FRJ'})).toHaveText('"FRJ"');
+  const [a,b,c,d]=await Promise.all([search.boundingBox(),chipRow.boundingBox(),layout.boundingBox(),count.boundingBox()]);
+  expect(Math.abs(a!.width-c!.width)).toBeLessThan(2);
+  expect(Math.abs(a!.x-c!.x)).toBeLessThan(2);
+  expect(b!.y).toBeGreaterThanOrEqual(a!.y+a!.height);expect(d!.y).toBeGreaterThanOrEqual(b!.y+b!.height);
+  if(width>850){
+   const sidebar=page.locator('.filter-sidebar'),more=sidebar.getByRole('button',{name:'Más filtros',exact:true});
+   await expect(sidebar.getByRole('heading',{name:'Filtrar cursos'})).toBeVisible();
+   await expect(sidebar.getByRole('combobox')).toHaveCount(0);
+   await expect(more).toHaveAttribute('aria-expanded','false');
+   await more.click();await expect(more).toHaveAttribute('aria-expanded','true');
+   const extra=sidebar.locator('.more-filters-content');
+   await expect(extra.getByRole('button')).toHaveCount(4);await expect(extra.getByRole('button',{name:'Año',exact:true})).toBeVisible();
+   await more.click();await expect(extra).toBeHidden();
+  }else{await expect(page.locator('.filter-sidebar')).toHaveCount(0);await expect(page.locator('.mobile-filter-toolbar')).toBeVisible()}
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  const view=page.getByRole('group',{name:'Vista de resultados'});await expect(view.getByRole('button',{name:'Lista'})).toBeVisible();
+ }
+});
+
 test('desktop popover closes outside, stays nonmodal and mobile selector is a drawer',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/cursos?anio=todos');
  const area=page.getByRole('button',{name:'Área temática',exact:true});

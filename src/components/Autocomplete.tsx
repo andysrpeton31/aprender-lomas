@@ -13,9 +13,9 @@ const kindInfo:Record<SearchKind,{label:string;icon:MaterialIconName}>={
 interface Props {
  value:string;onChange:(value:string)=>void;entries:SearchEntry[];
  onSelect?:(item:SearchEntry)=>void;onSubmit?:()=>void;
- hero?:boolean;label:string;placeholder:string;
+ hero?:boolean;prominent?:boolean;label:string;placeholder:string;
 }
-export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=false,label,placeholder}:Props){
+export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=false,prominent=false,label,placeholder}:Props){
  const [open,setOpen]=useState(false),[active,setActive]=useState(-1);
  const root=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null);
  const id=useId();
@@ -43,13 +43,13 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
    if(visible&&active>=0&&results[active])select(results[active]);else {close();onSubmit?.()}
   }
  };
- return <div ref={root} className={"autocomplete"+(hero?" autocomplete-hero":"")} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}>
+ return <div ref={root} className={"autocomplete"+(hero?" autocomplete-hero":prominent?" autocomplete-prominent":"")} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}>
   <div className={hero?"hero-search":"search-control"}>
    <SearchIcon name="search"/>
    <input ref={input} type="search" role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={visible} aria-controls={visible?id:undefined} aria-activedescendant={visible&&active>=0?id+"-"+active:undefined} autoComplete="off" placeholder={placeholder} value={value}
     onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)} onChange={e=>{onChange(e.target.value);setActive(-1);setOpen(true)}} onKeyDown={keyboard}/>
    {value&&<button className="autocomplete-clear" type="button" aria-label="Limpiar búsqueda" onClick={()=>{onChange("");setActive(-1);input.current?.focus()}}><SearchIcon name="close"/></button>}
-   {hero&&<Button type="button" onClick={()=>{close();onSubmit?.()}}>Buscar</Button>}
+   {(hero||prominent)&&<Button type="button" onClick={()=>{close();onSubmit?.()}}>Buscar</Button>}
   </div>
   {visible&&<div className="autocomplete-panel">
    <div className="autocomplete-options" id={id} role="listbox" aria-label="Coincidencias de búsqueda">
@@ -60,7 +60,7 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
     </button>)}
    </div>
    {!results.length&&<div className="autocomplete-empty" role="status"><SearchIcon name="search_off"/><span>No encontramos coincidencias. Probá con otra palabra.</span></div>}
-   {hero&&results.length>0&&<button type="button" className="autocomplete-all" onPointerDown={e=>e.preventDefault()} onClick={()=>{close();onSubmit?.()}}>Ver todos los resultados</button>}
+   {(hero||prominent)&&results.length>0&&<button type="button" className="autocomplete-all" onPointerDown={e=>e.preventDefault()} onClick={()=>{close();onSubmit?.()}}>Ver todos los resultados</button>}
   </div>}
   <span className="autocomplete-live" aria-live="polite">{visible?results.length?results.length+" sugerencias disponibles":"Sin sugerencias":""}</span>
  </div>;
