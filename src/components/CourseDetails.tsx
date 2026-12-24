@@ -2,7 +2,6 @@ import {useEffect,useId,useRef,useState} from "react";
 import {iconMask} from "./UI";
 import {courseFacts} from "../data/courseFacts";
 import type {CourseDetail} from "../data/types";
-import schedule from "../assets/ui-schedule.svg";
 import {parseRequirements,type RequirementIcon} from "../data/requirements";
 import wifi from "../assets/ui-wifi.svg";
 import smartphone from "../assets/ui-smartphone.svg";
@@ -28,10 +27,15 @@ export function RequirementList({body}:{body:string}){
  return <>{intro&&<p>{intro}</p>}<ul className="requirements-list">{items.map((item,i)=><li key={i}><span className="requirement-icon" aria-hidden="true" style={iconMask(icons[item.icon])}/><span>{item.text}{item.detail&&<small className="requirement-detail">{item.detail}</small>}</span></li>)}</ul></>
 }
 
-export function CourseFacts({detail}:{detail?:CourseDetail}){
+export function CourseFacts({detail,formation,year}:{detail?:CourseDetail;formation:string;year:number|null}){
  const facts=courseFacts(detail);
+ const values=[
+  ["Tipo de formación",formation||"No informado"],
+  ["Año",year===null?"No informado":String(year)],
+  ["Modalidad",facts.modality],
+  ["Duración del estudio",facts.hours!==null?facts.hours.toLocaleString("es-AR")+" horas":facts.durationStatus==="Por revisar"?facts.durationRaw:facts.durationStatus],
+ ];
  return <section className="detail-section course-facts-section"><h2>Datos del curso</h2><dl className="course-facts">
- <div><span aria-hidden="true" className="fact-icon" style={iconMask(facts.modality==="Virtual"?videocam:facts.modality==="Híbrida"?computer:school)}/><div><dt>Modalidad</dt><dd>{facts.modality}</dd></div></div>
- <div><span aria-hidden="true" className="fact-icon" style={iconMask(schedule)}/><div><dt>Duración del estudio</dt><dd>{facts.hours!==null?facts.hours.toLocaleString("es-AR")+" horas":facts.durationStatus==="Por revisar"?facts.durationRaw:facts.durationStatus}</dd></div></div>
+ {values.map(([label,value])=><div key={label}><div><dt>{label}</dt><dd>{value}</dd></div></div>)}
  </dl></section>
 }

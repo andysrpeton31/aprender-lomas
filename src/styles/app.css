@@ -196,5 +196,4 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
  .institution-carousel-controls{display:none}
  .institution-carousel-copy{gap:var(--space-8)}
 }
-.course-back-link{color:var(--site-action);font-size:14px;font-weight:600;justify-self:start}
 @media(max-width:720px){.institution-carousel-actions{flex-wrap:wrap}.hero-links{flex-wrap:wrap}}

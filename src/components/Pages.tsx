@@ -145,21 +145,21 @@ function contactUrl(c:Contact){
  if(/^https?:\/\//i.test(c.value)&&!/\s/.test(c.value))return c.value;
  return "";
 }
-function ContactList({contacts}:{contacts:Contact[]}){
+function ContactList({contacts,compact=false}:{contacts:Contact[];compact?:boolean}){
  let emailIndex=0;
- return <dl className="contact-list contact-actions">{contacts.map((c,i)=>{
+ return <dl className={"contact-list "+(compact?"contact-shortcuts":"contact-actions")} aria-label={compact?"Canales de contacto de la institución":undefined}>{contacts.map((c,i)=>{
  const isMail=/e-?mail|correo/i.test(c.label),isPhone=/tel[eé]fono|celular|whatsapp/i.test(c.label),isInstagram=/instagram/i.test(c.label),isFacebook=/facebook/i.test(c.label),isWeb=/p[aá]gina web|sitio web/i.test(c.label);
  if(isMail){
  const emails=c.value.match(/[^\s/;,@]+@[^\s/;,@]+\.[^\s/;,@]+/g)||[];
- return emails.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map(email=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{emailIndex++===0?"Escribinos un correo electrónico":"Escribinos a un correo alternativo"}</span></a>)}</dd></div>:null;
+ return emails.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{emails.map(email=><a key={email} className="contact-action" href={"mailto:"+email}><Icon name="mail"/><span>{emailIndex++===0?(compact?"Enviar e-mail":"Escribinos un correo electrónico"):(compact?"E-mail alternativo":"Escribinos a un correo alternativo")}</span></a>)}</dd></div>:null;
  }
  if(isPhone){
  const numbers=phoneMethods(c);
- return numbers.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{numbers.map(n=><div key={n.tel} className="contact-phone"><a href={"tel:"+n.tel} className="contact-action"><Icon name={n.mobile?"smartphone":"call"}/><span>{n.display}{n.mobile&&<small>Celular</small>}</span></a>{n.whatsapp&&<a href={n.whatsapp} target="_blank" rel="noopener noreferrer" className="contact-action"><img src={whatsappLogo} alt=""/><span>Enviar WhatsApp</span></a>}</div>)}</dd></div>:null;
+ return numbers.length?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd>{numbers.map(n=><div key={n.tel} className="contact-phone"><a href={"tel:"+n.tel} className="contact-action"><Icon name={n.mobile?"smartphone":"call"}/><span>{compact?"Llamar ("+n.display+")":n.display}{!compact&&n.mobile&&<small>Celular</small>}</span></a>{n.whatsapp&&<a href={n.whatsapp} target="_blank" rel="noopener noreferrer" className="contact-action"><img src={whatsappLogo} alt=""/><span>{compact?"WhatsApp":"Enviar WhatsApp"}</span></a>}</div>)}</dd></div>:null;
  }
  const handle=c.value.replace(/^@/,"").replace(/^https?:\/\/(?:www\.)?instagram\.com\//i,"").replace(/\/$/,"");
  const url=isInstagram?contactUrl(c)||(/^[a-z0-9._]+$/i.test(handle)?"https://www.instagram.com/"+handle:""):isFacebook?contactUrl(c)||(/^[a-z0-9.]+$/i.test(c.value)?"https://www.facebook.com/"+c.value:""):contactUrl(c);
- const text=isInstagram?"Instagram":isFacebook?"Facebook":isWeb?"Visitá nuestro sitio web":c.label;
+ const text=isInstagram?"Instagram":isFacebook?"Facebook":isWeb?(compact?"Sitio web":"Visitá nuestro sitio web"):c.label;
  return url?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd><a href={url} className="contact-action" target="_blank" rel="noopener noreferrer">{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:<Icon name="language"/>}<span>{text}</span></a></dd></div>:null;
  })}</dl>;
 }
@@ -170,7 +170,7 @@ function ContactSelector({contacts,onClose}:{contacts:Contact[];onClose:()=>void
  if(compact)return <FilterSheet title="Contactar a la institución" onClose={onClose} onApply={onClose} onClear={()=>{}} hideFooter>{content}</FilterSheet>;
  return <dialog ref={dialog} className="contact-dialog" aria-label="Contactar a la institución" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="contact-dialog-heading"><h2>Contactar a la institución</h2><Button variant="tertiary" aria-label="Cerrar" onClick={onClose}><Icon name="close"/></Button></div>{content}</dialog>;
 }
-export function CoursePage({id,fromCatalogue=false}:{id:string;fromCatalogue?:boolean}){
+export function CoursePage({id}:{id:string}){
  const [contactOpen,setContactOpen]=useState(false);
  const c=data.courses.find(c=>c.id===id);if(!c)return <NotFound/>;
  const d=details.courses[c.url], inst=d?.institutionUrl;
@@ -179,20 +179,20 @@ export function CoursePage({id,fromCatalogue=false}:{id:string;fromCatalogue?:bo
  const institution=inst?data.institutions.find(i=>i.url===inst):undefined;
  const contacts=[...new Map([...(d?.contacts||[]),...(inst?details.institutions[inst]?.contacts||[]:[])].filter(x=>!/direcci[oó]n/i.test(x.label)).map(x=>[norm(x.label)+norm(x.value),x])).values()];
  const enrollment=enrollmentOptions(d,c.sourceStatus==="historical"),facts=courseFacts(d),year=courseEdition(c);
- const back=fromCatalogue?readResults():null;
  const editions=(editionGroups.get(courseGroupKey(c))||[]).filter(o=>o.id!==c.id);
  const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category&&courseGroupKey(o)!==courseGroupKey(c)).slice(0,3);
  return <><PageTitle title={displayCourseName(c.name)} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category,anio:"todos"})}]}/>
- <section className="container section detail-layout"><div className="detail-main"><a className="course-back-link" href={back?.hash||catalog()}>{back?"Volver a los resultados":"Ver todos los cursos"}</a><div className="course-attributes detail-attributes">{c.type&&<span className="course-attribute-chip">{c.type}</span>}{year&&<span className="course-attribute-chip edition-chip">{year}</span>}{facts.modality!=="No informada"&&<span className="course-attribute-chip">{facts.modality}</span>}</div>
+ <section className="container section detail-layout"><div className="detail-main">
  <section className="enrollment-card" aria-label="Inscripción"><h2>Inscripción</h2><p>{enrollment.historical?"Este curso corresponde a una publicación anterior. Su disponibilidad actual no está confirmada.":d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>
  <div className="enrollment-actions">{enrollment.direct.map(l=><Action key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">Ir a la inscripción</Action>)}<Button onClick={()=>setContactOpen(true)} variant={enrollment.direct.length?"tertiary":"primary"}>Contactar a la institución</Button>{enrollment.information.map(l=><Action key={l.url} href={l.url} variant="tertiary" target="_blank" rel="noopener noreferrer">Información de inscripción</Action>)}</div>
- <dl className="enrollment-facts"><div><dt>Ubicación</dt><dd>{facts.modality==="Virtual"?"Virtual":address||"Consultá con la institución"}</dd></div><div><dt>Costo</dt><dd>Consultá con la institución</dd></div><div><dt>Fecha y horario</dt><dd>Consultá con la institución</dd></div></dl></section>
+ <dl className="enrollment-facts"><div><Icon name="payments"/><div><dt>Costo</dt><dd>Consultá con la institución</dd></div></div><div><Icon name="schedule"/><div><dt>Fecha y horario</dt><dd>Consultá con la institución</dd></div></div><div className="enrollment-location"><Icon name="location_on"/><div><dt>Ubicación</dt><dd>{facts.modality==="Virtual"?"Virtual":address||"Consultá con la institución"}</dd></div></div></dl></section>
  {!!d?.notices?.length&&<div className="notice"><Icon name="info"/><div>{d.notices.map((notice,i)=><p key={i}>{notice}</p>)}</div></div>}
  {d?.description.length>0&&<CourseDescription paragraphs={d.description}/>}
- {d&&<CourseFacts detail={d}/>}
+ <CourseFacts detail={d} formation={c.type} year={year}/>
  {d?.sections?.filter(s=>!norm(s.title).includes("duracion")).map((s,i)=><section key={s.title+i} className="detail-section"><h2>{s.title}</h2>{norm(s.title).includes("requisitos")?<RequirementList body={s.body}/>:<p>{s.body}</p>}</section>)}
  {!d?.description.length&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
  </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{address&&<AddressCard address={address} locations={locations}/>}
+ {contacts.length>0&&<ContactList contacts={contacts} compact/>}
  {inst&&<Action href={institutionRoute(inst)}>Ver institución</Action>}
  </aside></section>
  {contactOpen&&<ContactSelector contacts={contacts} onClose={()=>setContactOpen(false)}/>}

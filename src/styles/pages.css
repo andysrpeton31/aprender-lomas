@@ -315,7 +315,6 @@
 .map-drop:is(:hover,.is-selected) .map-drop-shape{background:var(--primary-900)}
 
 /* Inscripción prioritaria y reutilización de los canales de contacto. */
-.detail-attributes{margin:12px 0 20px}
 .enrollment-card{background:var(--site-panel);padding:24px;border-radius:8px;display:flex;flex-direction:column;gap:16px;margin:0 0 24px}
 .enrollment-card h2,.enrollment-card p{margin:0}
 .enrollment-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -327,3 +326,19 @@
 .contact-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .contact-dialog-heading h2{margin:0;font-size:20px}
 @media(max-width:720px){.enrollment-card{padding:16px}.enrollment-facts{grid-template-columns:1fr}.enrollment-actions>*{width:100%}}
+
+/* Ficha de curso: datos de inscripción agrupados y accesos rápidos a la sede. */
+.enrollment-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.enrollment-facts>div{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.enrollment-facts>div>div{min-width:0}
+.enrollment-facts .material-symbols-outlined{color:var(--site-action);font-size:22px;margin-top:1px}
+.enrollment-facts .enrollment-location{grid-column:1/-1}
+.enrollment-facts dd{font-size:16px;line-height:1.5}
+.course-facts>div{align-items:flex-start}
+.contact-shortcuts{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.contact-shortcuts .contact-row,.contact-shortcuts dd,.contact-shortcuts .contact-phone{display:contents}
+.contact-shortcuts .contact-action{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:40px;padding:8px 10px;background:var(--white);border:1px solid var(--site-divider);border-radius:var(--radius-lg);box-shadow:0 1px 2px #142a3d0d;color:var(--site-action);font-size:13px;line-height:20px;font-weight:600;text-decoration:none}
+.contact-shortcuts .contact-action:hover,.contact-shortcuts .contact-action:focus-visible{background:var(--primary-50);border-color:var(--site-action);text-decoration:none}
+.contact-shortcuts .contact-action .material-symbols-outlined,.contact-shortcuts .contact-action img{width:18px;height:18px;flex:none;font-size:18px}
+.contact-shortcuts .contact-action>span:not(.material-symbols-outlined){min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){.enrollment-facts{gap:12px 8px}.enrollment-facts .material-symbols-outlined{font-size:18px}.enrollment-facts dd{font-size:14px}.contact-shortcuts .contact-action{min-height:44px}}

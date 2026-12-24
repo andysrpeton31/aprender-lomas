@@ -44,7 +44,7 @@ test('recovered course description, requirements and institution data',async({pa
  await expect(page.getByRole('heading',{name:'Requisitos mínimos de acceso'})).toBeVisible();
  await expect(page.getByText('Primaria o EGB completa',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Contactar a la institución'}).click();
- await expect(page.getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
+ await expect(page.getByRole('dialog').getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
  await page.getByRole('button',{name:'Cerrar',exact:true}).click();
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Datos de contacto'})).toBeVisible();
@@ -578,7 +578,7 @@ test('virtual courses remain in list without misleading map coordinates',async({
 });
 
  test('catalogue search survives opening a course and returning',async({page})=>{
- await page.goto('/#/cursos?anio=todos');const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('Crianza Artificial de Abejas Reinas');await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();await page.getByRole('link',{name:'Volver a los resultados'}).click();await expect(search).toHaveValue('Crianza Artificial de Abejas Reinas');await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
+ await page.goto('/#/cursos?anio=todos&modalidad=Presencial');const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('Crianza Artificial de Abejas Reinas');await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();await expect(page.locator('.course-back-link')).toHaveCount(0);await page.goBack();await expect(search).toHaveValue('Crianza Artificial de Abejas Reinas');await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);await expect(page.getByRole('button',{name:'Quitar filtro Presencial'})).toBeVisible();
  });
 
 test('weighted map clusters expand and individual pins retain a drop icon',async({page})=>{
@@ -612,8 +612,37 @@ test('enrollment is before description, and contact selection adapts to viewport
   expect((await enrollment.boundingBox())!.y).toBeLessThan((await description.boundingBox())!.y);
   await enrollment.getByRole('button',{name:'Contactar a la institución'}).click();
   await expect(page.getByRole('dialog',{name:'Contactar a la institución'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Instagram',exact:true})).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('link',{name:'Instagram',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Cerrar',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'Contactar a la institución'})).toHaveCount(0);
+ }
+});
+
+test('course detail groups course facts and enrollment facts, with direct institution contact shortcuts',async({page})=>{
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
+  await expect(page.locator('.course-back-link,.detail-attributes')).toHaveCount(0);
+  const facts=page.locator('.course-facts');
+  await expect(facts.locator('dt')).toHaveText(['Tipo de formación','Año','Modalidad','Duración del estudio']);
+  await expect(facts.locator('dd')).toHaveText(['Tecnicatura','2026','Presencial',(1600).toLocaleString('es-AR')+' horas']);
+  await expect(facts.locator('.fact-icon,.material-symbols-outlined')).toHaveCount(0);
+  const enrollment=page.locator('.enrollment-facts');
+  await expect(enrollment.locator('dt')).toHaveText(['Costo','Fecha y horario','Ubicación']);
+  await expect(enrollment.locator('.svg-icon')).toHaveCount(3);
+  const boxes=await enrollment.locator(':scope > div').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,bottom:b.bottom}}));
+  expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThan(1);
+  expect(boxes[1].x).toBeGreaterThan(boxes[0].x);
+  expect(boxes[2].y).toBeGreaterThanOrEqual(Math.max(boxes[0].bottom,boxes[1].bottom));
+  const shortcuts=page.locator('.side-card .contact-shortcuts');
+  await expect(shortcuts).toBeVisible();
+  const address=page.locator('.side-card .address-card');
+  expect((await shortcuts.boundingBox())!.y).toBeGreaterThanOrEqual((await address.boundingBox())!.y+(await address.boundingBox())!.height);
+  await expect(shortcuts.getByRole('link',{name:/Llamar/})).toHaveAttribute('href','tel:+541142923356');
+  await expect(shortcuts.getByRole('link',{name:'Enviar e-mail'})).toHaveAttribute('href','mailto:emajea@lomasdezamora.gov.com');
+  await expect(shortcuts.getByRole('link',{name:'Instagram'})).toHaveAttribute('href','https://www.instagram.com/ambientelomas');
+  await expect(shortcuts.getByRole('link',{name:'WhatsApp'})).toHaveCount(0);
+  for(const link of await shortcuts.locator('a').all())await expect(link).toHaveCSS('background-color','rgb(255, 255, 255)');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });
