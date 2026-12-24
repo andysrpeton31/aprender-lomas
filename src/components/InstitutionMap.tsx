@@ -10,8 +10,9 @@ import {iconMask,materialIcons} from "./materialIcons";
 import type {Location,Course} from "../data/types";
 import {fromSource,courseRoute} from "../routes";
 
-type Props={locations:Location[];preview?:boolean;selectedUrl?:string;selectionVersion?:number;onSelect?:(url:string)=>void;coursesByLocation?:ReadonlyMap<string,readonly Course[]>};
-export default function InstitutionMap({locations,preview=false,selectedUrl,selectionVersion,onSelect,coursesByLocation}:Props){
+import type {NearArea} from "../data/nearby";
+type Props={nearArea?:NearArea|null;locations:Location[];preview?:boolean;selectedUrl?:string;selectionVersion?:number;onSelect?:(url:string)=>void;coursesByLocation?:ReadonlyMap<string,readonly Course[]>};
+export default function InstitutionMap({locations,preview=false,selectedUrl,selectionVersion,onSelect,coursesByLocation,nearArea}:Props){
  const ref=useRef<HTMLDivElement>(null);
  const live=useRef<{map:L.Map;markers:Map<string,L.Marker>;cluster:L.MarkerClusterGroup|null}|null>(null);
  const selectRef=useRef(onSelect);selectRef.current=onSelect;
@@ -64,16 +65,17 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    }
    group.addTo(map);
    const mapHash=location.hash;
-   const saved=coursesByLocation&&isCatalogue(mapHash)?mapForHash(mapHash,history.state?.map,readResults()?.map):undefined;
-   if(saved)map.setView([saved.lat,saved.lng],saved.zoom,{animate:false});
+   const saved=!nearArea&&coursesByLocation&&isCatalogue(mapHash)?mapForHash(mapHash,history.state?.map,readResults()?.map):undefined;
+   if(nearArea){const circle=L.circle([nearArea.lat,nearArea.lng],{radius:nearArea.radiusKm*1000,color:"#0074A8",fillOpacity:.06,weight:2,interactive:false}).addTo(map);map.fitBounds(circle.getBounds(),{padding:[24,24],maxZoom:14,animate:false})}
+   else if(saved)map.setView([saved.lat,saved.lng],saved.zoom,{animate:false});
    else if(group.getLayers().length)map.fitBounds(group.getBounds(),{padding:[24,24],maxZoom:preview?16:14,animate:false});
-   const rememberMap=()=>{if(coursesByLocation&&isCatalogue(mapHash)&&location.hash===mapHash){const center=map.getCenter();history.replaceState({...history.state,map:{hash:mapHash,lat:center.lat,lng:center.lng,zoom:map.getZoom()}},"",location.href);rememberResults()}};
+   const rememberMap=()=>{if(!nearArea&&coursesByLocation&&isCatalogue(mapHash)&&location.hash===mapHash){const center=map.getCenter();history.replaceState({...history.state,map:{hash:mapHash,lat:center.lat,lng:center.lng,zoom:map.getZoom()}},"",location.href);rememberResults()}};
    const updateZoom=()=>{map.getContainer().dataset.mapZoom=String(map.getZoom())};
    updateZoom();map.on("zoomend",updateZoom);
    map.on("moveend zoomend",rememberMap);
    const observer=new ResizeObserver(()=>map.invalidateSize({animate:false,pan:false}));observer.observe(ref.current);
    return ()=>{observer.disconnect();map.off("moveend zoomend",rememberMap);live.current=null;map.stop();map.remove();};
- },[locations,preview,coursesByLocation]);
+ },[locations,preview,coursesByLocation,nearArea]);
  useEffect(()=>{
   if(preview||!live.current)return;
   const {map,markers,cluster}=live.current;

@@ -1,0 +1,26 @@
+import type {Course,CourseDetail,Location} from "./types.ts";
+import {normalizeModality} from "./courseFacts.ts";
+export const radiusOptions=[1,3,5,10] as const;
+export type Radius=(typeof radiusOptions)[number];
+export type GeoPoint={lat:number;lng:number};
+export type NearArea=GeoPoint&{radiusKm:Radius};
+export function validPoint(p:GeoPoint){return Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180}
+export function distanceKm(a:GeoPoint,b:GeoPoint){
+ const rad=Math.PI/180,lat=(b.lat-a.lat)*rad,lng=(b.lng-a.lng)*rad;
+ const h=Math.sin(lat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(lng/2)**2;
+ return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+}
+export function nearbyLocations(locations:Location[],area:NearArea){
+ return validPoint(area)?locations.filter(l=>!!l.url&&validPoint(l)&&distanceKm(area,l)<=area.radiusKm).sort((a,b)=>distanceKm(area,a)-distanceKm(area,b)):[];
+}
+export function siteDistances(locations:Location[],area:NearArea){
+ const distances=new Map<string,number>();
+ for(const l of nearbyLocations(locations,area)){const d=distanceKm(area,l);distances.set(l.url!,Math.min(distances.get(l.url!)??Infinity,d))}
+ return distances;
+}
+export function courseDistances(courses:Course[],details:Record<string,CourseDetail>,sites:ReadonlyMap<string,number>){
+ const distances=new Map<string,number>();
+ for(const c of courses){const detail=details[c.url];if(!detail?.institutionUrl||normalizeModality(detail.modality)==="Virtual")continue;
+ const distance=sites.get(detail.institutionUrl);if(distance!==undefined)distances.set(c.url,distance)}
+ return distances;
+}

@@ -2,6 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {createRoot} from "react-dom/client";
 import {Action,Button,Icon} from "./components/UI";
+import {NearProvider,NearControls,useNear} from "./components/Nearby";
 import {Autocomplete} from "./components/Autocomplete";
 import {HelpQuestions,helpEntries} from "./components/HelpPage";
 import {allSearchEntries} from "./data/searchIndex";
@@ -16,6 +17,7 @@ import pkg from "../package.json";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import "./styles/pages.css";
+import "./styles/controls.css";
 const areas=["Gastronomía","Informática","Textil e Indumentaria","Electrónica","Administración y Gestión","Mecánica, Metalmecánica y Metalurgia"];
 const nav=[["Inicio","#/"],["Cursos","#/cursos"],["Instituciones","#/instituciones"],["Áreas temáticas","#/areas"],["Localidades","#/localidades"],["Preguntas frecuentes","#/preguntas"]];
 const learningResources=availableLearningResources(details.resources).map(key=>key==="biblioteca"?["Biblioteca","#/biblioteca","Material de consulta para tu formación"]:["Tutoriales","#/tutoriales","Guías para seguir aprendiendo"]);
@@ -53,10 +55,10 @@ function InstitutionCarousel(){
  return <div className="institution-carousel"><div className="section-head institution-carousel-heading"><div className="institution-carousel-copy"><h2>Encontrá dónde estudiar</h2><p>Conocé los espacios de formación en Lomas de Zamora.</p></div><div className="institution-carousel-actions"><Action variant="tertiary" className="carousel-action" href="#/instituciones"><Icon name="account_balance"/>Ver instituciones</Action><Action variant="tertiary" className="carousel-action" href="#/instituciones?vista=mapa"><Icon name="map"/>Mapa de instituciones</Action><div className="institution-carousel-controls"><Button variant="tertiary" aria-label="Instituciones anteriores" disabled={edges.start} onClick={()=>advance(-1)}><Icon name="chevron_left"/></Button><Button variant="tertiary" aria-label="Instituciones siguientes" disabled={edges.end} onClick={()=>advance(1)}><Icon name="chevron_right"/></Button></div></div></div><div ref={track} onScroll={update} className="institution-grid home-institutions" role="region" aria-label="Carrusel de instituciones" tabIndex={0}>{data.institutions.map(i=><InstitutionCard key={i.url} institution={i} compact/>)}</div></div>;
 }
 function Home(){
- const [query,setQuery]=useState("");
+ const [query,setQuery]=useState("");const near=useNear();
  const featured=data.featured.map(url=>data.courses.find(c=>c.url===url)).filter((x):x is Course=>!!x).slice(0,6);
  return <><section className="hero"><picture className="hero-art"><source media="(max-width:720px)" srcSet={asset("e3ddb71dc7778519.svg")}/><img src={asset("bd50a2b04b758b63.svg")} alt=""/></picture><div className="container hero-content"><p className="hero-kicker">Educación y formación profesional</p><h1>¿Qué querés<br/><span>aprender hoy?</span></h1><p className="hero-description">Descubrí oportunidades de formación y aprendé nuevas habilidades en Lomas de Zamora.</p>
- <Autocomplete hero value={query} onChange={setQuery} entries={allSearchEntries} label="Buscar un curso o una temática" placeholder="Buscá un curso o una temática" onSubmit={()=>{location.hash=catalog({q:query.trim(),anio:"todos"})}}/><div className="hero-links"><a href="#/localidades">Explorar por localidad <Icon name="arrow_forward"/></a><a href={catalog()}>Ver todos los cursos <Icon name="arrow_forward"/></a><a href={catalog({vista:"mapa"})}>Mapa de cursos <Icon name="map"/></a></div></div></section>
+ <div className="home-search-row"><Autocomplete hero value={query} onChange={setQuery} entries={near.entries(allSearchEntries)} label="Buscar un curso o una temática" placeholder="Buscá un curso o una temática" onSubmit={()=>{location.hash=catalog({q:query.trim(),anio:"todos"})}}/><NearControls showChip={false}/></div><div className="hero-links"><a href="#/localidades">Explorar por localidad <Icon name="arrow_forward"/></a><a href={catalog()}>Ver todos los cursos <Icon name="arrow_forward"/></a><a href={catalog({vista:"mapa"})}>Mapa de cursos <Icon name="map"/></a></div></div></section>
  <section className="stats" aria-label="Oferta educativa"><div className="container stat-grid">{[[data.courses.length,"Cursos en el catálogo","Explorá cursos",catalog()],[data.declared.institutions,"Instituciones formativas","Conocé las sedes","#/instituciones"],[data.categories.length,"Áreas temáticas","Elegí qué aprender","#/areas"]].map(([n,l,action,href])=><div className="stat" key={l}><strong>{n}</strong><div><span>{l}</span><a href={String(href)}>{action}</a></div></div>)}</div></section>
  <section className="container section"><SectionHeading title="Encontrá lo que te gusta" description="Explorá la oferta por área temática." href="#/areas" action="Ver todas las áreas"/><div className="area-grid">{areas.map(a=>data.categories.find(c=>c.name===a)).filter(c=>c!==undefined).map(c=><AreaLink key={c.name} category={c}/>)}</div></section>
  <section className="course-section"><div className="container section"><SectionHeading title="Cursos destacados" description="Conocé algunas de las propuestas de formación disponibles." href={catalog()} action="Ver todos los cursos"/><div className="course-grid two-columns">{featured.map(c=><CourseCard key={c.url} course={c}/>)}</div></div></section>
@@ -83,4 +85,4 @@ function App(){
  else content=<NotFound/>;
  return <><Header route={route}/><main id="main" tabIndex={-1}>{content}</main><Footer/></>;
 }
-createRoot(document.getElementById("root")!).render(<App/>);
+createRoot(document.getElementById("root")!).render(<NearProvider><App/></NearProvider>);

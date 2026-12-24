@@ -16,15 +16,15 @@ export function useCompactFilters(){
  useEffect(()=>{const mq=matchMedia("(max-width:850px)");const update=()=>setCompact(mq.matches);mq.addEventListener("change",update);update();return()=>mq.removeEventListener("change",update)},[]);
  return compact;
 }
-type ChoicesProps={label:string;options:string[];values:string[];onChange:(v:string[])=>void;placeholder:string;multi?:boolean};
-function ChoiceList({label,options,values,onChange,placeholder,multi=false,onDone}:{onDone?:()=>void}&ChoicesProps){
+type ChoicesProps={label:string;options:string[];values:string[];onChange:(v:string[])=>void;placeholder:string;multi?:boolean;allowEmpty?:boolean};
+function ChoiceList({label,options,values,onChange,placeholder,multi=false,allowEmpty=true,onDone}:{onDone?:()=>void}&ChoicesProps){
  const id=useId(),[query,setQuery]=useState("");
  const shown=options.filter(o=>normalizeSearch(o).includes(normalizeSearch(query)));
  const choose=(option:string)=>{onChange(multi?(values.includes(option)?values.filter(v=>v!==option):[...values,option]):option?[option]:[]);if(!multi)onDone?.()};
  return <div className="filter-choices">
   {options.length>9&&<div className="filter-option-search-wrap"><input type="search" className="filter-option-search" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-symbol" aria-hidden="true" data-icon="search" style={iconMask("search")}/></div>}
   <div className="choice-options" role="group" aria-label={"Opciones de "+label}>
-   {!multi&&<label className="choice-option"><span>{placeholder}</span><input type="radio" name={id} checked={!values.length} onChange={()=>choose("")}/><ChoiceMark multi={false} checked={!values.length}/></label>}
+   {!multi&&allowEmpty&&<label className="choice-option"><span>{placeholder}</span><input type="radio" name={id} checked={!values.length} onChange={()=>choose("")}/><ChoiceMark multi={false} checked={!values.length}/></label>}
    {shown.map(option=><label className="choice-option" key={option}><span>{option}</span><input type={multi?"checkbox":"radio"} name={multi?undefined:id} checked={values.includes(option)} onChange={()=>choose(option)}/><ChoiceMark multi={multi} checked={values.includes(option)}/></label>)}
    {!shown.length&&<p className="choice-empty">No encontramos opciones.</p>}
   </div>
@@ -64,7 +64,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
      {multi&&<div className="filter-menu-actions"><Button onClick={apply}>Confirmar ({draft.length})</Button><Button variant="tertiary" onClick={()=>setDraft([])}>Limpiar</Button></div>}
     </div>}
    </div>
-   {open&&mobile&&<FilterSheet title={label} onClose={()=>close()} onClear={()=>setDraft([])} onApply={()=>{props.onChange(draft);close()}}><ChoiceList {...props} values={draft} onChange={setDraft}/></FilterSheet>}
+   {open&&mobile&&<FilterSheet title={label} onClose={()=>close()} onClear={()=>setDraft(props.allowEmpty===false?[placeholder]:[])} onApply={()=>{props.onChange(draft);close()}}><ChoiceList {...props} values={draft} onChange={setDraft}/></FilterSheet>}
   </>}
  </div>
 }

@@ -62,7 +62,7 @@ test('version, grid, featured cards and mobile menu',async({page})=>{
  await expect(card.locator('.course-link')).toHaveText('Ver curso');
  const cardLink=card.locator('.course-card-link');await cardLink.hover();await expect(cardLink).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  await expect(card.locator('.course-link')).toHaveCSS('text-decoration-line','underline');
- await expect(card.locator('.category-label')).toHaveCSS('color','rgb(0, 125, 168)');
+ await expect(card.locator('.category-label')).toHaveCSS('color','rgb(0, 116, 168)');
  await page.setViewportSize({width:390,height:900});
  await expect(page.getByRole('button',{name:'Abrir menú'})).toBeVisible();
  await page.getByRole('button',{name:'Abrir menú'}).click();
@@ -347,7 +347,7 @@ test('Manrope variable renders all interface text locally and preserves Material
  await page.goto('/#/');
  await page.evaluate(async()=>{await document.fonts.load('400 16px Manrope');await document.fonts.load('700 24px Manrope');await document.fonts.ready});
  expect(await page.evaluate(()=>Array.from(document.fonts).some(f=>f.family==='Manrope'&&f.status==='loaded'))).toBeTruthy();
- for(const selector of ['body','h1','.hero-search input','.hero-search button','.course-card h3','footer a']){
+ for(const selector of ['body','h1','.hero-search input','.hero-search','.course-card h3','footer a']){
   expect(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
  }
  await expect(page.locator('.mobile-menu [data-icon=menu]')).toHaveCSS('mask-image',/^url\(/);
@@ -453,7 +453,7 @@ test('catalogue A places search and chips above filters and results',async({page
   await expect(search.locator('.search-control')).toHaveCSS('border-radius','4px');
   await expect(search.getByRole('button',{name:'Limpiar búsqueda'})).toBeVisible();
   await expect(chipRow.getByRole('button',{name:'Quitar búsqueda FRJ'})).toHaveText('"FRJ"');
-  const [a,b,c,d]=await Promise.all([search.boundingBox(),chipRow.boundingBox(),layout.boundingBox(),count.boundingBox()]);
+  const [a,b,c,d]=await Promise.all([page.locator('.catalogue-search-row').boundingBox(),chipRow.boundingBox(),layout.boundingBox(),count.boundingBox()]);
   expect(Math.abs(a!.width-c!.width)).toBeLessThan(2);
   expect(Math.abs(a!.x-c!.x)).toBeLessThan(2);
   expect(b!.y).toBeGreaterThanOrEqual(a!.y+a!.height);expect(d!.y).toBeGreaterThanOrEqual(b!.y+b!.height);
@@ -513,8 +513,8 @@ test('drawer selection uses site accent and closes with a downward animation',as
  await page.getByRole('button',{name:'Área temática',exact:true}).click();
  const drawer=page.getByRole('dialog');await expect(drawer).toBeVisible();
  const option=drawer.locator('.choice-option').filter({hasText:/^Informática$/});
- await option.getByRole('checkbox').check();await expect(option).toHaveCSS('background-color','rgb(0, 93, 133)');
- await expect(option.locator('.choice-mark')).toHaveCSS('background-color','rgb(255, 255, 255)');
+ await option.getByRole('checkbox').check();await expect(option).toHaveCSS('background-color','rgb(229, 245, 253)');
+ await expect(option.locator('.choice-mark')).toHaveCSS('background-color','rgb(0, 116, 168)');
  const closing=await drawer.evaluate(el=>{
   el.querySelector<HTMLButtonElement>('.filter-close')!.click();
   return {connected:el.isConnected,closing:el.getAttribute('data-closing'),animations:el.getAnimations().length};
@@ -731,7 +731,7 @@ test('enrollment is before description, and contact selection adapts to viewport
    expect(Math.abs(p.x-b.x)).toBeLessThanOrEqual(1);
    expect(p.y).toBeGreaterThanOrEqual(b.y+b.height);
    await expect(trigger).toHaveAttribute('aria-expanded','true');
-   await expect(trigger).toHaveCSS('outline-color','rgb(0, 110, 255)');
+   await expect(trigger).toHaveCSS('outline-color','rgb(0, 153, 220)');
    await expect(page.locator('.filter-sheet-layer')).toHaveCount(0);
    await page.keyboard.press('Escape');
    await expect(trigger).toBeFocused();
@@ -805,9 +805,9 @@ test('institution contact chips have neutral labels and uncolored non-social ico
  await expect(side.locator('.category-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.address-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.contact-action').first()).toHaveCSS('box-shadow','none');
- await expect(side.locator('a[href^="tel:"]')).toHaveCSS('color','rgb(61, 61, 61)');
- await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(61, 61, 61)');
- await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(61, 61, 61)');
+ await expect(side.locator('a[href^="tel:"]')).toHaveCSS('color','rgb(0, 116, 168)');
+ await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(0, 116, 168)');
+ await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(0, 116, 168)');
  await expect(side.getByRole('link',{name:'Instagram'}).locator('img')).toHaveCSS('filter','none');
 });
 
@@ -832,9 +832,9 @@ test('institution detail stacks contact chips and address against a full height 
 test('directory focus and scrollbar are consistent, independent map action and wheel zoom work',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
  const search=page.getByRole('combobox',{name:'Buscar institución'});
- await search.focus();await expect(page.locator('.directory-filters .search-control')).toHaveCSS('outline-color','rgb(0, 110, 255)');
+ await search.focus();await expect(page.locator('.directory-filters .search-control')).toHaveCSS('border-top-color','rgb(0, 153, 220)');
  const filter=page.locator('.directory-filters .filter-trigger');await filter.click();
- await expect(filter).toHaveCSS('border-top-color','rgb(0, 110, 255)');
+ await expect(filter).toHaveCSS('border-top-color','rgb(0, 153, 220)');
  const options=page.locator('.filter-menu .choice-options');
  await expect(options).toBeVisible();
  const measure=async(el:any)=>el.evaluate((node:Element)=>getComputedStyle(node,'::-webkit-scrollbar').width);

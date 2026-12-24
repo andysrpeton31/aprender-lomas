@@ -1,5 +1,4 @@
 import {useEffect,useId,useMemo,useRef,useState,type KeyboardEvent} from "react";
-import {Button} from "./UI";
 import {iconMask,type MaterialIconName} from "./materialIcons";
 import {isSearchReady,suggest,type SearchEntry,type SearchKind} from "../data/search";
 function SearchIcon({name}:{name:MaterialIconName}){return <span className="autocomplete-symbol svg-icon" data-icon={name} style={iconMask(name)} aria-hidden="true"/>;}
@@ -44,12 +43,11 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
   }
  };
  return <div ref={root} className={"autocomplete"+(hero?" autocomplete-hero":"")} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}>
-  <div className={hero?"hero-search":"search-control"}>
+  <div className={hero?"search-control hero-search":"search-control"}>
    <SearchIcon name="search"/>
    <input ref={input} type="search" role="combobox" aria-label={label} aria-autocomplete="list" aria-expanded={visible} aria-controls={visible?id:undefined} aria-activedescendant={visible&&active>=0?id+"-"+active:undefined} autoComplete="off" placeholder={placeholder} value={value}
     onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)} onChange={e=>{onChange(e.target.value);setActive(-1);setOpen(true)}} onKeyDown={keyboard}/>
    {value&&<button className="autocomplete-clear" type="button" aria-label="Limpiar búsqueda" onClick={()=>{onChange("");setActive(-1);input.current?.focus()}}><SearchIcon name="close"/></button>}
-   {hero&&<Button type="button" onClick={()=>{close();onSubmit?.()}}>Buscar</Button>}
   </div>
   {visible&&<div className="autocomplete-panel">
    <div className="autocomplete-options" id={id} role="listbox" aria-label="Coincidencias de búsqueda">
@@ -60,7 +58,6 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
     </button>)}
    </div>
    {!results.length&&<div className="autocomplete-empty" role="status"><SearchIcon name="search_off"/><span>No encontramos coincidencias. Probá con otra palabra.</span></div>}
-   {hero&&results.length>0&&<button type="button" className="autocomplete-all" onPointerDown={e=>e.preventDefault()} onClick={()=>{close();onSubmit?.()}}>Ver todos los resultados</button>}
   </div>}
   <span className="autocomplete-live" aria-live="polite">{visible?results.length?results.length+" sugerencias disponibles":"Sin sugerencias":""}</span>
  </div>;
