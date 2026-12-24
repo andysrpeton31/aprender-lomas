@@ -25,7 +25,8 @@ export function courseSearch(courses:Course[],query:string){
  if(exact.length)return exact;
  return courses.flatMap(c=>{
   const name=searchScore(query,c.name);
-  const other=Math.min(...[c.category,c.institution,c.type,...(localitiesByCourse.get(c.url)||[])].map(x=>searchScore(query,x)+3));
+  const fields=[c.category,c.institution,c.type,...(localitiesByCourse.get(c.url)||[])];
+  const other=Math.min(...fields.map(x=>searchScore(query,x)+3),searchScore(query,[c.name,...fields].join(" "))+4);
   const description=normalizeSearch((details.courses[c.url]?.description||[]).join(" ")).includes(q)?12:Infinity;
   const score=Math.min(name,other,description);
   return Number.isFinite(score)?[{c,score}]:[];
@@ -37,4 +38,16 @@ export function directoryMatches(query:string){
  const matches=suggest(query,institutionEntries,institutionEntries.length).map(r=>r.id.slice("institution:".length));
  for(const entry of institutionEntries)if(entry.subtitle&&localities.some(l=>normalizeSearch(entry.subtitle!).includes(normalizeSearch(l))))matches.push(entry.id.slice("institution:".length));
  return new Set(matches);
+}
+
+// Alternatives never replace the user's search or suppress active filters.
+export function courseAlternatives(courses:Course[],query:string){
+ const q=normalizeSearch(query);
+ if(!isSearchReady(q))return {courses:[] as Course[],institutions:[] as SearchEntry[],terms:[] as string[]};
+ const locality=Object.keys(localityCourses).find(l=>q.endsWith(" "+normalizeSearch(l)));
+ const base=locality?q.slice(0,-normalizeSearch(locality).length).trim():q;
+ const terms=base.includes("crochet")?["tejido"]:base.includes("enfermeria")?["enfermería"]:locality?[base]:base.split(" ").filter(w=>w.length>=4&&w!==base);
+ const related=[...new Map(terms.flatMap(t=>courseSearch(courses,t)).map(c=>[c.url,c])).values()].slice(0,12);
+ const institutions=base.includes("enfermeria")?institutionEntries.filter(i=>normalizeSearch(i.title).includes("enfermeria")):[];
+ return {courses:related,institutions,terms};
 }

@@ -302,3 +302,5 @@
 .course-map-popup-list a:hover{background:var(--site-card-hover);text-decoration:none}
 .course-popup-count{font-weight:700}
 @media(max-width:850px){.course-results-map{height:420px}.result-view-switch button{padding-inline:12px}}
+.related-search{display:grid;gap:16px;margin-top:24px}.related-search>.button{justify-self:start}
+@media(max-width:850px){.mobile-filter-row.main-filter-scroll{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;gap:8px}.main-filter-scroll>.course-filter-controls{display:flex;gap:8px;flex:none}.main-filter-scroll .filter-control{min-width:132px;flex:none}.main-filter-scroll>.button{white-space:nowrap;flex:none}.main-filter-scroll::-webkit-scrollbar{display:none}}

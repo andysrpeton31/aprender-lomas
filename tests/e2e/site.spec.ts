@@ -16,7 +16,7 @@ for(const width of [1440,768,390,320]){
  });
 }
 test('course search, course details, internal institution and missing route',async({page})=>{
- await page.goto('/#/cursos',{waitUntil:'domcontentloaded'});
+ await page.goto('/#/cursos?anio=todos',{waitUntil:'domcontentloaded'});
  await page.getByRole('combobox',{name:'Buscar por curso o tema'}).fill('Crianza Artificial de Abejas Reinas');
  await expect(page.getByText('1 curso encontrado',{exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();
@@ -29,7 +29,7 @@ test('course search, course details, internal institution and missing route',asy
  await expect(page.getByRole('heading',{name:'Página no encontrada'})).toBeVisible();
 });
 test('search empty state and filter reset',async({page})=>{
- await page.goto('/#/cursos',{waitUntil:'domcontentloaded'});
+ await page.goto('/#/cursos?anio=todos',{waitUntil:'domcontentloaded'});
  await page.getByRole('combobox',{name:'Buscar por curso o tema'}).fill('zzzz-no-course-12345');
  await expect(page.getByRole('heading',{name:'No encontramos cursos'})).toBeVisible();
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();
@@ -112,7 +112,7 @@ for(const width of [390,320]){
 }
 test('featured icon is present and directional arrows remain only in the hero',async({page})=>{
  await page.goto('/#/');
- await expect(page.locator('.hero-links .material-symbols-outlined')).toHaveCount(2);
+ await expect(page.locator('.hero-links .material-symbols-outlined')).toHaveCount(3);
  await expect(page.locator('main a [data-icon=arrow_forward]')).toHaveCount(2);
  const chip=page.locator('.featured-chip').first();
  const icon=chip.locator('img');await expect(icon).toBeVisible();
@@ -141,7 +141,7 @@ test('course detail collapses long description, structures requirements and keep
 
 test('desktop custom multi-select combines filters and exposes removable active chips',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
- await page.goto('/#/cursos');
+ await page.goto('/#/cursos?anio=todos');
  const area=page.getByRole('button',{name:'Área temática',exact:true});await area.click();
  await expect(page.locator('.filter-menu')).toBeVisible();await expect(page.locator('.filter-sheet-layer')).toHaveCount(0);
  const tb=await area.boundingBox(),mb=await page.locator('.filter-menu').boundingBox();expect(mb!.x).toBeCloseTo(tb!.x,0);expect(mb!.width).toBeCloseTo(tb!.width,0);
@@ -163,23 +163,23 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await card.click();await expect(page).toHaveURL(/#\/cursos\//);
 });
 test('mobile filters drawer applies selections, cancels drafts and follows a drag',async({page})=>{
- await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos');
+ await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos?anio=todos');
  await expect(page.locator('.filter-sidebar')).toHaveCount(0);
- await page.getByRole('button',{name:'Todos los filtros',exact:true}).click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
+ await page.getByRole('button',{name:'Más filtros',exact:true}).click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
  await expect(drawer).toBeVisible();await drawer.getByRole('button',{name:'Área temática',exact:true}).click();
  await drawer.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
  await drawer.getByRole('checkbox',{name:'Informática',exact:true}).check();
  await drawer.getByRole('button',{name:'Localidad',exact:true}).click();
  await drawer.getByRole('radio',{name:'Banfield',exact:true}).check();
  await drawer.getByRole('button',{name:/Ver resultados/}).click();
- await expect(drawer).toHaveCount(0);await expect(page.getByRole('button',{name:'Todos los filtros (3)'})).toBeVisible();
- await page.getByRole('button',{name:'Todos los filtros (3)'}).click();await expect(drawer).toBeVisible();
+ await expect(drawer).toHaveCount(0);await expect(page.getByRole('button',{name:'Más filtros (3)'})).toBeVisible();
+ await page.getByRole('button',{name:'Más filtros (3)'}).click();await expect(drawer).toBeVisible();
  const handle=drawer.getByRole('button',{name:'Deslizá hacia abajo para cerrar'});await expect(handle).toBeVisible();
  await page.waitForTimeout(300);const b=await handle.boundingBox();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2);
  await page.mouse.down();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+90,{steps:5});
  expect(await drawer.evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(180);
  await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+220,{steps:4});await page.mouse.up();await expect(drawer).toHaveCount(0);
- await expect(page.getByRole('button',{name:'Todos los filtros (3)'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Más filtros (3)'})).toBeVisible();
 });
 
 test('icon masks render actual glyphs, dropdown hover shades entire option, footer has both marks',async({page})=>{
@@ -194,7 +194,7 @@ test('icon masks render actual glyphs, dropdown hover shades entire option, foot
  const before=await option.evaluate(el=>getComputedStyle(el).backgroundColor);await option.hover();
  expect(await option.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(before);
  expect(await option.locator('strong').evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('none');
- await page.goto('/#/cursos');await page.getByRole('button',{name:'Área temática',exact:true}).click();
+ await page.goto('/#/cursos?anio=todos');await page.getByRole('button',{name:'Área temática',exact:true}).click();
  expect(await page.locator('.filter-trigger .filter-symbol').first().evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
  expect(await page.locator('.choice-mark').first().evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
  const choice=page.locator('.choice-option').first();const bg=await choice.evaluate(el=>getComputedStyle(el).backgroundColor);await choice.hover();expect(await choice.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(bg);
@@ -222,10 +222,10 @@ test('directory split, selection, popup and single locality filter',async({page}
 });
 
 test('short and long sheets fit content and keep actions pinned; catalogue suggests only courses',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto('/#/cursos');
+ await page.setViewportSize({width:390,height:844});await page.goto('/#/cursos?anio=todos');
  const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('cocina');
  await expect(page.getByRole('option').first()).toBeVisible();for(const option of await page.getByRole('option').all())await expect(option).toContainText('Curso');
- await search.press('Escape');await page.getByRole('button',{name:'Todos los filtros',exact:true}).click();
+ await search.press('Escape');await page.getByRole('button',{name:'Más filtros',exact:true}).click();
  const drawer=page.getByRole('dialog');await expect(drawer).toBeVisible();await page.waitForTimeout(300);
  const short=await drawer.boundingBox();expect(short!.height).toBeLessThan(844*.85);
  await drawer.getByRole('button',{name:'Institución',exact:true}).click();await page.waitForTimeout(300);
@@ -265,7 +265,7 @@ test('institution contact links hide email addresses and URLs but show phone num
 test('touch drawer repeated upward drag settles without replaying entrance animation',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  const page=await context.newPage();await page.goto('http://127.0.0.1:4173/#/cursos');
- await page.getByRole('button',{name:'Todos los filtros',exact:true}).tap();
+ await page.getByRole('button',{name:'Más filtros',exact:true}).tap();
  const drawer=page.getByRole('dialog'),handle=drawer.getByRole('button',{name:'Deslizá hacia abajo para cerrar'});await expect(drawer).toBeVisible();await page.waitForTimeout(300);
  const cdp=await context.newCDPSession(page);
  const baseline=await drawer.boundingBox();
@@ -294,8 +294,8 @@ test('Manrope variable renders all interface text locally and preserves Material
  await page.getByRole('button',{name:'Abrir menú'}).click();
  expect(await page.locator('.mobile-nav-panel nav a').first().evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
  await page.getByRole('button',{name:'Cerrar menú'}).click();
- await page.goto('/#/cursos');
- await page.getByRole('button',{name:'Todos los filtros',exact:true}).click();
+ await page.goto('/#/cursos?anio=todos');
+ await page.getByRole('button',{name:'Más filtros',exact:true}).click();
  expect(await page.locator('.filter-sheet h2').evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/^Manrope/);
 });
 
@@ -370,7 +370,7 @@ test('contact hover has equal 8px clearance and no internal dividers',async({pag
 
 for(const width of [1440,390]){
  test('search chips preserve the term and remove only search at '+width,async({page})=>{
-  await page.setViewportSize({width,height:900});await page.goto('/#/cursos?area=Inform%C3%A1tica&q=FRJ');
+  await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos&area=Inform%C3%A1tica&q=FRJ');
   const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});
   const chip=page.getByRole('button',{name:'Quitar búsqueda FRJ',exact:true});
   await expect(search).toHaveValue('FRJ');await expect(chip).toHaveText('"FRJ"');
@@ -384,7 +384,7 @@ for(const width of [1440,390]){
  });
 }
 test('desktop popover closes outside, stays nonmodal and mobile selector is a drawer',async({page})=>{
- await page.setViewportSize({width:1440,height:900});await page.goto('/#/cursos');
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/cursos?anio=todos');
  const area=page.getByRole('button',{name:'Área temática',exact:true});
  await area.click();await expect(page.locator('.filter-menu')).toBeVisible();await expect(page.getByRole('dialog')).toHaveCount(0);
  expect(await page.locator('#root').evaluate(el=>el.inert)).toBeFalsy();
@@ -399,7 +399,7 @@ test('desktop popover closes outside, stays nonmodal and mobile selector is a dr
 });
 
 test('mobile active filters scroll independently of clear action',async({page})=>{
- await page.setViewportSize({width:320,height:900});await page.goto('/#/cursos?area=Inform%C3%A1tica&area=Gastronom%C3%ADa&localidad=Banfield&q=FRJ');
+ await page.setViewportSize({width:320,height:900});await page.goto('/#/cursos?anio=todos&area=Inform%C3%A1tica&area=Gastronom%C3%ADa&localidad=Banfield&q=FRJ');
  const row=page.locator('.active-filters-row'),strip=row.locator('.active-filters'),clear=row.getByRole('button',{name:'Limpiar filtros'});
  await expect(strip.locator('.active-filter-chip')).toHaveCount(4);
  const b=await strip.boundingBox(),c=await clear.boundingBox();
@@ -415,7 +415,7 @@ test('mobile active filters scroll independently of clear action',async({page})=
 
 test('drawer selection uses site accent and closes with a downward animation',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});
- await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos');
+ await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos?anio=todos');
  await page.getByRole('button',{name:'Área temática',exact:true}).click();
  const drawer=page.getByRole('dialog');await expect(drawer).toBeVisible();
  const option=drawer.locator('.choice-option').filter({hasText:/^Informática$/});
@@ -548,7 +548,7 @@ test('directory title precedes filters, compact photo left and map action indepe
 test('course catalogue switches filtered lists and maps at desktop and mobile widths',async({page})=>{
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:844});
-  await page.goto('/#/cursos?q='+encodeURIComponent('Crianza Artificial de Abejas Reinas'));
+  await page.goto('/#/cursos?anio=todos&q='+encodeURIComponent('Crianza Artificial de Abejas Reinas'));
   const view=page.getByRole('group',{name:'Vista de resultados'});
   await expect(view.getByRole('button',{name:'Lista'})).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
@@ -568,7 +568,7 @@ test('course catalogue switches filtered lists and maps at desktop and mobile wi
  }
 });
 test('virtual courses remain in list without misleading map coordinates',async({page})=>{
- await page.goto('/#/cursos?q='+encodeURIComponent('Taller Narración Oral - Programa UNITE - 2026'));
+ await page.goto('/#/cursos?anio=todos&q='+encodeURIComponent('Taller Narración Oral - Programa UNITE - 2026'));
  await page.getByRole('button',{name:'Mapa',exact:true}).click();
  await expect(page.getByRole('heading',{name:'No hay sedes para mostrar'})).toBeVisible();
  await expect(page.locator('.course-map-note')).toContainText('1 curso virtual');
@@ -578,5 +578,5 @@ test('virtual courses remain in list without misleading map coordinates',async({
 });
 
  test('catalogue search survives opening a course and returning',async({page})=>{
- await page.goto('/#/cursos');const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('Crianza Artificial de Abejas Reinas');await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();await page.getByRole('link',{name:'Volver a los resultados'}).click();await expect(search).toHaveValue('Crianza Artificial de Abejas Reinas');await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
+ await page.goto('/#/cursos?anio=todos');const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('Crianza Artificial de Abejas Reinas');await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();await page.getByRole('link',{name:'Volver a los resultados'}).click();await expect(search).toHaveValue('Crianza Artificial de Abejas Reinas');await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
  });

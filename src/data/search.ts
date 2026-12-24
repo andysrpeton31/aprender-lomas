@@ -31,8 +31,11 @@ function wordScore(query:string,word:string):number {
  }
  return best;
 }
+// Terms that describe the same educational trade, not fabricated courses.
+const equivalents:Record<string,string>={peluqueria:"peluquero",peluqeria:"peluquero",peluquera:"peluquero",herrero:"herreria",herrera:"herreria",manicuria:"manicuria",manicura:"manicuria",maniculia:"manicuria"};
+export const normalizeTerms=(value:string)=>normalizeSearch(value).split(" ").map(w=>equivalents[w]||w).join(" ");
 export function searchScore(query:string,text:string):number {
- const q=normalizeSearch(query),t=normalizeSearch(text);
+ const q=normalizeTerms(query),t=normalizeTerms(text);
  if(!q||!t)return Infinity;
  if(t===q)return 0;
  if(t.startsWith(q))return .5;
