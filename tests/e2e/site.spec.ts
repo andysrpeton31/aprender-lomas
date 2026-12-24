@@ -61,7 +61,7 @@ test('version, grid, featured cards and mobile menu',async({page})=>{
  const surface=await card.locator(".course-card-link").boundingBox();expect(action!.x).toBe(chip!.x);expect(action!.x-surface!.x).toBe(16);
  await expect(card.locator('.course-link')).toHaveText('Ver curso');
  const cardLink=card.locator('.course-card-link');await cardLink.hover();await expect(cardLink).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
- await expect(card.locator('.course-link')).toHaveCSS('text-decoration-line','none');
+ await expect(card.locator('.course-link')).toHaveCSS('text-decoration-line','underline');
  await expect(card.locator('.category-label')).toHaveCSS('color','rgb(0, 125, 168)');
  await page.setViewportSize({width:390,height:900});
  await expect(page.getByRole('button',{name:'Abrir menú'})).toBeVisible();
@@ -122,7 +122,7 @@ test('featured icon is present and directional arrows remain only in the hero',a
  const chipBox=await chip.boundingBox(),iconBox=await icon.boundingBox();
  expect(Math.abs(chipBox!.y+chipBox!.height/2-iconBox!.y-iconBox!.height/2)).toBeLessThan(1);
  await page.locator('.area-card .text-link').first().hover();
- expect(await page.locator('.area-card .text-link').first().evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('none');
+ expect(await page.locator('.area-card .text-link').first().evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('underline');
 });
 
 test('course detail collapses long description, structures requirements and keeps address to the left',async({page})=>{
@@ -462,6 +462,7 @@ test('shared card hover, spacing and links across home, courses, areas and resou
   await expect(card).toHaveCSS('padding-top',selector==='.institution-card'?'0px':'8px');await expect(card).toHaveCSS('padding-bottom','8px');
   if(selector==='.institution-card')await expect(card).toHaveCSS('border-top-width','0px');
   await expect(link).toHaveCSS('text-decoration-line','none');
+  await expect(cta).toHaveCSS('text-decoration-line','underline');
   await expect(link).toHaveAttribute('href',/^#\//);
  }
  const faq=page.locator('.accordion details').first(),summary=faq.locator('summary');
@@ -473,6 +474,7 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  await expect(resource).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
  await expect(resource).toHaveCSS('padding-left','16px');
  await expect(resource).toHaveCSS('text-decoration-line','none');
+ await expect(resource.locator('.text-link')).toHaveCSS('text-decoration-line','underline');
  await page.goto('/#/instituciones');
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),surface=row.locator('.directory-entry-surface');
  await surface.hover();await expect(surface).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
@@ -517,6 +519,12 @@ test('section links follow the heading and home institutions slide without a map
  expect(actionBox!.x).toBeGreaterThan(copyBox!.x);
  expect(Math.abs(actionBox!.y+actionBox!.height/2-copyBox!.y-copyBox!.height/2)).toBeLessThan(2);
  await expect(page.getByRole('button',{name:'Instituciones siguientes'})).toHaveCSS('width','32px');
+ for(const name of ['Ver instituciones','Mapa de instituciones']){
+  const link=actions.getByRole('link',{name,exact:true});
+  await expect(link).toHaveCSS('height','32px');
+  await expect(link).toHaveCSS('border-radius','6px');
+  await expect(link.locator('.material-symbols-outlined')).toBeVisible();
+ }
  expect(await track.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
  await expect(page.getByRole('button',{name:'Instituciones anteriores'})).toBeDisabled();
  await page.getByRole('button',{name:'Instituciones siguientes'}).click();
@@ -524,6 +532,8 @@ test('section links follow the heading and home institutions slide without a map
  await expect(page.getByRole('button',{name:'Instituciones anteriores'})).toBeEnabled();
  await page.setViewportSize({width:390,height:844});await expect(track).toBeVisible();
  await expect(page.getByRole('button',{name:'Instituciones siguientes'})).toBeHidden();
+ await expect(actions.getByRole('link',{name:'Ver instituciones'})).toHaveCSS('height','32px');
+ await expect(actions.getByRole('link',{name:'Mapa de instituciones'})).toHaveCSS('height','32px');
  await expect(track).toHaveCSS('scrollbar-width','none');
  for(const section of await page.locator('.section-head-with-action,.institution-carousel-heading').all()){
   const head=await section.getByRole('heading').boundingBox(),link=await section.getByRole('link').first().boundingBox();

@@ -233,3 +233,12 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
  :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
  :is(.autocomplete-options,.choice-options,.filter-sheet-content,.directory-results,.course-map-popup-list,.mobile-nav-panel)::-webkit-scrollbar-button{display:none;width:0;height:0}
 }
+
+/* Same compact controls for the institution carousel links and navigation. */
+.institution-carousel-actions{gap:var(--space-8)}
+.institution-carousel-actions .carousel-action,.institution-carousel-controls .button{min-height:32px;height:32px;border-radius:var(--radius-md);padding:5px 8px;gap:var(--space-6);font-size:13px;line-height:20px;font-weight:500;white-space:nowrap}
+.institution-carousel-controls .button{padding:5px;width:32px;min-width:32px}
+.institution-carousel-actions .carousel-action .material-symbols-outlined,.institution-carousel-controls .button .material-symbols-outlined{width:20px;height:20px;font-size:20px;flex:none}
+.institution-carousel-actions .carousel-action:hover:not(:disabled){background:var(--site-card-hover)}
+/* Highlight the action itself, not the entire card copy. */
+.card-surface:is(:hover,:focus-visible) :is(.course-link,.text-link){text-decoration:underline;text-underline-offset:3px}
