@@ -213,7 +213,8 @@ test('directory split, selection, popup and single locality filter',async({page}
  await expect(page.locator('.directory-map')).toHaveCSS('border-radius','12px');
  await expect(page.locator('.directory-map-heading')).toHaveCount(0);
  expect(await page.locator('.directory-results').evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
- await expect(page.locator('.directory-filters .search-control img').first()).toBeVisible();
+ await expect(page.locator('.directory-filters .search-control [data-icon=search]')).toBeVisible();
+ await expect(page.locator('.directory-filters .search-control [data-icon=search]')).toHaveCSS('mask-image',/^url\(/);
  await page.locator('.directory-map-button').first().click();
  const popup=page.locator('.institution-map-popup');await expect(popup).toBeVisible();await expect(popup.getByRole('link',{name:'Ver institución'})).toBeVisible();
  const close=popup.getByRole('button',{name:'Cerrar detalle del mapa'});await close.hover();expect(await close.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgb(255, 255, 255)');await close.click();await expect(popup).toHaveCount(0);
