@@ -159,3 +159,18 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 
 /* Every thematic card shares the tallest row, not just its immediate neighbours. */
 @media(min-width:721px){.area-grid{grid-auto-rows:1fr}}
+
+/* Section-level navigation aligns with the heading, not the last card. */
+.section-head-with-action{gap:var(--space-12)}
+.section-heading-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-16);min-width:0}
+.section-heading-row h2{min-width:0;overflow-wrap:anywhere}
+.section-heading-row .section-link{margin:0;flex:none;max-width:45%;text-align:right;justify-content:flex-end}
+.faq>.section-head-with-action{margin-bottom:0}
+.institution-carousel{min-width:0;display:grid;gap:var(--space-8)}
+.institution-carousel-controls{display:flex;justify-content:flex-end;gap:var(--space-8)}
+.institution-carousel-controls .button{width:40px;min-height:40px;padding:0;border-radius:var(--radius-lg)}
+.institution-carousel-controls .button .svg-icon{width:24px;height:24px}
+.institution-carousel .home-institutions{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/3);gap:var(--space-24);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b7c9d4 transparent;overscroll-behavior-x:contain;padding-bottom:var(--space-8)}
+.institution-carousel .institution-card{scroll-snap-align:start;min-width:0}
+@media(max-width:1020px){.institution-carousel .home-institutions{grid-auto-columns:calc((100% - 24px)/2)}}
+@media(max-width:720px){.section-heading-row{gap:var(--space-8)}.section-heading-row .section-link{font-size:14px;line-height:20px;max-width:38%}.institution-carousel .home-institutions{grid-auto-columns:85%;gap:var(--space-16)}}

@@ -492,3 +492,37 @@ test('card CTAs stay aligned at the bottom even when titles wrap',async({page})=
   }
  }
 });
+
+test('section links follow the heading and home institutions slide without a map',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
+ await expect(page.locator('main .map')).toHaveCount(0);
+ const rows=page.locator('.section-heading-row');await expect(rows).toHaveCount(5);
+ for(const row of await rows.all()){
+  const h=await row.getByRole('heading').boundingBox(),a=await row.getByRole('link').boundingBox();
+  expect(a!.x).toBeGreaterThan(h!.x);expect(Math.abs(a!.y+a!.height/2-h!.y-h!.height/2)).toBeLessThan(2);
+ }
+ const track=page.getByRole('region',{name:'Carrusel de instituciones'});
+ await expect(track.locator('.institution-card')).toHaveCount(69);
+ expect(await track.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
+ await expect(page.getByRole('button',{name:'Instituciones anteriores'})).toBeDisabled();
+ await page.getByRole('button',{name:'Instituciones siguientes'}).click();
+ await expect.poll(()=>track.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
+ await expect(page.getByRole('button',{name:'Instituciones anteriores'})).toBeEnabled();
+ await page.setViewportSize({width:390,height:844});await expect(track).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+});
+
+test('directory title precedes filters, compact photo left and map action independent',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
+ const heading=await page.getByRole('heading',{name:'Instituciones y sedes'}).boundingBox(),filter=await page.locator('.directory-filters').boundingBox(),count=await page.locator('.directory-count').boundingBox();
+ expect(heading!.y+heading!.height).toBeLessThan(filter!.y);expect(filter!.y+filter!.height).toBeLessThan(count!.y);
+ const row=page.locator('.directory-entry').first(),surface=row.locator('.directory-entry-surface'),photo=row.locator('.institution-photo'),copy=row.locator('.directory-card-copy'),primary=row.locator('.institution-card-link'),map=row.locator('.directory-map-button');
+ const p=await photo.boundingBox(),c=await copy.boundingBox(),a=await primary.boundingBox(),b=await map.boundingBox();
+ expect(p!.x+p!.width).toBeLessThan(c!.x);expect(Math.abs(p!.y-c!.y)).toBeLessThan(2);
+ expect(a!.x).toBeLessThan(b!.x);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);
+ await map.click();await expect(page).toHaveURL(/#\/instituciones$/);await expect(page.locator('.institution-map-popup')).toBeVisible();
+ await expect(surface).toHaveCSS('box-shadow','none');
+ const url=await primary.getAttribute('href');const title=await row.locator('h3').boundingBox();
+ await page.mouse.click(title!.x+title!.width/2,title!.y+title!.height/2);
+ await expect.poll(()=>new URL(page.url()).hash).toBe(url);
+});

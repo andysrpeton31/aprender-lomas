@@ -118,7 +118,6 @@
 .directory-entry{display:grid;gap:6px;padding:12px;border-bottom:1px solid var(--site-divider);border-radius:var(--radius-lg);min-width:0}
 .directory-entry:last-child{border-bottom:0}
 .directory-entry:hover,.directory-entry.is-selected{background:var(--primary-50)}
-.directory-entry.is-selected{box-shadow:inset 3px 0 var(--primary-600)}
 .directory-entry .institution-card{grid-template-columns:minmax(90px,132px) minmax(0,1fr);border:0;gap:16px;padding:0}
 .directory-entry .institution-photo img{height:108px}
 .directory-entry .institution-card h3{font-size:18px;line-height:25px}
@@ -251,7 +250,6 @@
 .directory-entry:hover,.directory-entry.is-selected{background:transparent;box-shadow:none}
 .directory-entry-surface{position:relative;display:grid;gap:var(--space-6);padding:var(--space-16);border-radius:var(--radius-lg);min-width:0;transition:background-color .15s ease}
 .directory-entry-surface:is(:hover,:focus-within),.directory-entry.is-selected .directory-entry-surface{background:var(--site-card-hover)}
-.directory-entry.is-selected .directory-entry-surface{box-shadow:inset 3px 0 var(--site-action)}
 .directory-entry .institution-card{display:block;padding:0;border:0}
 .directory-entry .institution-card-link{padding:0;grid-template-columns:minmax(90px,132px) minmax(0,1fr);gap:16px;background:transparent}
 .directory-entry .institution-card-link::after{content:"";position:absolute;inset:0;border-radius:var(--radius-lg)}
@@ -269,3 +267,19 @@
 /* The list and map are separate surfaces, with a single count above. */
 .directory-entry{flex:none}
 .directory-map-button{margin-left:0}
+
+/* Institutions: heading, filters, live count, then compact list and map. */
+.directory-heading{margin-top:0;margin-bottom:var(--space-24)}
+.directory-count{font-size:18px;color:var(--site-muted);margin:var(--space-24) 0 var(--space-24)}
+.directory-entry-surface{display:grid;grid-template-columns:clamp(96px,26%,132px) minmax(0,1fr);align-items:start;gap:var(--space-16)}
+.directory-entry-surface .institution-photo img{height:108px;border-radius:var(--radius-sm)}
+.directory-card-copy{display:flex;flex-direction:column;align-self:stretch;gap:var(--space-6);min-width:0}
+.directory-card-copy h3{font-size:18px;line-height:25px;overflow-wrap:anywhere}
+.directory-card-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-8);margin-top:auto;padding-top:var(--space-8)}
+.directory-card-actions .institution-card-link{position:static;padding:4px 0;background:transparent;display:inline-flex;font-size:14px;line-height:20px;text-decoration:none}
+.directory-card-actions .institution-card-link::after{content:"";position:absolute;inset:0;border-radius:var(--radius-lg)}
+.directory-card-actions .directory-map-button{position:relative;z-index:1;padding:4px 0;margin:0;white-space:nowrap}
+.directory-card-actions .directory-map-button[aria-pressed=true]{font-weight:700}
+.directory-entry.is-selected .directory-entry-surface{background:var(--site-panel);box-shadow:none}
+.directory-card-actions .institution-card-link:focus-visible::after{outline:2px solid var(--site-action);outline-offset:2px}
+@media(max-width:850px){.directory-entry-surface{grid-template-columns:minmax(0,1fr);gap:var(--space-12)}.directory-entry-surface .institution-photo img{height:152px}.directory-count{font-size:16px;margin-block:var(--space-16)}}
