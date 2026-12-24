@@ -445,9 +445,13 @@ for(const width of [1440,390]){
 test('catalogue A places search and chips above filters and results',async({page})=>{
  for(const width of [1440,1024,768,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos&modalidad=Presencial&q=FRJ');
-  const search=page.locator('.catalogue-search-panel'),chipRow=page.locator('.catalogue-search-head .active-filters-row'),layout=page.locator('.catalogue-layout'),count=page.locator('.results-heading');
+  const search=page.locator('.catalogue-search'),chipRow=page.locator('.catalogue-search-head .active-filters-row'),layout=page.locator('.catalogue-layout'),count=page.locator('.results-heading');
   await expect(page.getByRole('combobox',{name:'Buscar por curso o tema'})).toHaveCount(1);
-  await expect(search.getByRole('button',{name:'Buscar',exact:true})).toBeVisible();
+  await expect(search.getByRole('button',{name:'Buscar',exact:true})).toHaveCount(0);
+  await expect(search).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(search.locator('.search-control')).toHaveCSS('height','52px');
+  await expect(search.locator('.search-control')).toHaveCSS('border-radius','4px');
+  await expect(search.getByRole('button',{name:'Limpiar búsqueda'})).toBeVisible();
   await expect(chipRow.getByRole('button',{name:'Quitar búsqueda FRJ'})).toHaveText('"FRJ"');
   const [a,b,c,d]=await Promise.all([search.boundingBox(),chipRow.boundingBox(),layout.boundingBox(),count.boundingBox()]);
   expect(Math.abs(a!.width-c!.width)).toBeLessThan(2);
@@ -465,6 +469,11 @@ test('catalogue A places search and chips above filters and results',async({page
   }else{await expect(page.locator('.filter-sidebar')).toHaveCount(0);await expect(page.locator('.mobile-filter-toolbar')).toBeVisible()}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   const view=page.getByRole('group',{name:'Vista de resultados'});await expect(view.getByRole('button',{name:'Lista'})).toBeVisible();
+  await search.getByRole('button',{name:'Limpiar búsqueda'}).click();
+  const input=search.getByRole('combobox');await expect(input).toHaveValue('');await expect(search.getByRole('button',{name:'Limpiar búsqueda'})).toHaveCount(0);
+  await expect(chipRow.getByRole('button',{name:'Quitar filtro Presencial'})).toBeVisible();
+  await input.fill('cocina');await input.press('Enter');
+  await expect(input).toHaveValue('cocina');await expect(chipRow.getByRole('button',{name:'Quitar búsqueda cocina'})).toHaveText('"cocina"');await expect(search.getByRole('listbox')).toHaveCount(0);
  }
 });
 

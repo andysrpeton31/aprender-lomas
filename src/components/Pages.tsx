@@ -128,13 +128,13 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters());};
  const clearEdition=()=>{setEdition(null);setPage(1)};
  const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
- const search=<div className="field catalogue-search"><span>Buscar curso</span><Autocomplete prominent value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={courseEntries} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
+ const search=<div className="field catalogue-search"><span>Buscar curso</span><Autocomplete hideEmpty value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={courseEntries} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
  const heading=filters.area.length===1?filters.area[0]:edition&&params.get("anio")&&params.get("anio")!=="todos"?"Cursos "+edition:"Cursos";
  const chooseEdition=(v:number|null)=>{setEdition(v);setPage(1)};
  return <div className="catalogue-page"><PageTitle title={heading} crumbs={heading!=="Cursos"?[{label:"Cursos",href:catalog()}]:undefined} description="Encontrá cursos y propuestas de formación en Lomas de Zamora."/>
  <section className="container section catalogue-shell">
   <div className="catalogue-search-head">
-   <div className="catalogue-search-panel">{search}</div>
+   {search}
    <ActiveFilters filters={filters} onChange={changeFilters} query={query} onClearQuery={()=>{setQuery("");setPage(1)}} edition={edition} onClearEdition={clearEdition} onClearAll={clear}/>
   </div>
   <div className="catalogue-layout">
