@@ -174,3 +174,25 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 .institution-carousel .institution-card{scroll-snap-align:start;min-width:0}
 @media(max-width:1020px){.institution-carousel .home-institutions{grid-auto-columns:calc((100% - 24px)/2)}}
 @media(max-width:720px){.section-heading-row{gap:var(--space-8)}.section-heading-row .section-link{font-size:14px;line-height:20px;max-width:38%}.institution-carousel .home-institutions{grid-auto-columns:85%;gap:var(--space-16)}}
+
+/* Responsive section actions and the swipe-only mobile carousel. */
+.institution-carousel-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-16);margin-bottom:var(--space-16)}
+.institution-carousel-copy{display:grid;gap:var(--space-12);min-width:0}
+.institution-carousel-actions{display:flex;align-items:center;gap:var(--space-12);flex:none}
+.institution-carousel-actions .section-link{margin:0;white-space:nowrap}
+.institution-carousel-controls .button{width:32px;min-width:32px;min-height:32px;padding:0;border-radius:var(--radius-md)}
+.institution-carousel-controls .button .svg-icon{width:20px;height:20px}
+.institution-carousel .home-institutions{scrollbar-width:none;padding-bottom:0}
+.institution-carousel .home-institutions::-webkit-scrollbar{display:none}
+.institution-carousel .institution-card.compact{border-top:0;padding-top:0}
+@media(max-width:720px){
+ .section-head-with-action{gap:var(--space-8)}
+ .section-heading-row{display:contents}
+ .section-heading-row h2{order:0}
+ .section-head-with-action>p{order:1}
+ .section-heading-row .section-link{order:2;max-width:none;justify-self:start;justify-content:flex-start;text-align:left}
+ .institution-carousel-heading{display:grid;gap:var(--space-8)}
+ .institution-carousel-actions{justify-content:flex-start}
+ .institution-carousel-controls{display:none}
+ .institution-carousel-copy{gap:var(--space-8)}
+}

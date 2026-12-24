@@ -9,6 +9,7 @@ import {Action,Button,Icon} from "./UI";
 import {Autocomplete} from "./Autocomplete";
 import {courseEntries,directoryEntries,courseSearch,directoryMatches} from "../data/searchIndex";
 import InstitutionMap from "./InstitutionMap";
+import {groupCoursesByLocation} from "../data/courseMap";
 import {data,details,localityCourses} from "../data/content";
 import type {Course,Contact,Institution,Category,DetailSection} from "../data/types";
 import {catalog,courseRoute,institutionRoute,norm} from "../routes";
@@ -26,7 +27,7 @@ export function CourseCard({course}:{course:Course}){
  const titleId=useId();
  const edition=courseEdition(course);
  const modality=facts.modality!=="No informada"?facts.modality:null;
- return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p>{course.type&&<p className="course-type">{course.type}</p>}{(featured||modality||duration||(edition??0)>=2027)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{(edition??0)>=2027&&<span className="edition-chip">Edición {edition}</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{course.name}</h3><p className="institution">{course.institution}</p>{(course.type||featured||modality||duration||(edition??0)>=2027)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{(edition??0)>=2027&&<span className="edition-chip">Edición {edition}</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
  const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name})} aria-labelledby={id}><h3 id={id}>{c.name}</h3><p>{data.courses.filter(x=>x.category===c.name).length} cursos</p><span className="text-link">Explorar área</span></a></article>;
@@ -83,8 +84,17 @@ function ActiveFilters({filters,onChange,query,onClearQuery,edition,onClearEditi
  </div>;
  return onClearAll?<div className="active-filters-row">{chips}<button type="button" className="filter-reset-link" onClick={onClearAll}>Limpiar filtros</button></div>:chips;
 }
+function CourseMapView({courses,onList}:{courses:Course[];onList:()=>void}){
+ const mapped=useMemo(()=>groupCoursesByLocation(courses,details.courses,data.locations),[courses]);
+ return <section className="course-map-view" aria-label="Resultados en el mapa">
+  <p className="course-map-count" aria-live="polite">{mapped.located} {mapped.located===1?"curso ubicado":"cursos ubicados"} · {mapped.locations.length} {mapped.locations.length===1?"sede":"sedes"}</p>
+  {mapped.locations.length>0?<div className="course-results-map"><InstitutionMap locations={mapped.locations} coursesByLocation={mapped.byLocation}/></div>:<Empty title="No hay sedes para mostrar" description="Los resultados actuales no tienen una ubicación presencial publicada."><Button variant="tertiary" onClick={onList}>Ver en lista</Button></Empty>}
+  {(mapped.virtual>0||mapped.unlocated>0)&&<div className="course-map-note"><Icon name="info"/><div><p>{[mapped.virtual?mapped.virtual+" "+(mapped.virtual===1?"curso virtual":"cursos virtuales"):null,mapped.unlocated?mapped.unlocated+" "+(mapped.unlocated===1?"curso sin ubicación":"cursos sin ubicación"):null].filter(Boolean).join(" y ")} disponibles en la lista.</p><button type="button" className="filter-reset-link" onClick={onList}>Ver resultados en lista</button></div></div>}
+ </section>;
+}
 export function CataloguePage({params}:{params:URLSearchParams}){
  const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||""})),[page,setPage]=useState(1);
+ const [view,setView]=useState<"list"|"map">("list");
  const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):null);const compact=useCompactFilters();
  useEffect(()=>{if(!compact)setDraft(null)},[compact]);
  const filtered=useMemo(()=>courseSearch(data.courses.filter(c=>(edition===null||courseEdition(c)===edition)&&matchesFilters(c,filters,localityCourses)),query),[query,filters,edition]);
@@ -102,8 +112,8 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  <div className="results" id="resultados">
  {compact&&<div className="mobile-filter-toolbar">{search}<div className="mobile-filter-row"><FilterDropdown compact label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Todas las áreas" multi/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>setDraft(filters)}><FilterIcon name="tune"/>Todos los filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div></div>}
  <ActiveFilters filters={filters} onChange={changeFilters} query={query} onClearQuery={()=>{setQuery("");setPage(1)}} edition={edition} onClearEdition={clearEdition} onClearAll={compact?clear:undefined}/>
- <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p></div>{filtered.length?<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>:<Empty title="No encontramos cursos" description="Probá con otros filtros o cambiá tu búsqueda."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
- {pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></section>
+ <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p><div className="result-view-switch" role="group" aria-label="Vista de resultados"><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>Lista</button><button type="button" aria-pressed={view==="map"} onClick={()=>setView("map")}>Mapa</button></div></div>{filtered.length?(view==="map"?<CourseMapView courses={filtered} onList={()=>setView("list")}/>:<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>):<Empty title="No encontramos cursos" description="Probá con otros filtros o cambiá tu búsqueda."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
+ {view==="list"&&pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></section>
  {compact&&draft&&<FilterSheet onClose={()=>setDraft(null)} onClear={()=>setDraft(emptyFilters())} onApply={()=>{changeFilters(draft);setDraft(null)}} count={draftCount}><CourseFilterControls filters={draft} onChange={setDraft} inline/></FilterSheet>}</>;
 }
 function addressWithLocality(address:string|undefined,locations:{locality?:string;address?:string}[]){

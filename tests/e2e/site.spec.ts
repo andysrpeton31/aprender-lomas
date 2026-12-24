@@ -436,7 +436,8 @@ test('course attribute chips display real modality and hours left aligned',async
  await expect(chips.locator('.featured-chip')).toHaveText('Destacado');
  await expect(chips.locator('.modality-chip')).toHaveText('Presencial');
  await expect(chips.locator('.duration-chip')).toHaveText('60 horas');
- for(const selector of ['.modality-chip','.duration-chip']){
+ await expect(chips.locator('.formation-chip')).toHaveText('Formación Profesional');
+ for(const selector of ['.formation-chip','.modality-chip','.duration-chip']){
   const chip=chips.locator(selector);
   await expect(chip).toHaveCSS('background-color','rgb(255, 255, 255)');
   await expect(chip).toHaveCSS('color','rgb(83, 105, 117)');
@@ -458,7 +459,8 @@ test('shared card hover, spacing and links across home, courses, areas and resou
   const titleBox=await heading.boundingBox(),ctaBox=await cta.boundingBox();
   expect(Math.abs(titleBox!.x-ctaBox!.x)).toBeLessThanOrEqual(1);
   for(const edge of ['top','right','bottom','left'])await expect(link).toHaveCSS('padding-'+edge,'16px');
-  await expect(card).toHaveCSS('padding-top','8px');await expect(card).toHaveCSS('padding-bottom','8px');
+  await expect(card).toHaveCSS('padding-top',selector==='.institution-card'?'0px':'8px');await expect(card).toHaveCSS('padding-bottom','8px');
+  if(selector==='.institution-card')await expect(card).toHaveCSS('border-top-width','0px');
   await expect(link).toHaveCSS('text-decoration-line','none');
   await expect(link).toHaveAttribute('href',/^#\//);
  }
@@ -496,19 +498,34 @@ test('card CTAs stay aligned at the bottom even when titles wrap',async({page})=
 test('section links follow the heading and home institutions slide without a map',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
  await expect(page.locator('main .map')).toHaveCount(0);
- const rows=page.locator('.section-heading-row');await expect(rows).toHaveCount(5);
+ const rows=page.locator('.section-heading-row');await expect(rows).toHaveCount(4);
  for(const row of await rows.all()){
   const h=await row.getByRole('heading').boundingBox(),a=await row.getByRole('link').boundingBox();
   expect(a!.x).toBeGreaterThan(h!.x);expect(Math.abs(a!.y+a!.height/2-h!.y-h!.height/2)).toBeLessThan(2);
  }
  const track=page.getByRole('region',{name:'Carrusel de instituciones'});
  await expect(track.locator('.institution-card')).toHaveCount(69);
+ await expect(track).toHaveCSS('scrollbar-width','none');
+ await expect(track.locator('.institution-card').first()).toHaveCSS('border-top-width','0px');
+ const copy=page.locator('.institution-carousel-copy'),actions=page.locator('.institution-carousel-actions');
+ const copyBox=await copy.boundingBox(),actionBox=await actions.boundingBox();
+ expect(actionBox!.x).toBeGreaterThan(copyBox!.x);
+ expect(Math.abs(actionBox!.y+actionBox!.height/2-copyBox!.y-copyBox!.height/2)).toBeLessThan(2);
+ await expect(page.getByRole('button',{name:'Instituciones siguientes'})).toHaveCSS('width','32px');
  expect(await track.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
  await expect(page.getByRole('button',{name:'Instituciones anteriores'})).toBeDisabled();
  await page.getByRole('button',{name:'Instituciones siguientes'}).click();
  await expect.poll(()=>track.evaluate(el=>el.scrollLeft)).toBeGreaterThan(0);
  await expect(page.getByRole('button',{name:'Instituciones anteriores'})).toBeEnabled();
  await page.setViewportSize({width:390,height:844});await expect(track).toBeVisible();
+ await expect(page.getByRole('button',{name:'Instituciones siguientes'})).toBeHidden();
+ await expect(track).toHaveCSS('scrollbar-width','none');
+ for(const section of await page.locator('.section-head-with-action,.institution-carousel-heading').all()){
+  const head=await section.getByRole('heading').boundingBox(),link=await section.getByRole('link').boundingBox();
+  expect(link!.y).toBeGreaterThan(head!.y+head!.height-1);
+  expect(Math.abs(link!.x-head!.x)).toBeLessThanOrEqual(1);
+ }
+ expect(await track.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
 
@@ -525,4 +542,37 @@ test('directory title precedes filters, compact photo left and map action indepe
  const url=await primary.getAttribute('href');const title=await row.locator('h3').boundingBox();
  await page.mouse.click(title!.x+title!.width/2,title!.y+title!.height/2);
  await expect.poll(()=>new URL(page.url()).hash).toBe(url);
+});
+
+
+test('course catalogue switches filtered lists and maps at desktop and mobile widths',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:844});
+  await page.goto('/#/cursos?q='+encodeURIComponent('Crianza Artificial de Abejas Reinas'));
+  const view=page.getByRole('group',{name:'Vista de resultados'});
+  await expect(view.getByRole('button',{name:'Lista'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
+  await view.getByRole('button',{name:'Mapa'}).click();
+  await expect(view.getByRole('button',{name:'Mapa'})).toHaveAttribute('aria-pressed','true');
+  const map=page.getByRole('region',{name:'Mapa de cursos'});
+  await expect(map).toBeVisible();await expect(map.locator('.course-map-pin')).toHaveCount(1);
+  await expect(page.locator('.course-map-count')).toHaveText('1 curso ubicado · 1 sede');
+  await expect(page.locator('.listing-grid')).toHaveCount(0);
+  await map.locator('.course-map-pin').click();
+  await expect(map.locator('.course-map-popup-list a')).toHaveText('Crianza Artificial de Abejas Reinas');
+  await expect(map.locator('.course-map-popup-list a')).toHaveAttribute('href',/^#\/cursos\//);
+  await view.getByRole('button',{name:'Lista'}).click();
+  await expect(page.getByRole('combobox',{name:'Buscar por curso o tema'})).toHaveValue('Crianza Artificial de Abejas Reinas');
+  await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
+});
+test('virtual courses remain in list without misleading map coordinates',async({page})=>{
+ await page.goto('/#/cursos?q='+encodeURIComponent('Taller Narración Oral - Programa UNITE - 2026'));
+ await page.getByRole('button',{name:'Mapa',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'No hay sedes para mostrar'})).toBeVisible();
+ await expect(page.locator('.course-map-note')).toContainText('1 curso virtual');
+ await expect(page.getByRole('region',{name:'Mapa de cursos'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Ver en lista',exact:true}).click();
+ await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
 });
