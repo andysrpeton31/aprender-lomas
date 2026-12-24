@@ -4,8 +4,8 @@ import {isSearchReady,normalizeSearch,searchScore,suggest,type SearchEntry} from
 import {displayCourseName} from "./courseEditions";
 import type {Course} from "./types";
 
-const categoryEntries:SearchEntry[]=data.categories.map(c=>({id:"category:"+c.name,kind:"category",title:c.name,href:catalog({area:c.name})}));
-const localityEntries:SearchEntry[]=Object.keys(localityCourses).map(name=>({id:"locality:"+name,kind:"locality",title:name,href:catalog({localidad:name})}));
+const categoryEntries:SearchEntry[]=data.categories.map(c=>({id:"category:"+c.name,kind:"category",title:c.name,href:catalog({area:c.name,anio:"todos"})}));
+const localityEntries:SearchEntry[]=Object.keys(localityCourses).map(name=>({id:"locality:"+name,kind:"locality",title:name,href:catalog({localidad:name,anio:"todos"})}));
 const institutionEntries:SearchEntry[]=data.institutions.map(i=>{
  const loc=data.locations.find(l=>l.url===i.url);
  const d=details.institutions[i.url];
@@ -45,7 +45,8 @@ export function directoryMatches(query:string){
 export function courseAlternatives(courses:Course[],query:string){
  const q=normalizeSearch(query);
  if(!isSearchReady(q))return {courses:[] as Course[],institutions:[] as SearchEntry[],terms:[] as string[]};
- const locality=Object.keys(localityCourses).find(l=>q.endsWith(" "+normalizeSearch(l)));
+ const knownPlaces=[...Object.keys(localityCourses),...data.institutions.filter(i=>/santa marta/i.test(i.name)).map(()=>"Santa Marta")];
+ const locality=knownPlaces.find(l=>q.endsWith(" "+normalizeSearch(l)));
  const base=locality?q.slice(0,-normalizeSearch(locality).length).trim():q;
  const terms=base.includes("crochet")?["tejido"]:base.includes("enfermeria")?["enfermería"]:locality?[base]:base.split(" ").filter(w=>w.length>=4&&w!==base);
  const related=[...new Map(terms.flatMap(t=>courseSearch(courses,t)).map(c=>[c.url,c])).values()].slice(0,12);

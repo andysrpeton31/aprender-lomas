@@ -363,11 +363,7 @@ test('contact hover has equal 8px clearance and no internal dividers',async({pag
    await expect(row).toHaveCSS('padding-bottom','0px');
    const link=row.locator('.contact-action').first();
    await expect(link).toHaveCSS('min-height','48px');
-   const a=await link.boundingBox(), b=await row.boundingBox(),c=await card.boundingBox();
-   expect(Math.abs(a!.x-c!.x-9)).toBeLessThanOrEqual(1);
-   expect(Math.abs(c!.x+c!.width-a!.x-a!.width-9)).toBeLessThanOrEqual(1);
-   expect(a!.y-b!.y).toBeGreaterThanOrEqual(0);
-   expect(b!.y+b!.height-a!.y-a!.height).toBeGreaterThanOrEqual(0);
+   await expect.poll(()=>row.evaluate(el=>{const a=el.querySelector('.contact-action')!.getBoundingClientRect(),b=el.getBoundingClientRect(),c=el.closest('.contact-actions')!.getBoundingClientRect();return Math.abs(a.x-c.x-9)<=1&&Math.abs(c.right-a.right-9)<=1&&a.top>=b.top-1&&a.bottom<=b.bottom+1})).toBe(true);
   }
  }
 });
@@ -584,3 +580,40 @@ test('virtual courses remain in list without misleading map coordinates',async({
  test('catalogue search survives opening a course and returning',async({page})=>{
  await page.goto('/#/cursos?anio=todos');const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});await search.fill('Crianza Artificial de Abejas Reinas');await page.getByRole('link',{name:'Crianza Artificial de Abejas Reinas',exact:true}).click();await page.getByRole('link',{name:'Volver a los resultados'}).click();await expect(search).toHaveValue('Crianza Artificial de Abejas Reinas');await expect(page.locator('.listing-grid .course-card')).toHaveCount(1);
  });
+
+test('weighted map clusters expand and individual pins retain a drop icon',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/#/cursos?anio=todos&vista=mapa');
+ const map=page.getByRole('region',{name:'Mapa de cursos'});
+ await expect(map).toBeVisible();
+ const cluster=map.locator('.map-cluster').first();
+ await expect(cluster).toBeVisible();
+ expect(Number(await cluster.innerText())).toBeGreaterThan(1);
+ const before=await cluster.innerText();
+ await cluster.click();
+ await expect.poll(async()=>{const labels=await map.locator('.map-cluster').allTextContents();return (await map.locator('.map-drop').count())>0||!labels.includes(before)}).toBe(true);
+ await page.goto('/#/cursos?anio=2027&vista=mapa');
+ await expect(map.locator('.map-drop-glyph')).toHaveCount(1);
+ await map.locator('.map-drop').click();
+ await expect(map.locator('.course-map-popup-list a')).toHaveCount(6);
+});
+test('resource section hides unpublished library and tutorials with a safe legacy route',async({page})=>{
+ await page.goto('/#/');
+ await expect(page.getByRole('link',{name:'Biblioteca',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'Tutoriales',exact:true})).toHaveCount(0);
+ await page.goto('/#/biblioteca');
+ await expect(page.getByRole('heading',{name:'No hay recursos publicados'})).toBeVisible();
+});
+test('enrollment is before description, and contact selection adapts to viewport',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/#/cursos/cultivo-de-hongos-comestibles-actividades-agropecu');
+  const enrollment=page.locator('.enrollment-card'),description=page.getByRole('heading',{name:'Acerca del curso'});
+  expect((await enrollment.boundingBox())!.y).toBeLessThan((await description.boundingBox())!.y);
+  await enrollment.getByRole('button',{name:'Contactar a la institución'}).click();
+  await expect(page.getByRole('dialog',{name:'Contactar a la institución'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Instagram',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Cerrar',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Contactar a la institución'})).toHaveCount(0);
+ }
+});

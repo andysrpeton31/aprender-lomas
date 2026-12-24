@@ -25,7 +25,7 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    const weights=new WeakMap<L.Marker,number>();
    const cluster=preview?null:L.markerClusterGroup({maxClusterRadius:54,showCoverageOnHover:false,spiderfyOnMaxZoom:true,zoomToBoundsOnClick:true,animate:false,iconCreateFunction:node=>{
      const count=clusterTotal(node.getAllChildMarkers().map(m=>weights.get(m)||1));
-     return L.divIcon({className:"map-cluster map-cluster-"+clusterLevel(count),html:"<span>"+count+"</span>",iconSize:[48,48]});
+     return L.divIcon({className:"map-cluster map-cluster-"+clusterLevel(count),html:"<span aria-label=\""+count+" "+(coursesByLocation?"cursos":"sedes")+"\">"+count+"</span>",iconSize:[48,48]});
    }});
    const group=cluster||L.featureGroup();const markers=new Map<string,L.Marker>();
    live.current={map,markers,cluster};

@@ -12,3 +12,14 @@ export function displayCourseName(name:string){
  return name.replace(/\s*(?:[-–—]\s*)?\b20\d{2}\s*$/,"").trim().replace(/\bArbitros\b/gi,"Árbitros").replace(/\bQuirurgica\b/gi,"Quirúrgica");
 }
 export function editorialName(name:string){return name.replace(/\bAntartida\b/gi,"Antártida").replace(/\bQuirurgica\b/gi,"Quirúrgica").replace(/\bArbitros\b/gi,"Árbitros")}
+
+// Group only exact normalized titles in the same area and training type.
+// Individual source URLs remain unique; no merging of descriptions or requirements.
+export function courseGroupKey(course:{name:string;category:string;type:string}){
+ return [displayCourseName(course.name),course.category,course.type].map(value=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()).join("|");
+}
+export function groupCourseEditions<T extends {name:string;category:string;type:string}>(courses:readonly T[]){
+ const groups=new Map<string,T[]>();
+ for(const c of courses){const key=courseGroupKey(c),group=groups.get(key)||[];group.push(c);groups.set(key,group)}
+ return groups;
+}

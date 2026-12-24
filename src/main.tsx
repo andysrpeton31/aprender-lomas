@@ -9,6 +9,7 @@ import {CourseCard,AreaLink,InstitutionCard,SectionHeading,CataloguePage,CourseP
 import {data,details} from "./data/content";
 import type {Course} from "./data/types";
 import {catalog} from "./routes";
+import {availableLearningResources} from "./data/resources";
 import {latestEdition} from "./data/courseEditions";
 import pkg from "../package.json";
 import "./styles/tokens.css";
@@ -16,7 +17,7 @@ import "./styles/app.css";
 import "./styles/pages.css";
 const areas=["Gastronomía","Informática","Textil e Indumentaria","Electrónica","Administración y Gestión","Mecánica, Metalmecánica y Metalurgia"];
 const nav=[["Inicio","#/"],["Cursos","#/cursos"],["Instituciones","#/instituciones"],["Áreas temáticas","#/areas"],["Localidades","#/localidades"],["Preguntas frecuentes","#/preguntas"]];
-const resources=[["Biblioteca","#/biblioteca","Documentación para tu formación"],["Tutoriales","#/tutoriales","Videos educativos y de formación"],["Universidad","#/universidad","Universidad Nacional de Lomas de Zamora"]];
+const resources=[...(availableLearningResources(details.resources).length?[["Recursos para aprender","#/recursos","Biblioteca y tutoriales"]]:[]),["Universidad","#/universidad","Universidad Nacional de Lomas de Zamora"]];
 const edition=latestEdition(data.courses);
 const showVersion=import.meta.env.VITE_SHOW_VERSION!=="false";
 function MobileMenu({route,onClose,header,trigger}:{route:string;onClose:()=>void;header:RefObject<HTMLDivElement|null>;trigger:RefObject<HTMLButtonElement|null>}){
@@ -46,7 +47,7 @@ function Home(){
  const [query,setQuery]=useState("");
  const featured=data.featured.map(url=>data.courses.find(c=>c.url===url)).filter((x):x is Course=>!!x).slice(0,6);
  return <><section className="hero"><picture className="hero-art"><source media="(max-width:720px)" srcSet={asset("e3ddb71dc7778519.svg")}/><img src={asset("bd50a2b04b758b63.svg")} alt=""/></picture><div className="container hero-content"><p className="hero-kicker">Educación y formación profesional</p><h1>¿Qué querés<br/><span>aprender hoy?</span></h1><p className="hero-description">Descubrí oportunidades de formación y aprendé nuevas habilidades en Lomas de Zamora.</p>
- <Autocomplete hero value={query} onChange={setQuery} entries={allSearchEntries} label="Buscar un curso o una temática" placeholder="Buscá un curso o una temática" onSubmit={()=>{location.hash=catalog({q:query.trim()})}}/><div className="hero-links"><a href="#/localidades">Explorar por localidad <Icon name="arrow_forward"/></a><a href={catalog()}>Ver todos los cursos <Icon name="arrow_forward"/></a><a href={catalog({vista:"mapa"})}>Mapa de cursos <Icon name="map"/></a></div></div></section>
+ <Autocomplete hero value={query} onChange={setQuery} entries={allSearchEntries} label="Buscar un curso o una temática" placeholder="Buscá un curso o una temática" onSubmit={()=>{location.hash=catalog({q:query.trim(),anio:"todos"})}}/><div className="hero-links"><a href="#/localidades">Explorar por localidad <Icon name="arrow_forward"/></a><a href={catalog()}>Ver todos los cursos <Icon name="arrow_forward"/></a><a href={catalog({vista:"mapa"})}>Mapa de cursos <Icon name="map"/></a></div></div></section>
  <section className="stats" aria-label="Oferta educativa"><div className="container stat-grid">{[[data.courses.length,"Cursos en el catálogo","Explorá cursos",catalog()],[data.declared.institutions,"Instituciones formativas","Conocé las sedes","#/instituciones"],[data.categories.length,"Áreas temáticas","Elegí qué aprender","#/areas"]].map(([n,l,action,href])=><div className="stat" key={l}><strong>{n}</strong><div><span>{l}</span><a href={String(href)}>{action}</a></div></div>)}</div></section>
  <section className="container section"><SectionHeading title="Encontrá lo que te gusta" description="Explorá la oferta por área temática." href="#/areas" action="Ver todas las áreas"/><div className="area-grid">{areas.map(a=>data.categories.find(c=>c.name===a)).filter(c=>c!==undefined).map(c=><AreaLink key={c.name} category={c}/>)}</div></section>
  <section className="course-section"><div className="container section"><SectionHeading title="Cursos destacados" description="Conocé algunas de las propuestas de formación disponibles." href={catalog()} action="Ver todos los cursos"/><div className="course-grid two-columns">{featured.map(c=><CourseCard key={c.url} course={c}/>)}</div></div></section>
@@ -69,7 +70,7 @@ function App(){
  else if(route==="/areas")content=<AreasPage/>;
  else if(route==="/localidades")content=<LocalitiesPage/>;
  else if(route==="/preguntas")content=<FAQPage/>;
- else if(["/biblioteca","/tutoriales","/universidad"].includes(route))content=<ResourcePage slug={parts[0]}/>;
+ else if(["/recursos","/biblioteca","/tutoriales","/universidad"].includes(route))content=<ResourcePage slug={parts[0]}/>;
  else content=<NotFound/>;
  return <><Header route={route}/><main id="main" tabIndex={-1}>{content}</main><Footer/></>;
 }

@@ -1,7 +1,8 @@
 import whatsappLogo from "../assets/social-whatsapp.svg";
 import {phoneMethods} from "../data/contactMethods";
-import {courseEdition,latestEdition,displayCourseName,editorialName} from "../data/courseEditions";
+import {courseEdition,latestEdition,displayCourseName,editorialName,courseGroupKey,groupCourseEditions} from "../data/courseEditions";
 import {courseFacts} from "../data/courseFacts";
+import {publishedResourceLinks,availableLearningResources} from "../data/resources";
 import {enrollmentOptions} from "../data/enrollment";
 import instagramLogo from "../assets/social-instagram.svg";
 import facebookLogo from "../assets/social-facebook.svg";
@@ -22,6 +23,7 @@ import {FilterDropdown,FilterSheet,FilterIcon,useCompactFilters} from "./FilterC
 import {CourseDescription,RequirementList,CourseFacts} from "./CourseDetails";
 import {emptyFilters,filterCount,matchesFilters,durationRanges,type CourseFilters} from "../data/filters";
 
+const editionGroups=groupCourseEditions(data.courses);
 const courseCount=(n:number)=>n+" "+(n===1?"curso":"cursos");
 export function CourseCard({course}:{course:Course}){
  const detail=details.courses[course.url],facts=courseFacts(detail);
@@ -32,11 +34,12 @@ export function CourseCard({course}:{course:Course}){
  const featured=data.featured.includes(course.url);
  const titleId=useId();
  const edition=courseEdition(course);
+ const editionCount=editionGroups.get(courseGroupKey(course))?.length||1;
  const modality=facts.modality!=="No informada"?facts.modality:null;
- return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{displayCourseName(course.name)}</h3><p className="institution">{course.institution}</p>{(course.type||featured||modality||duration||edition)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}</div>}{locationLabel&&<div className="course-card-fact"><Icon name="location_on"/><span>{editorialName(locationLabel)}</span></div>}<span className="course-link">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId}><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{displayCourseName(course.name)}</h3><p className="institution">{course.institution}</p>{(course.type||featured||modality||duration||edition)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}{editionCount>1&&<span className="course-attribute-chip">{editionCount} ediciones/sedes</span>}</div>}{locationLabel&&<div className="course-card-fact"><Icon name="location_on"/><span>{editorialName(locationLabel)}</span></div>}<span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
- const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name})} aria-labelledby={id}><h3 id={id}>{c.name}</h3><p>{courseCount(data.courses.filter(x=>x.category===c.name).length)}</p><span className="text-link">Explorar área</span></a></article>;
+ const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name,anio:"todos"})} aria-labelledby={id}><h3 id={id}>{c.name}</h3><p>{courseCount(data.courses.filter(x=>x.category===c.name).length)}</p><span className="text-link">Explorar área</span></a></article>;
 }
 const photoFiles=["bcf7932b7e9cebb0.jpg","1dca3b81a2b33f83.jpg","23201eb923d56849.jpg","774b3505d10576ac.jpg","ba94a72257b5ec2e.jpg","12d3203077dffa4e.jpg"];
 function InstitutionPhoto({institutionUrl}:{institutionUrl?:string}){
@@ -162,7 +165,7 @@ function ContactList({contacts}:{contacts:Contact[]}){
 }
 function ContactSelector({contacts,onClose}:{contacts:Contact[];onClose:()=>void}){
  const compact=useCompactFilters(),dialog=useRef<HTMLDialogElement>(null);
- useEffect(()=>{if(!compact)dialog.current?.showModal();return()=>dialog.current?.close()},[compact]);
+ useEffect(()=>{const node=dialog.current;if(!compact)node?.showModal();return()=>node?.close()},[compact]);
  const content=contacts.length?<ContactList contacts={contacts}/>:<p>No hay canales de contacto publicados para esta institución.</p>;
  if(compact)return <FilterSheet title="Contactar a la institución" onClose={onClose} onApply={onClose} onClear={()=>{}} hideFooter>{content}</FilterSheet>;
  return <dialog ref={dialog} className="contact-dialog" aria-label="Contactar a la institución" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="contact-dialog-heading"><h2>Contactar a la institución</h2><Button variant="tertiary" aria-label="Cerrar" onClick={onClose}><Icon name="close"/></Button></div>{content}</dialog>;
@@ -177,8 +180,9 @@ export function CoursePage({id,fromCatalogue=false}:{id:string;fromCatalogue?:bo
  const contacts=[...new Map([...(d?.contacts||[]),...(inst?details.institutions[inst]?.contacts||[]:[])].filter(x=>!/direcci[oó]n/i.test(x.label)).map(x=>[norm(x.label)+norm(x.value),x])).values()];
  const enrollment=enrollmentOptions(d,c.sourceStatus==="historical"),facts=courseFacts(d),year=courseEdition(c);
  const back=fromCatalogue?readResults():null;
- const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category).slice(0,3);
- return <><PageTitle title={displayCourseName(c.name)} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category})}]}/>
+ const editions=(editionGroups.get(courseGroupKey(c))||[]).filter(o=>o.id!==c.id);
+ const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category&&courseGroupKey(o)!==courseGroupKey(c)).slice(0,3);
+ return <><PageTitle title={displayCourseName(c.name)} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category,anio:"todos"})}]}/>
  <section className="container section detail-layout"><div className="detail-main"><a className="course-back-link" href={back?.hash||catalog()}>{back?"Volver a los resultados":"Ver todos los cursos"}</a><div className="course-attributes detail-attributes">{c.type&&<span className="course-attribute-chip">{c.type}</span>}{year&&<span className="course-attribute-chip edition-chip">{year}</span>}{facts.modality!=="No informada"&&<span className="course-attribute-chip">{facts.modality}</span>}</div>
  <section className="enrollment-card" aria-label="Inscripción"><h2>Inscripción</h2><p>{enrollment.historical?"Este curso corresponde a una publicación anterior. Su disponibilidad actual no está confirmada.":d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>
  <div className="enrollment-actions">{enrollment.direct.map(l=><Action key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">Ir a la inscripción</Action>)}<Button onClick={()=>setContactOpen(true)} variant={enrollment.direct.length?"tertiary":"primary"}>Contactar a la institución</Button>{enrollment.information.map(l=><Action key={l.url} href={l.url} variant="tertiary" target="_blank" rel="noopener noreferrer">Información de inscripción</Action>)}</div>
@@ -188,13 +192,14 @@ export function CoursePage({id,fromCatalogue=false}:{id:string;fromCatalogue?:bo
  {d&&<CourseFacts detail={d}/>}
  {d?.sections?.filter(s=>!norm(s.title).includes("duracion")).map((s,i)=><section key={s.title+i} className="detail-section"><h2>{s.title}</h2>{norm(s.title).includes("requisitos")?<RequirementList body={s.body}/>:<p>{s.body}</p>}</section>)}
  {!d?.description.length&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
- </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{facts.modality!=="Virtual"&&address&&<AddressCard address={address} locations={locations}/>}
+ </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{address&&<AddressCard address={address} locations={locations}/>}
  {inst&&<Action href={institutionRoute(inst)}>Ver institución</Action>}
  </aside></section>
  {contactOpen&&<ContactSelector contacts={contacts} onClose={()=>setContactOpen(false)}/>}
- {related.length>0&&<section className="course-section"><div className="container section"><SectionHeading title="Cursos relacionados" href={catalog({area:c.category})} action="Ver todos los cursos del área"/><div className="course-grid">{related.map(o=><CourseCard key={o.url} course={o}/>)}</div></div></section>}</>;
+ {editions.length>0&&<section className="container section"><SectionHeading title="Otras ediciones y sedes" description="Cada ficha conserva sus propios requisitos, institución y datos de inscripción." href={catalog({q:displayCourseName(c.name),anio:"todos"})} action="Ver todas las ediciones"/><div className="course-grid">{editions.map(o=><CourseCard key={o.url} course={o}/>)}</div></section>}
+ {related.length>0&&<section className="course-section"><div className="container section"><SectionHeading title="Cursos relacionados" href={catalog({area:c.category,anio:"todos"})} action="Ver todos los cursos del área"/><div className="course-grid">{related.map(o=><CourseCard key={o.url} course={o}/>)}</div></div></section>}</>;
 }
-export function LocalitiesPage(){return <><PageTitle title="Localidades" description="Encontrá propuestas de formación cerca tuyo."/><section className="container section"><div className="resource-grid">{Object.entries(localityCourses).map(([name,entry])=><article className="resource-link" key={name}><a className="card-surface resource-card-link" href={catalog({localidad:name})} aria-label={name}><h3>{name}</h3><p className="course-type">{courseCount(entry.courses.filter(u=>data.courses.some(c=>c.url===u)).length)}</p><span className="text-link">Explorar cursos</span></a></article>)}</div></section></>;}
+export function LocalitiesPage(){return <><PageTitle title="Localidades" description="Encontrá propuestas de formación cerca tuyo."/><section className="container section"><div className="resource-grid">{Object.entries(localityCourses).map(([name,entry])=><article className="resource-link" key={name}><a className="card-surface resource-card-link" href={catalog({localidad:name,anio:"todos"})} aria-label={name}><h3>{name}</h3><p className="course-type">{courseCount(entry.courses.filter(u=>data.courses.some(c=>c.url===u)).length)}</p><span className="text-link">Explorar cursos</span></a></article>)}</div></section></>;}
 export function AreasPage(){return <><PageTitle title="Áreas temáticas" description="Elegí un área y conocé todos sus cursos."/><section className="container section"><div className="area-grid">{data.categories.map(c=><AreaLink key={c.name} category={c}/>)}</div></section></>;}
 const localityOf=(i:Institution)=>details.institutions[i.url]?.subtitle||data.locations.find(l=>l.url===i.url)?.locality||"";
 export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
@@ -211,7 +216,7 @@ export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
  useEffect(()=>{if(!selected||compact||!list.current)return;const row=Array.from(list.current.querySelectorAll<HTMLElement>("[data-institution]")).find(el=>el.dataset.institution===selected);if(row){const container=list.current;const offset=row.getBoundingClientRect().top-container.getBoundingClientRect().top+container.scrollTop;if(offset<container.scrollTop||offset+row.offsetHeight>container.scrollTop+container.clientHeight)container.scrollTo({top:Math.max(0,offset-12),behavior:"instant"})}},[selected,compact]);
  return <><PageTitle title="Instituciones" description="Conocé las instituciones educativas y sus sedes."/>
  <section className="container section"><div className="directory-heading section-head" id="instituciones-resultados"><h2>Instituciones y sedes</h2></div><div className="directory-filters"><div className="field"><span>Buscar institución</span><Autocomplete value={query} onChange={v=>{setQuery(v);resetSelection()}} entries={directoryEntries} label="Buscar institución" placeholder="Nombre de la institución" onSelect={item=>{if(item.kind==="locality"){setQuery("");setLocality(item.title);resetSelection()}else location.hash=item.href}}/></div><Select label="Localidad" value={locality} change={v=>{setLocality(v);resetSelection()}} options={data.localities} placeholder="Todas las localidades"/></div>
- <p className="directory-count" aria-live="polite">{filtered.length} registros encontrados</p>
+ <p className="directory-count" aria-live="polite">{filtered.length} {filtered.length===1?"registro encontrado":"registros encontrados"}</p>
  <div className="directory-split">
  <div className="directory-results" ref={list} aria-label="Listado de instituciones" tabIndex={0}>
  {shown.map(i=><div key={i.url} data-institution={i.url} className={"directory-entry"+(selected===i.url?" is-selected":"")}><DirectoryInstitutionCard institution={i} selected={selected===i.url} onMap={locations.some(l=>l.url===i.url)?()=>{selectLocation(i.url);if(compact)document.getElementById("directory-map")?.scrollIntoView({block:"center"})}:undefined}/></div>)}
@@ -230,7 +235,7 @@ export function InstitutionPage({id}:{id:string}){
  const categories=[...new Set(courses.map(c=>c.category))];
  return <><PageTitle title={editorialName(i.name)} crumbs={[{label:"Instituciones",href:"#/instituciones"}]}/>
  <section className="container section institution-detail"><div className="detail-main"><InstitutionPhoto institutionUrl={i.url}/><h2>Datos de contacto</h2>{contactList.length?<ContactList contacts={contactList}/>:!address?<p>Información de contacto no disponible.</p>:null}</div>{address&&<AddressCard address={address} locations={loc}/>}</section>
- <section className="course-section"><div className="container section"><div className="section-head"><div><h2>Cursos de esta institución</h2><p>{courses.length} cursos en el catálogo</p></div><FilterDropdown label="Área temática" values={area} onChange={setArea} options={categories} placeholder="Todas las áreas" multi/></div><div className="course-grid two-columns">{courses.filter(c=>!area.length||area.includes(c.category)).map(c=><CourseCard key={c.url} course={c}/>)}</div>{!courses.length&&<Empty title="No hay cursos publicados" description="Consultá a la institución para conocer su oferta actual."/>}</div></section></>;
+ <section className="course-section"><div className="container section"><div className="section-head"><div><h2>Cursos de esta institución</h2><p>{courseCount(courses.length)} en el catálogo</p></div><FilterDropdown label="Área temática" values={area} onChange={setArea} options={categories} placeholder="Todas las áreas" multi/></div><div className="course-grid two-columns">{courses.filter(c=>!area.length||area.includes(c.category)).map(c=><CourseCard key={c.url} course={c}/>)}</div>{!courses.length&&<Empty title="No hay cursos publicados" description="Consultá a la institución para conocer su oferta actual."/>}</div></section></>;
 }
 export function FAQPage(){
  const groups=[...new Set(details.faq.map(f=>f.group))];
@@ -238,7 +243,9 @@ export function FAQPage(){
 }
 export function ResourcePage({slug}:{slug:string}){
  const titles:Record<string,string>={biblioteca:"Biblioteca",tutoriales:"Tutoriales",universidad:"Universidad Nacional de Lomas de Zamora"};
- const r=details.resources[slug];if(!titles[slug])return <NotFound/>;
- return <><PageTitle title={titles[slug]} description={slug==="biblioteca"?"Documentación para tu formación y expandir tu conocimiento":slug==="tutoriales"?"Videos educativos y de formación profesional":undefined}/><section className="container section detail-main resource-page">{r?.headings.slice(1,2).map(s=><h2 key={s}>{s}</h2>)}{r?.paragraphs?.map((s,i)=><p key={i}>{s}</p>)}{r?.links.filter(l=>!l.url.includes("htmlcodex")&&!l.url.includes("themewagon")).map(l=><Action variant="tertiary" key={l.url} href={l.url}>{l.name}</Action>)}{slug!=="universidad"&&!r?.links.filter(l=>!l.url.includes("htmlcodex")&&!l.url.includes("themewagon")).length&&<Empty title={slug==="biblioteca"?"No hay documentos disponibles":"No hay videos publicados"} description=""><Action href="#/">Volver al inicio</Action></Empty>}</section></>;
+ const available=availableLearningResources(details.resources),[selected,setSelected]=useState(available.includes(slug as "biblioteca"|"tutoriales")?slug:available[0]||"");
+ if(slug==="universidad"){const r=details.resources[slug];return <><PageTitle title={titles[slug]}/><section className="container section detail-main resource-page">{r?.paragraphs?.map((s,i)=><p key={i}>{s}</p>)}{publishedResourceLinks(r).map(l=><Action key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.name}</Action>)}</section></>}
+ if(!["recursos","biblioteca","tutoriales"].includes(slug))return <NotFound/>;
+ return <><PageTitle title="Recursos para aprender"/><section className="container section detail-main resource-page">{available.length>0?<><div className="result-view-switch" role="group" aria-label="Tipo de recurso">{available.map(key=><button key={key} type="button" aria-pressed={selected===key} onClick={()=>setSelected(key)}>{titles[key]}</button>)}</div><div className="resource-grid">{publishedResourceLinks(details.resources[selected]).map(l=><article key={l.url} className="resource-link"><a href={l.url} className="card-surface resource-card-link" target="_blank" rel="noopener noreferrer"><h3>{l.name}</h3><span className="text-link">Ver recurso</span></a></article>)}</div></>:<Empty title="No hay recursos publicados" description="Por el momento no hay documentos ni tutoriales disponibles."><Action href="#/">Volver al inicio</Action></Empty>}</section></>;
 }
 export function NotFound(){return <section className="error-page"><div className="container section"><p className="error-code">404</p><h1 aria-label="Página no encontrada">No encontramos esta página</h1><p>Revisá la dirección o explorá las propuestas de Aprender Lomas.</p><Action href="#/">Volver al inicio</Action></div></section>}

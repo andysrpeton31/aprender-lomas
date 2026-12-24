@@ -49,7 +49,7 @@ test("FAQ contains source answers and missing data stays conditional",()=>{
  assert.ok(Object.values(details.courses).some(c=>c.sections.some(s=>s.title.includes("Duración")&&/\d/.test(s.body))));
  assert.ok(Object.values(details.courses).some(c=>!c.sections.some(s=>s.title.includes("Duración")&&/\d/.test(s.body))));
 });
-test("all 526 course descriptions are present and source links are valid",()=>{
+test("all retained course descriptions are present and source links are valid",()=>{
  for(const c of catalogue.courses){
   const d=details.courses[c.url];
   assert.ok(d.description.length&&d.description.every(p=>typeof p==="string"&&p.trim().length>0),c.url);

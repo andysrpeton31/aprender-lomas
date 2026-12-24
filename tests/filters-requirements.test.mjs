@@ -23,7 +23,7 @@ test("source requirements split explicit markers and normalize known equivalent 
 
 import {requirementsCatalog} from "../src/data/requirementsCatalog.ts";
 import {readdirSync} from "node:fs";
-test("all 526 courses audited and every published requirements field explicitly mapped",()=>{
+test("all retained courses audited and every published requirements field explicitly mapped",()=>{
  const courses=Object.assign({},...readdirSync(new URL("../src/data/details/",import.meta.url)).filter(p=>p.endsWith(".json")).map(p=>JSON.parse(readFileSync(new URL("../src/data/details/"+p,import.meta.url),"utf8")).courses||{}));
  const bodies=Object.values(courses).flatMap(c=>c.sections.filter(s=>/requisitos/i.test(s.title)).map(s=>s.body));
  assert.equal(Object.keys(courses).length,532);assert.equal(bodies.length,494);assert.equal(new Set(bodies).size,77);
