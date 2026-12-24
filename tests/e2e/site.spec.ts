@@ -541,7 +541,7 @@ test('directory title precedes filters, compact photo left and map action indepe
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),surface=row.locator('.directory-entry-surface'),photo=row.locator('.institution-photo'),copy=row.locator('.directory-card-copy'),primary=row.locator('.institution-card-link'),map=row.locator('.directory-map-button');
  const p=await photo.boundingBox(),c=await copy.boundingBox(),a=await primary.boundingBox(),b=await map.boundingBox();
  expect(p!.x+p!.width).toBeLessThan(c!.x);expect(Math.abs(p!.y-c!.y)).toBeLessThan(2);
- expect(a!.x).toBeLessThan(b!.x);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);
+ expect(a!.x).toBeLessThan(b!.x);expect(Math.abs((a!.y+a!.height/2)-(b!.y+b!.height/2))).toBeLessThan(2);
  await map.click();await expect(page).toHaveURL(/#\/instituciones$/);await expect(page.locator('.institution-map-popup')).toBeVisible();
  await expect(surface).toHaveCSS('box-shadow','none');
  const url=await primary.getAttribute('href');const title=await row.locator('h3').boundingBox();
@@ -717,7 +717,7 @@ test('directory focus and scrollbar are consistent, independent map action and w
  expect(await measure(options)).toBe(await measure(page.locator('.directory-results')));
  await page.keyboard.press('Escape');
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),cta=row.locator('.institution-card-link'),mapButton=row.locator('.directory-map-button');
- await row.locator('h3').hover();await expect(cta).toHaveCSS('text-decoration-line','underline');
+ await row.locator('h3').scrollIntoViewIfNeeded();const headingBox=(await row.locator('h3').boundingBox())!;await page.mouse.move(headingBox.x+headingBox.width/2,headingBox.y+headingBox.height/2);await expect(cta).toHaveCSS('text-decoration-line','underline');
  await mapButton.hover();await expect(cta).toHaveCSS('text-decoration-line','none');await expect(mapButton).toHaveCSS('padding-left','12px');
  const map=page.locator('.directory-map .map');await map.scrollIntoViewIfNeeded();
  await expect(map).toHaveAttribute('data-map-zoom',/\d+/);
