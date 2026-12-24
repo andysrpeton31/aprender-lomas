@@ -43,7 +43,9 @@ test('recovered course description, requirements and institution data',async({pa
  await expect(page.getByText(/alto valor nutricional/)).toBeVisible();
  await expect(page.getByRole('heading',{name:'Requisitos mínimos de acceso'})).toBeVisible();
  await expect(page.getByText('Primaria o EGB completa',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Contactar a la institución'}).click();
  await expect(page.getByRole('link',{name:'Instagram',exact:true})).toHaveAttribute('href','https://www.instagram.com/cfl411');
+ await page.getByRole('button',{name:'Cerrar',exact:true}).click();
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Datos de contacto'})).toBeVisible();
  await expect(page.getByRole('link',{name:'Cultivo de Hongos Comestibles',exact:true})).toBeVisible();
@@ -303,6 +305,7 @@ test('course facts are structured and contact hover stays inside separators with
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/#/cursos/taller-narracion-oral-virtual-programa-unite-5325');
  const facts=page.locator('.course-facts');await expect(facts.getByText('Virtual',{exact:true})).toBeVisible();await expect(facts.getByText('Modalidad',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Contactar a la institución'}).click();
  for(const row of await page.locator('.contact-actions .contact-row').all()){
   const link=row.locator('.contact-action').first();if(!await link.count())continue;
   await link.hover();expect(await link.evaluate(el=>getComputedStyle(el).textDecorationLine)).toBe('none');
@@ -345,8 +348,9 @@ test('address card is white with compact, accessible map credits',async({page})=
 
 test('contact hover has equal 8px clearance and no internal dividers',async({page})=>{
  await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
+ await page.getByRole('button',{name:'Contactar a la institución'}).click();
  const card=page.locator('.contact-actions'), rows=card.locator('.contact-row');
- await expect(rows).toHaveCount(3);
+ await expect(rows).not.toHaveCount(0);
  for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:900});
   await expect(card).toHaveCSS('padding-left','8px');

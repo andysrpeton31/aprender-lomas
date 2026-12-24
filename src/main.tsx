@@ -56,14 +56,14 @@ function Home(){
  <section className="container section faq"><SectionHeading title="Preguntas frecuentes" href="#/preguntas" action="Ver todas las preguntas"/><div className="accordion">{details.faq.slice(0,3).map(f=><details key={f.question}><summary>{f.question}<Icon name="expand_more"/></summary><div className="accordion-body">{f.answer.map((a,i)=><p key={i}>{a}</p>)}</div></details>)}</div></section></>;
 }
 function App(){
- const [navigation,setNavigation]=useState({hash:location.hash||"#/",serial:0});const {hash,serial}=navigation;
- useEffect(()=>{const onHash=()=>{setNavigation(n=>({hash:location.hash||"#/",serial:n.serial+1}));window.scrollTo({top:0,behavior:"instant"});};window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash)},[]);
+ const [navigation,setNavigation]=useState({hash:location.hash||"#/",serial:0,fromCatalogue:false});const {hash,serial,fromCatalogue}=navigation;
+ useEffect(()=>{const onHash=(e:HashChangeEvent)=>{setNavigation(n=>({hash:location.hash||"#/",serial:n.serial+1,fromCatalogue:/^#\/cursos(?:\?|$)/.test(new URL(e.oldURL).hash)}));window.scrollTo({top:0,behavior:"instant"});};window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash)},[]);
  const [path,search]=hash.slice(1).split("?");const route=path||"/";
  useEffect(()=>{document.title=((route==="/"?"¿Qué querés aprender hoy?":document.querySelector("main h1")?.textContent)||"Aprender Lomas")+" | Aprender Lomas"},[hash]);
  const parts=route.split("/").filter(Boolean);let content;let id="";try{id=decodeURIComponent(parts[1]||"")}catch{}
  if(route==="/"||route==="inicio")content=<Home/>;
  else if(parts[0]==="cursos"&&parts.length===1)content=<CataloguePage key={serial} params={new URLSearchParams(search)}/>;
- else if(parts[0]==="cursos"&&parts.length===2)content=<CoursePage key={id} id={id}/>;
+ else if(parts[0]==="cursos"&&parts.length===2)content=<CoursePage key={id} id={id} fromCatalogue={fromCatalogue}/>;
  else if(parts[0]==="instituciones"&&parts.length===1)content=<InstitutionsPage mapFirst={new URLSearchParams(search).get("vista")==="mapa"}/>;
  else if(parts[0]==="instituciones"&&parts.length===2)content=<InstitutionPage key={id} id={id}/>;
  else if(route==="/areas")content=<AreasPage/>;

@@ -2,6 +2,7 @@ import whatsappLogo from "../assets/social-whatsapp.svg";
 import {phoneMethods} from "../data/contactMethods";
 import {courseEdition,latestEdition,displayCourseName,editorialName} from "../data/courseEditions";
 import {courseFacts} from "../data/courseFacts";
+import {enrollmentOptions} from "../data/enrollment";
 import instagramLogo from "../assets/social-instagram.svg";
 import facebookLogo from "../assets/social-facebook.svg";
 import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
@@ -159,27 +160,38 @@ function ContactList({contacts}:{contacts:Contact[]}){
  return url?<div key={c.label+i} className="contact-row"><dt className="sr-only">{c.label}</dt><dd><a href={url} className="contact-action" target="_blank" rel="noopener noreferrer">{isInstagram?<img src={instagramLogo} alt=""/>:isFacebook?<img src={facebookLogo} alt=""/>:<Icon name="language"/>}<span>{text}</span></a></dd></div>:null;
  })}</dl>;
 }
-export function CoursePage({id}:{id:string}){
+function ContactSelector({contacts,onClose}:{contacts:Contact[];onClose:()=>void}){
+ const compact=useCompactFilters(),dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{if(!compact)dialog.current?.showModal();return()=>dialog.current?.close()},[compact]);
+ const content=contacts.length?<ContactList contacts={contacts}/>:<p>No hay canales de contacto publicados para esta institución.</p>;
+ if(compact)return <FilterSheet title="Contactar a la institución" onClose={onClose} onApply={onClose} onClear={()=>{}} hideFooter>{content}</FilterSheet>;
+ return <dialog ref={dialog} className="contact-dialog" aria-label="Contactar a la institución" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}><div className="contact-dialog-heading"><h2>Contactar a la institución</h2><Button variant="tertiary" aria-label="Cerrar" onClick={onClose}><Icon name="close"/></Button></div>{content}</dialog>;
+}
+export function CoursePage({id,fromCatalogue=false}:{id:string;fromCatalogue?:boolean}){
+ const [contactOpen,setContactOpen]=useState(false);
  const c=data.courses.find(c=>c.id===id);if(!c)return <NotFound/>;
  const d=details.courses[c.url], inst=d?.institutionUrl;
  const locations=data.locations.filter(l=>l.url===inst);
  const address=addressWithLocality(d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||(locations.length===1?locations[0].address:undefined),locations);
  const institution=inst?data.institutions.find(i=>i.url===inst):undefined;
-
- const back=readResults();
+ const contacts=[...new Map([...(d?.contacts||[]),...(inst?details.institutions[inst]?.contacts||[]:[])].filter(x=>!/direcci[oó]n/i.test(x.label)).map(x=>[norm(x.label)+norm(x.value),x])).values()];
+ const enrollment=enrollmentOptions(d,c.sourceStatus==="historical"),facts=courseFacts(d),year=courseEdition(c);
+ const back=fromCatalogue?readResults():null;
  const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category).slice(0,3);
-  return <><PageTitle title={displayCourseName(c.name)} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category})}]}/>
- <section className="container section detail-layout"><div className="detail-main"><a className="course-back-link" href={back?.hash||catalog()}>{back?"Volver a los resultados":"Ver todos los cursos"}</a><p className="course-type">{c.type}</p>
+ return <><PageTitle title={displayCourseName(c.name)} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category})}]}/>
+ <section className="container section detail-layout"><div className="detail-main"><a className="course-back-link" href={back?.hash||catalog()}>{back?"Volver a los resultados":"Ver todos los cursos"}</a><div className="course-attributes detail-attributes">{c.type&&<span className="course-attribute-chip">{c.type}</span>}{year&&<span className="course-attribute-chip edition-chip">{year}</span>}{facts.modality!=="No informada"&&<span className="course-attribute-chip">{facts.modality}</span>}</div>
+ <section className="enrollment-card" aria-label="Inscripción"><h2>Inscripción</h2><p>{enrollment.historical?"Este curso corresponde a una publicación anterior. Su disponibilidad actual no está confirmada.":d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>
+ <div className="enrollment-actions">{enrollment.direct.map(l=><Action key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">Ir a la inscripción</Action>)}<Button onClick={()=>setContactOpen(true)} variant={enrollment.direct.length?"tertiary":"primary"}>Contactar a la institución</Button>{enrollment.information.map(l=><Action key={l.url} href={l.url} variant="tertiary" target="_blank" rel="noopener noreferrer">Información de inscripción</Action>)}</div>
+ <dl className="enrollment-facts"><div><dt>Ubicación</dt><dd>{facts.modality==="Virtual"?"Virtual":address||"Consultá con la institución"}</dd></div><div><dt>Costo</dt><dd>Consultá con la institución</dd></div><div><dt>Fecha y horario</dt><dd>Consultá con la institución</dd></div></dl></section>
  {!!d?.notices?.length&&<div className="notice"><Icon name="info"/><div>{d.notices.map((notice,i)=><p key={i}>{notice}</p>)}</div></div>}
  {d?.description.length>0&&<CourseDescription paragraphs={d.description}/>}
  {d&&<CourseFacts detail={d}/>}
  {d?.sections?.filter(s=>!norm(s.title).includes("duracion")).map((s,i)=><section key={s.title+i} className="detail-section"><h2>{s.title}</h2>{norm(s.title).includes("requisitos")?<RequirementList body={s.body}/>:<p>{s.body}</p>}</section>)}
  {!d?.description.length&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
- <section className="detail-section"><h2>Inscripción</h2><p>{d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>{!!d?.enrollmentLinks?.length&&<div className="enrollment-links">{d.enrollmentLinks.map(l=><Action key={l.url} href={l.url} variant="tertiary">Consultar enlace de inscripción</Action>)}</div>}</section>
- </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{address&&<AddressCard address={address} locations={locations}/>}
- {d?.contacts?.some(c=>!/direcci[oó]n/i.test(c.label))&&<ContactList contacts={d.contacts.filter(c=>!/direcci[oó]n/i.test(c.label))}/>}
+ </div><aside className="side-card"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><h3>{institution?.name||c.institution}</h3>{facts.modality!=="Virtual"&&address&&<AddressCard address={address} locations={locations}/>}
  {inst&&<Action href={institutionRoute(inst)}>Ver institución</Action>}
  </aside></section>
+ {contactOpen&&<ContactSelector contacts={contacts} onClose={()=>setContactOpen(false)}/>}
  {related.length>0&&<section className="course-section"><div className="container section"><SectionHeading title="Cursos relacionados" href={catalog({area:c.category})} action="Ver todos los cursos del área"/><div className="course-grid">{related.map(o=><CourseCard key={o.url} course={o}/>)}</div></div></section>}</>;
 }
 export function LocalitiesPage(){return <><PageTitle title="Localidades" description="Encontrá propuestas de formación cerca tuyo."/><section className="container section"><div className="resource-grid">{Object.entries(localityCourses).map(([name,entry])=><article className="resource-link" key={name}><a className="card-surface resource-card-link" href={catalog({localidad:name})} aria-label={name}><h3>{name}</h3><p className="course-type">{courseCount(entry.courses.filter(u=>data.courses.some(c=>c.url===u)).length)}</p><span className="text-link">Explorar cursos</span></a></article>)}</div></section></>;}

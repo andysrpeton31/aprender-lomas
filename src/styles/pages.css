@@ -313,3 +313,17 @@
 .map-drop-shape{position:absolute;top:2px;left:2px;width:32px;height:32px;transform:rotate(-45deg);border-radius:50% 50% 50% 0;background:var(--primary-600);border:2px solid white}
 .map-drop-glyph{position:absolute;top:10px;left:9px;width:18px;height:18px;background:#fff;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
 .map-drop:is(:hover,.is-selected) .map-drop-shape{background:var(--primary-900)}
+
+/* Inscripción prioritaria y reutilización de los canales de contacto. */
+.detail-attributes{margin:12px 0 20px}
+.enrollment-card{background:var(--surface-subtle,#edf4f5);padding:24px;border-radius:8px;display:flex;flex-direction:column;gap:16px;margin:0 0 24px}
+.enrollment-card h2,.enrollment-card p{margin:0}
+.enrollment-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.enrollment-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding-top:16px;border-top:1px solid var(--border,#d2dfe2)}
+.enrollment-facts dt{font-size:13px;color:var(--muted,#526b73);margin-bottom:4px}
+.enrollment-facts dd{margin:0;overflow-wrap:anywhere}
+.contact-dialog{width:min(480px,calc(100% - 32px));max-height:85vh;border:0;border-radius:12px;padding:24px;color:inherit;background:white;box-shadow:0 12px 48px #18344033}
+.contact-dialog::backdrop{background:#172b3670}
+.contact-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.contact-dialog-heading h2{margin:0;font-size:20px}
+@media(max-width:720px){.enrollment-card{padding:16px}.enrollment-facts{grid-template-columns:1fr}.enrollment-actions>*{width:100%}}

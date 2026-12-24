@@ -69,7 +69,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
   </>}
  </div>
 }
-export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtrar cursos"}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count?:number;title?:string}){
+export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtrar cursos",hideFooter=false}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count?:number;title?:string;hideFooter?:boolean}){
  const sheet=useRef<HTMLDivElement>(null),scrim=useRef<HTMLButtonElement>(null),grab=useRef<HTMLButtonElement>(null),gesture=useRef<{y:number;id:number;height:number;time:number}|null>(null),id=useId();
  const [motion,setMotion]=useState({offset:0,stretch:0,drag:false});
  const entrance=useRef<Animation|null>(null),exiting=useRef<Animation[]>([]),closing=useRef(false);
@@ -89,7 +89,7 @@ export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtr
   const previous=document.activeElement as HTMLElement|null,keyboard=!!previous?.matches(":focus-visible"),overflow=document.body.style.overflow,root=document.getElementById("root"),wasInert=root?.inert||false;
   document.body.style.overflow="hidden";if(root)root.inert=true;
   (keyboard?grab.current:sheet.current)?.focus({preventScroll:true});
-  const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();closeRef.current();return}if(e.key==="Tab"){const nodes=[...sheet.current?.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled])")||[]];const first=nodes[0],last=nodes.at(-1);if(document.activeElement===sheet.current||!sheet.current?.contains(document.activeElement)){e.preventDefault();(e.shiftKey?last:first)?.focus();return}if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};
+  const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();closeRef.current();return}if(e.key==="Tab"){const nodes=[...sheet.current?.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href]")||[]];const first=nodes[0],last=nodes.at(-1);if(document.activeElement===sheet.current||!sheet.current?.contains(document.activeElement)){e.preventDefault();(e.shiftKey?last:first)?.focus();return}if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};
   document.addEventListener("keydown",key);
   return()=>{document.body.style.overflow=overflow;if(root)root.inert=wasInert;document.removeEventListener("keydown",key);if(keyboard)previous?.focus({preventScroll:true})};
  },[]);
@@ -103,7 +103,7 @@ export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtr
    <button ref={grab} type="button" className="sheet-grab" aria-label="Deslizá hacia abajo para cerrar" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={e=>end(e,true)} onLostPointerCapture={e=>{if(gesture.current)end(e,true)}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();dismiss(onClose)}}}><span/></button>
    <div className="filter-sheet-heading"><h2 id={id}>{title}</h2><button type="button" className="filter-close" aria-label="Cerrar" onClick={()=>dismiss(onClose)}><FilterIcon name="close"/></button></div>
    <div className="filter-sheet-content">{children}</div>
-   <div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button onClick={()=>dismiss(onApply)}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>
+   {!hideFooter&&<div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button onClick={()=>dismiss(onApply)}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>}
   </div>
  </div>,document.body)
 }
