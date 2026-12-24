@@ -206,6 +206,18 @@ test('footer separates navigation and municipal identity at all breakpoints',asy
  }
 });
 
+test('course cost differentiates explicit UniTE no fee from unpublished information',async({page})=>{
+ await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
+ const missing=page.locator('.enrollment-facts .cost-not-published');
+ await expect(missing).toHaveText('No informado. Consultá con la institución.');
+ await expect(missing).toHaveCSS('color','rgb(172, 29, 55)');
+ await page.goto('/#/cursos/cultivo-de-orquideas-i-programa-unite-1532');
+ const cost=page.locator('.enrollment-facts dd').first();
+ await expect(cost).toHaveText('No arancelado (programa UniTE)');
+ await expect(cost).toHaveAttribute('title',/no arancelado/);
+ await expect(page.locator('.enrollment-facts .cost-not-published')).toHaveCount(0);
+});
+
 test('help center filters by category, tolerates typos and handles empty results',async({page})=>{
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});await page.goto('/#/preguntas');
