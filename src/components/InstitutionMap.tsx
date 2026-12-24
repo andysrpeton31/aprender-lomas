@@ -5,7 +5,7 @@ import "leaflet.markercluster";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import {clusterLevel,clusterTotal} from "../data/cluster";
 import {displayCourseName,courseEdition} from "../data/courseEditions";
-import {isCatalogue,rememberResults,readResults} from "../data/navigation";
+import {isCatalogue,rememberResults,readResults,mapForHash} from "../data/navigation";
 import school from "../assets/ui-school.svg";
 import institution from "../assets/ui-account_balance.svg";
 import type {Location,Course} from "../data/types";
@@ -52,13 +52,14 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
      marker.on("click",()=>{if(item.url)selectRef.current?.(item.url)});
    }
    group.addTo(map);
-   const saved=coursesByLocation&&isCatalogue(location.hash)?(history.state?.map||((readResults()?.hash===location.hash)&&readResults()?.map)):null;
-   if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lng)&&Number.isFinite(saved.zoom))map.setView([saved.lat,saved.lng],saved.zoom,{animate:false});
+   const mapHash=location.hash;
+   const saved=coursesByLocation&&isCatalogue(mapHash)?mapForHash(mapHash,history.state?.map,readResults()?.map):undefined;
+   if(saved)map.setView([saved.lat,saved.lng],saved.zoom,{animate:false});
    else if(group.getLayers().length)map.fitBounds(group.getBounds(),{padding:[24,24],maxZoom:preview?16:14,animate:false});
-   const rememberMap=()=>{if(coursesByLocation&&isCatalogue(location.hash)){const center=map.getCenter();history.replaceState({...history.state,map:{lat:center.lat,lng:center.lng,zoom:map.getZoom()}},"",location.href);rememberResults()}};
+   const rememberMap=()=>{if(coursesByLocation&&isCatalogue(mapHash)&&location.hash===mapHash){const center=map.getCenter();history.replaceState({...history.state,map:{hash:mapHash,lat:center.lat,lng:center.lng,zoom:map.getZoom()}},"",location.href);rememberResults()}};
    map.on("moveend zoomend",rememberMap);
    const observer=new ResizeObserver(()=>map.invalidateSize({animate:false,pan:false}));observer.observe(ref.current);
-   return ()=>{observer.disconnect();live.current=null;map.stop();map.remove();};
+   return ()=>{observer.disconnect();map.off("moveend zoomend",rememberMap);live.current=null;map.stop();map.remove();};
  },[locations,preview,coursesByLocation]);
  useEffect(()=>{
   if(preview||!live.current)return;

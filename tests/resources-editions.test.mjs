@@ -20,3 +20,12 @@ test('empty resources are hidden and vendor attribution is not educational mater
  resources.tutoriales.links.push({name:'Video',url:'https://example.com/video'});
  assert.deepEqual(availableLearningResources(resources),['tutoriales']);
 });
+
+import {mapForHash} from '../src/data/navigation.ts';
+test('map viewport restores only for the exact catalogue criteria',()=>{
+ const old={hash:'#/cursos?anio=todos&vista=mapa',lat:1,lng:2,zoom:12};
+ const next={...old,hash:'#/cursos?anio=2027&vista=mapa'};
+ assert.equal(mapForHash(next.hash,old),undefined);
+ assert.equal(mapForHash(next.hash,old,next),next);
+ assert.equal(mapForHash(old.hash,old),old);
+});

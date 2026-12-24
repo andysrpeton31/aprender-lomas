@@ -17,7 +17,11 @@ export function rememberResults(){
  history.replaceState(entry,"",location.href);
  try{sessionStorage.setItem("aprender:results",JSON.stringify({hash:location.hash,...entry}))}catch{}
 }
-export function readResults():{hash:string;scrollY?:number;map?:{lat:number;lng:number;zoom:number}}|null{
+export type SavedMap={hash:string;lat:number;lng:number;zoom:number};
+export function mapForHash(hash:string,...candidates:(SavedMap|undefined|null)[]):SavedMap|undefined{
+ return candidates.find((map):map is SavedMap=>!!map&&map.hash===hash&&Number.isFinite(map.lat)&&Number.isFinite(map.lng)&&Number.isFinite(map.zoom));
+}
+export function readResults():{hash:string;scrollY?:number;map?:SavedMap}|null{
  try{const result=JSON.parse(sessionStorage.getItem("aprender:results")||"null");return result&&isCatalogue(result.hash)?result:null}catch{return null}
 }
 export function returnToResults(){
