@@ -194,7 +194,7 @@ test('footer separates navigation and municipal identity at all breakpoints',asy
   expect(await footer.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 46, 67)');
   expect(await bar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(11, 35, 53)');
   const [b,m,g,r,e,i]=await Promise.all([brand.boundingBox(),logo.boundingBox(),grid.boundingBox(),bar.boundingBox(),explore.boundingBox(),info.boundingBox()]);
-  expect(Math.abs(b!.width-m!.width)).toBeLessThan(2);
+  expect(Math.abs(b!.width/2-m!.width)).toBeLessThan(2);
   expect(Math.abs(r!.y-g!.y-g!.height)).toBeLessThan(2);
   expect(m!.y).toBeGreaterThan(g!.y+g!.height);
   expect(await footer.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -206,11 +206,34 @@ test('footer separates navigation and municipal identity at all breakpoints',asy
  }
 });
 
+test('help center filters by category, tolerates typos and handles empty results',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/preguntas');
+  const main=page.locator('main'),categories=main.locator('.help-categories'),questions=main.locator('.help-accordion details');
+  await expect(main.getByRole('heading',{name:'¿En qué podemos ayudarte?'})).toBeVisible();
+  await expect(categories.getByRole('button')).toHaveCount(4);
+  await expect(questions).toHaveCount(15);
+  await expect(questions.first()).toHaveAttribute('open','');
+  await questions.first().locator('summary').click();await expect(questions.first()).not.toHaveAttribute('open','');
+  const mode=categories.getByRole('button',{name:/Modalidad y cursada/});
+  await mode.click();await expect(mode).toHaveAttribute('aria-pressed','true');await expect(questions).toHaveCount(3);
+  await main.getByRole('button',{name:'Ver todas',exact:true}).click();await expect(questions).toHaveCount(15);
+  const search=main.getByRole('searchbox',{name:'¿Qué necesitás saber?'});
+  await search.fill('inscrpcion');await expect(main.getByRole('status')).toContainText('resultado');
+  await expect(questions.filter({hasText:'¿Cómo me inscribo en un curso?'})).toBeVisible();
+  await search.fill('zzzz12345');await expect(main.getByRole('heading',{name:'No encontramos coincidencias'})).toBeVisible();
+  await main.getByRole('button',{name:'Ver todas las preguntas'}).click();await expect(search).toHaveValue('');await expect(questions).toHaveCount(15);
+  await expect(main.getByRole('link',{name:'Contactanos'})).toHaveAttribute('href','mailto:aprenderlomas@lomasdezamora.gov.ar');
+  const cols=await categories.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);expect(cols).toBe(width>850?4:2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
+});
+
 test('icon masks render actual glyphs, dropdown hover shades entire option, footer has both marks',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
  await expect(page.locator('footer .footer-brand')).toBeVisible();await expect(page.locator('footer .municipal-mark')).toBeVisible();
  await expect(page.locator('footer .community-mark,footer h2')).toHaveCount(0);
- const logo=await page.locator('footer .footer-brand').boundingBox(),muni=await page.locator('footer .municipal-mark').boundingBox();expect(Math.abs(logo!.width-muni!.width)).toBeLessThan(2);
+ const logo=await page.locator('footer .footer-brand').boundingBox(),muni=await page.locator('footer .municipal-mark').boundingBox();expect(Math.abs(logo!.width/2-muni!.width)).toBeLessThan(2);
  const search=page.getByRole('combobox',{name:'Buscar un curso o una temática'});await search.fill('gastrnomia');
  const option=page.getByRole('option').first();await expect(option).toBeVisible();
  expect(await option.locator('.autocomplete-kind-symbol').evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');

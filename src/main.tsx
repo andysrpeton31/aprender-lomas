@@ -3,6 +3,7 @@ import {createPortal} from "react-dom";
 import {createRoot} from "react-dom/client";
 import {Action,Button,Icon} from "./components/UI";
 import {Autocomplete} from "./components/Autocomplete";
+import {HelpQuestions,helpEntries} from "./components/HelpPage";
 import {allSearchEntries} from "./data/searchIndex";
 import {Brand,MunicipalMark,asset} from "./components/Brand";
 import {CourseCard,AreaLink,InstitutionCard,SectionHeading,CataloguePage,CoursePage,AreasPage,LocalitiesPage,InstitutionsPage,InstitutionPage,FAQPage,ResourcePage,NotFound} from "./components/Pages";
@@ -62,7 +63,7 @@ function Home(){
  <section className="container section"><InstitutionCarousel/></section>
  <section className="container employment"><div className="employment-banner"><img className="employment-photo" src={asset("774b3505d10576ac.jpg")} alt="" loading="lazy"/><div className="employment-copy"><h2>Formación y trabajo</h2><p>Conocé las oportunidades de empleo y capacitación del Municipio.</p></div><Action className="employment-action" href="https://empleo.lomasdezamora.gov.ar/">Conocé más</Action></div></section>
  {learningResources.length>0&&<section className="container section"><div className="section-head"><h2>Seguí aprendiendo</h2><p>Recursos para tu formación.</p></div><div className="resource-grid">{learningResources.map(([label,href,description])=><article className="resource-link" key={href}><a className="card-surface resource-card-link" href={href} aria-label={label}><h3>{label}</h3><p>{description}</p><span className="text-link">Ver más</span></a></article>)}</div></section>}
- <section className="container section faq"><SectionHeading title="Preguntas frecuentes" href="#/preguntas" action="Ver todas las preguntas"/><div className="accordion">{details.faq.slice(0,3).map(f=><details key={f.question}><summary>{f.question}<Icon name="expand_more"/></summary><div className="accordion-body">{f.answer.map((a,i)=><p key={i}>{a}</p>)}</div></details>)}</div></section></>;
+ <section className="container section faq"><SectionHeading title="Preguntas frecuentes" href="#/preguntas" action="Ver todas las preguntas"/><HelpQuestions entries={helpEntries.slice(0,3)}/></section></>;
 }
 function App(){
  const [navigation,setNavigation]=useState({hash:location.hash||"#/",serial:0});const {hash,serial}=navigation;
