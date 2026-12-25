@@ -28,11 +28,11 @@
 .mobile-nav-panel nav a:is(:hover,[aria-current]){background:var(--action-soft)}
 /* Near controls share the same height, spacing and focus interaction as search/select. */
 .home-search-row,.catalogue-search-row,.directory-search-row{display:flex;gap:16px;min-width:0;align-items:flex-start}
-.home-search-row{max-width:min(100%,850px);margin-top:24px}
+.home-search-row{max-width:min(100%,720px);margin-top:24px}
 .home-search-row .autocomplete-hero{flex:1;width:auto;margin-top:0}
 .catalogue-search-row .catalogue-search,.directory-search-row .field{flex:1;min-width:0}
 .directory-filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
-.catalogue-search-row .near-controls,.directory-search-row .near-controls{margin-top:24px}
+.directory-search-row .near-controls{margin-top:24px}
 .near-controls{display:grid;gap:8px;min-width:0;max-width:100%;flex:none}
 .near-control-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .near-toggle{display:flex;align-items:center;gap:8px;min-height:var(--control-height);padding:0 12px;border:1px solid var(--control-border);border-radius:var(--radius-sm);background:white;color:var(--site-action);font:600 15px/22px var(--font);white-space:nowrap}
@@ -47,16 +47,12 @@
 .near-radius .filter-label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .near-status{font-size:13px;line-height:19px;max-width:255px;color:var(--site-muted)}
 .near-error{color:#b91b36}
-.hero .near-toggle{background:white}
-.hero .near-toggle[aria-checked=true]{background:var(--action-soft)}
-.hero .near-status{color:white}
-.hero .near-error{color:#ffd5df}
 .near-chip{justify-self:start}
 .near-radius .filter-menu{min-width:128px;left:auto;right:0}
 @media(max-width:850px){
  .home-search-row,.catalogue-search-row,.directory-search-row{flex-direction:column;gap:10px}
  .home-search-row .autocomplete-hero,.catalogue-search-row .catalogue-search,.directory-search-row .field{width:100%;flex:auto}
- .catalogue-search-row .near-controls,.directory-search-row .near-controls{margin-top:0}
+ .directory-search-row .near-controls{margin-top:0}
  .directory-filters{grid-template-columns:minmax(0,1fr);gap:16px}
  .near-controls{width:100%}
  .near-status{max-width:none}
@@ -68,3 +64,19 @@
 .active-filter-chip:hover,.button.tertiary:hover{background:var(--action-soft)}
 .contact-shortcuts .contact-action,.contact-actions .contact-action,.contact-action[href^="tel:"] .svg-icon,.contact-action[href^="mailto:"] .svg-icon,.contact-action .svg-icon{color:var(--site-action)}
 .address-map-link:hover{color:var(--action-hover)}
+
+/* Near me lives with the catalogue's filters, never beside the search. */
+.course-near-filter{display:grid;gap:var(--space-8);min-width:0;border:1px solid var(--site-divider);border-radius:var(--radius-lg);padding:var(--space-12);background:white}
+.course-near-filter .near-toggle{width:100%;border:0;padding:0;background:transparent;min-height:44px;text-align:left}
+.course-near-filter .near-toggle:hover{background:var(--site-card-hover)}
+.course-near-filter .near-switch-track{margin-left:auto}
+.course-near-filter>p{font-size:14px;line-height:20px;color:var(--site-muted)}
+.course-near-filter>p.near-error{color:#b91b36}
+.course-near-filter .filter-label{font-size:14px}
+.near-radius-options{margin:0;padding:0;border:0;min-width:0}
+.near-radius-options legend{font-size:14px;font-weight:600;margin-bottom:4px}
+.near-radius-options>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.near-radius-options label{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border-radius:var(--radius-sm);font-size:14px;cursor:pointer}
+.near-radius-options label:has(input:checked){color:var(--site-action);background:var(--action-soft)}
+.near-radius-options input{margin:0;width:18px;height:18px;accent-color:var(--site-action);flex:none}
+.filter-sheet-content>.course-near-filter{margin-bottom:var(--space-16)}

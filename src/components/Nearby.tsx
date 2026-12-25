@@ -5,10 +5,15 @@ import type {SearchEntry} from "../data/search";
 import {normalizeSearch} from "../data/search";
 import {FilterDropdown,FilterIcon} from "./FilterControls";
 import {Icon} from "./UI";
-function useNearState(){
+export function useNearState(draft=false){
  const [position,setPosition]=useState<GeoPoint|null>(null),[radius,setRadius]=useState<Radius>(5),[pending,setPending]=useState(false),[error,setError]=useState("");
  const request=useRef(0);
  const disable=()=>{request.current++;setPosition(null);setPending(false);setError("")};
+ const forgetSavedMap=()=>{
+  const state={...history.state};delete state.map;history.replaceState(state,"",location.href);
+  try{const previous=JSON.parse(sessionStorage.getItem("aprender:results")||"null");if(previous?.map){delete previous.map;sessionStorage.setItem("aprender:results",JSON.stringify(previous))}}catch{}
+ };
+ const adopt=(area:NearArea|null,radius:Radius)=>{request.current++;setPending(false);setError("");setRadius(radius);setPosition(area?{lat:area.lat,lng:area.lng}:null);if(area&&!draft)forgetSavedMap()};
  const enable=()=>{
   const id=++request.current;setError("");setPending(true);
   const fail=(message:string)=>{if(id!==request.current)return;setPending(false);setPosition(null);setError(message)};
@@ -17,8 +22,7 @@ function useNearState(){
    if(id!==request.current)return;
    const point={lat:result.coords.latitude,lng:result.coords.longitude};if(!validPoint(point)){fail("No pudimos determinar tu ubicación. Probá nuevamente.");return}
    // Any previously saved map viewport must not accidentally record a private location.
-   const state={...history.state};delete state.map;history.replaceState(state,"",location.href);
-   try{const previous=JSON.parse(sessionStorage.getItem("aprender:results")||"null");if(previous?.map){delete previous.map;sessionStorage.setItem("aprender:results",JSON.stringify(previous))}}catch{}
+   if(!draft)forgetSavedMap();
    setPosition(point);setPending(false);
   },err=>fail(err.code===1?"No tenemos permiso para acceder a tu ubicación. Habilitalo en el navegador si querés usar Cerca mío.":"No pudimos obtener tu ubicación. Podés reintentar o seguir buscando."),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
   catch{fail("No pudimos acceder a tu ubicación. Podés seguir buscando sin este filtro.")}
@@ -36,7 +40,7 @@ function useNearState(){
   return keys
  },[area,courses,locations]);
  const entries=(all:SearchEntry[])=>area?all.filter(e=>allowed.has(e.kind==="category"||e.kind==="locality"?e.kind+":"+normalizeSearch(e.title):e.id)):all;
- return {area,locations,siteDistances:sites,courseDistances:courses,pending,error,radius,setRadius,disable,enable,entries};
+ return {area,locations,siteDistances:sites,courseDistances:courses,pending,error,radius,setRadius,disable,enable,adopt,entries};
 }
 const NearContext=createContext<ReturnType<typeof useNearState>|null>(null);
 export function NearProvider({children}:{children:ReactNode}){const value=useNearState();return <NearContext.Provider value={value}>{children}</NearContext.Provider>}
@@ -51,4 +55,16 @@ export function NearControls({showChip=true}:{showChip?:boolean}){
  {near.error&&<p className="near-status near-error" role="status">{near.error}</p>}
  {showChip&&near.area&&<button className="active-filter-chip near-chip" aria-label="Quitar filtro Cerca mío" type="button" onClick={near.disable}><span>Cerca mío · {near.radius} km</span><FilterIcon name="close"/></button>}
  </div>
+}
+
+/** Course proximity is a filter group; mobile uses the existing sheet's draft. */
+export function CourseNearFilter({state,inline=false}:{state:ReturnType<typeof useNearState>;inline?:boolean}){
+ const checked=!!state.area||state.pending;
+ return <section className="course-near-filter" aria-label="Filtrar por cercanía">
+  <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" className="near-toggle" onClick={checked?state.disable:state.enable}><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
+  <p>Encontrá cursos en un radio de {state.radius} km de tu ubicación.</p>
+  {state.area&&(inline?<fieldset className="near-radius-options"><legend>Distancia</legend><div>{radiusOptions.map(r=><label key={r}><input type="radio" name="course-near-radius" checked={state.radius===r} onChange={()=>state.setRadius(r)}/><span>{r} km</span></label>)}</div></fieldset>:<FilterDropdown label="Distancia" values={[state.radius+" km"]} options={radiusOptions.map(r=>r+" km")} placeholder="5 km" allowEmpty={false} onChange={v=>state.setRadius(radiusOptions.find(r=>r===Number.parseInt(v[0]||"5"))??5)}/>)}
+  {state.pending&&<p className="near-status" role="status">Buscando tu ubicación…</p>}
+  {state.error&&<p className="near-status near-error" role="status">{state.error}</p>}
+ </section>
 }

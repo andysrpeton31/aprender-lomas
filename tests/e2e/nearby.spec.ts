@@ -14,18 +14,40 @@ for(const width of [1440,390,320]){
   const home=page.getByRole('combobox',{name:'Buscar un curso o una temática'});
   await expect(page.locator('.hero-search')).toHaveCSS('height','52px');
   await expect(page.getByRole('button',{name:'Buscar',exact:true})).toHaveCount(0);
-  const toggle=page.getByRole('switch',{name:'Cerca mío'});await expect(toggle).toHaveAttribute('aria-checked','false');
-  await toggle.click();await expect(page.getByRole('button',{name:'Distancia',exact:true})).toHaveText('5 km');
+  await expect(page.getByRole('switch',{name:'Cerca mío'})).toHaveCount(0);
   await home.press('Enter');
-  const results=page.locator('.results-heading p');await expect(results).toHaveText(expected(5).courses.size+' cursos encontrados');
+  const results=page.locator('.results-heading p');await expect(results).toHaveText('532 cursos encontrados');
+  await expect(page.locator('.catalogue-search-row').getByRole('switch')).toHaveCount(0);
+  const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
+  const openFilters=async()=>{if(width<=850)await page.getByRole('button',{name:/^Más filtros/}).click()};
+  const group=page.getByRole('region',{name:'Filtrar por cercanía'});
+  await openFilters();
+  const toggle=group.getByRole('switch',{name:'Cerca mío'});await expect(toggle).toHaveAttribute('aria-checked','false');
+  await toggle.click();
+  if(width>850){
+   await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveText('5 km');
+  }else{
+   await expect(group.getByRole('radio',{name:'5 km',exact:true})).toBeChecked();
+   await expect(results).toHaveText('532 cursos encontrados');
+   await drawer.getByRole('button',{name:/Ver resultados/}).click();
+   await expect(drawer).toHaveCount(0);
+  }
+  await expect(results).toHaveText(expected(5).courses.size+' cursos encontrados');
   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
-  await page.getByRole('button',{name:'Distancia',exact:true}).click();
-  const panel=page.locator(width>850?'.filter-menu':'.filter-sheet');
-  // Desktop commits immediately and unmounts the radio; assert the applied radius instead.
-  if(width>850)await panel.getByRole('radio',{name:'10 km',exact:true}).click();
-  else await panel.getByRole('radio',{name:'10 km',exact:true}).check();
-  if(width<=850)await panel.getByRole('button',{name:'Confirmar',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Distancia',exact:true})).toHaveText('10 km');
+  await openFilters();
+  if(width>850){
+   await group.getByRole('button',{name:'Distancia',exact:true}).click();
+   await page.locator('.filter-menu').getByRole('radio',{name:'10 km',exact:true}).click();
+   await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveText('10 km');
+  }else{
+   // Cancelled edits must not change the active distance.
+   await group.getByRole('radio',{name:'10 km',exact:true}).check();
+   await drawer.getByRole('button',{name:'Cerrar',exact:true}).click();await expect(drawer).toHaveCount(0);
+   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
+   await openFilters();await group.getByRole('radio',{name:'10 km',exact:true}).check();
+   await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0);
+  }
+  await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 10 km');
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Mapa',exact:true}).click();
   await expect(page.getByRole('region',{name:'Mapa de cursos'})).toBeVisible();

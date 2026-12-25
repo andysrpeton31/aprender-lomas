@@ -112,10 +112,13 @@ for(const width of [390,320]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  });
 }
-test('featured icon is present and directional arrows remain only in the hero',async({page})=>{
+test('featured icon is present and the hero uses three distinct Material Symbols',async({page})=>{
  await page.goto('/#/');
  await expect(page.locator('.hero-links .material-symbols-outlined')).toHaveCount(3);
- await expect(page.locator('main a [data-icon=arrow_forward]')).toHaveCount(2);
+ await expect(page.locator('.hero-links a [data-icon=location_on]')).toHaveCount(1);
+ await expect(page.locator('.hero-links a [data-icon=school]')).toHaveCount(1);
+ await expect(page.locator('.hero-links a [data-icon=map]')).toHaveCount(1);
+ await expect(page.locator('main a [data-icon=arrow_forward]')).toHaveCount(0);
  const chip=page.locator('.featured-chip').first();
  const icon=chip.locator('img');await expect(icon).toBeVisible();
  expect(await icon.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);

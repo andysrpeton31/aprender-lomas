@@ -9,7 +9,7 @@ import facebookLogo from "../assets/social-facebook.svg";
 import youtubeLogo from "../assets/social-youtube.svg";
 import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
-import {NearControls,useNear} from "./Nearby";
+import {NearControls,CourseNearFilter,useNear,useNearState} from "./Nearby";
 import {Autocomplete} from "./Autocomplete";
 import {courseEntries,directoryEntries,courseSearch,courseAlternatives,directoryMatches} from "../data/searchIndex";
 import InstitutionMap from "./InstitutionMap";
@@ -121,12 +121,12 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||"",modality:params.getAll("modalidad").filter(v=>modalities.includes(v)),duration:params.getAll("horas").filter(v=>durationRanges.some(r=>r.label===v))})),[page,setPage]=useState(()=>Math.max(1,Number(params.get("pagina"))||1));
  const [view,setView]=useState<"list"|"map">(params.get("vista")==="mapa"?"map":"list");
  const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>params.get("anio")==="todos"?null:/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):latestEdition(data.courses)),[draftEdition,setDraftEdition]=useState<number|null>(null),[more,setMore]=useState(false);const compact=useCompactFilters(),moreId=useId();
- useEffect(()=>{if(!compact)setDraft(null)},[compact]);
- const near=useNear();const previousNear=useRef(near.area);
+ const near=useNear(),draftNear=useNearState(true);const previousNear=useRef(near.area);
+ useEffect(()=>{if(!compact){setDraft(null);draftNear.disable()}},[compact]);
  useEffect(()=>{if(previousNear.current!==near.area){setPage(1);previousNear.current=near.area}},[near.area]);
  const candidates=useMemo(()=>data.courses.filter(c=>(!near.area||near.courseDistances.has(c.url))&&(edition===null||courseEdition(c)===edition)&&matchesFilters(c,filters,localityCourses,details.courses[c.url])),[near.area,near.courseDistances,edition,filters]);
  const filtered=useMemo(()=>{const found=courseSearch(candidates,query);return near.area?[...found].sort((a,b)=>near.courseDistances.get(a.url)!-near.courseDistances.get(b.url)!):found},[candidates,query,near.area,near.courseDistances]);
- const draftCount=useMemo(()=>draft?courseSearch(data.courses.filter(c=>(!near.area||near.courseDistances.has(c.url))&&(draftEdition===null||courseEdition(c)===draftEdition)&&matchesFilters(c,draft,localityCourses,details.courses[c.url])),query).length:0,[draft,query,draftEdition,near.area,near.courseDistances]);
+ const draftCount=useMemo(()=>draft?courseSearch(data.courses.filter(c=>(!draftNear.area||draftNear.courseDistances.has(c.url))&&(draftEdition===null||courseEdition(c)===draftEdition)&&matchesFilters(c,draft,localityCourses,details.courses[c.url])),query).length:0,[draft,query,draftEdition,draftNear.area,draftNear.courseDistances]);
  const alternatives=useMemo(()=>{if(filtered.length)return null;const related=courseAlternatives(candidates,query);return {...related,institutions:near.entries(related.institutions)}},[filtered,candidates,query,near.area,near.siteDistances]);
  const pages=Math.max(1,Math.ceil(filtered.length/12));
  useLayoutEffect(()=>{const previous=history.state?.scrollY??(readResults()?.hash===location.hash?readResults()?.scrollY:0);if(previous)requestAnimationFrame(()=>window.scrollTo({top:previous,behavior:"instant"}));const capture=()=>rememberResults();window.addEventListener("scroll",capture,{passive:true});return()=>window.removeEventListener("scroll",capture)},[]);
@@ -135,9 +135,10 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters());near.disable();};
  const clearEdition=()=>{setEdition(null);setPage(1)};
  const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
- const search=<div className="catalogue-search-row"><div className="field catalogue-search"><span>Buscar curso</span><Autocomplete hideEmpty value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={near.entries(courseEntries)} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div><NearControls showChip={false}/></div>;
+ const search=<div className="catalogue-search-row"><div className="field catalogue-search"><span>Buscar curso</span><Autocomplete hideEmpty value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={near.entries(courseEntries)} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div></div>;
  const heading=filters.area.length===1?filters.area[0]:edition&&params.get("anio")&&params.get("anio")!=="todos"?"Cursos "+edition:"Cursos";
  const chooseEdition=(v:number|null)=>{setEdition(v);setPage(1)};
+ const mobileFilterCount=filterCount(filters)+Number(!!near.area);
  return <div className="catalogue-page"><PageTitle title={heading} crumbs={heading!=="Cursos"?[{label:"Cursos",href:catalog()}]:undefined} description="Encontrá cursos y propuestas de formación en Lomas de Zamora."/>
  <section className="container section catalogue-shell">
   <div className="catalogue-search-head">
@@ -147,6 +148,7 @@ export function CataloguePage({params}:{params:URLSearchParams}){
   <div className="catalogue-layout">
    {!compact&&<aside className="filter-sidebar" aria-label="Filtrar cursos">
     <h2>Filtrar cursos</h2>
+    <CourseNearFilter state={near}/>
     <CourseFilterControls filters={filters} onChange={changeFilters} edition={edition} onEdition={chooseEdition}/>
     <div className="more-filters" data-expanded={more}>
      <button type="button" className="more-filters-trigger" aria-expanded={more} aria-controls={moreId} onClick={()=>setMore(v=>!v)}><Icon name="tune"/><span>Más filtros</span><Icon name="expand_more" className="more-filters-chevron"/></button>
@@ -154,10 +156,10 @@ export function CataloguePage({params}:{params:URLSearchParams}){
     </div>
    </aside>}
    <div className="results" id="resultados">
-   {compact&&<div className="mobile-filter-toolbar"><div className="mobile-filter-row main-filter-scroll"><CourseFilterControls filters={filters} onChange={changeFilters} edition={edition} onEdition={chooseEdition} compact/><Button variant="tertiary" className={filterCount(filters)?"filter-mobile-active":""} onClick={()=>{setDraft(filters);setDraftEdition(edition)}}><FilterIcon name="tune"/>Más filtros{filterCount(filters)>0?" ("+filterCount(filters)+")":""}</Button></div></div>}
+   {compact&&<div className="mobile-filter-toolbar"><div className="mobile-filter-row main-filter-scroll"><CourseFilterControls filters={filters} onChange={changeFilters} edition={edition} onEdition={chooseEdition} compact/><Button variant="tertiary" className={mobileFilterCount?"filter-mobile-active":""} onClick={()=>{draftNear.adopt(near.area,near.radius);setDraft(filters);setDraftEdition(edition)}}><FilterIcon name="tune"/>Más filtros{mobileFilterCount>0?" ("+mobileFilterCount+")":""}</Button></div></div>}
  <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p><div className="result-view-switch" role="group" aria-label="Vista de resultados"><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>Lista</button><button type="button" aria-pressed={view==="map"} onClick={()=>setView("map")}>Mapa</button></div></div>{filtered.length?(view==="map"?<CourseMapView courses={filtered} onList={()=>setView("list")}/>:<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c}/>)}</div>):<><Empty title="No encontramos cursos" description="No encontramos coincidencias con los criterios seleccionados."><Button onClick={clear}>Limpiar filtros</Button>{edition&&<Button variant="tertiary" onClick={()=>chooseEdition(null)}>Buscar en todos los años</Button>}</Empty>{alternatives&&(alternatives.courses.length>0||alternatives.institutions.length>0||alternatives.terms.length>0)&&<section className="related-search"><h2>Alternativas relacionadas</h2><p>No son coincidencias exactas de tu búsqueda.</p>{alternatives.terms.map(t=><Button key={t} variant="tertiary" onClick={()=>{setQuery(t);setPage(1)}}>Buscar {t}</Button>)}{alternatives.institutions.map(i=><a key={i.id} href={i.href}>{i.title}</a>)}{view==="list"&&<div className="course-grid listing-grid">{alternatives.courses.map(c=><CourseCard key={c.url} course={c}/>)}</div>}</section>}</>}
  {view==="list"&&pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></div></section>
- {compact&&draft&&<FilterSheet onClose={()=>setDraft(null)} onClear={()=>{setDraft(emptyFilters());setDraftEdition(null)}} onApply={()=>{changeFilters(draft);setEdition(draftEdition);setDraft(null)}} count={draftCount}><CourseFilterControls filters={draft} onChange={setDraft} edition={draftEdition} onEdition={setDraftEdition} inline all/></FilterSheet>}</div>;
+ {compact&&draft&&<FilterSheet onClose={()=>{draftNear.disable();setDraft(null)}} onClear={()=>{draftNear.disable();setDraft(emptyFilters());setDraftEdition(null)}} onApply={()=>{near.adopt(draftNear.area,draftNear.radius);draftNear.disable();changeFilters(draft);setEdition(draftEdition);setDraft(null)}} applyDisabled={draftNear.pending} count={draftCount}><CourseNearFilter state={draftNear} inline/><CourseFilterControls filters={draft} onChange={setDraft} edition={draftEdition} onEdition={setDraftEdition} inline all/></FilterSheet>}</div>;
 }
 function addressWithLocality(address:string|undefined,locations:{locality?:string;address?:string}[]){
  if(!address)return undefined;

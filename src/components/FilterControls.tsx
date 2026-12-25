@@ -68,7 +68,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
   </>}
  </div>
 }
-export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtrar cursos",hideFooter=false}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count?:number;title?:string;hideFooter?:boolean}){
+export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtrar cursos",hideFooter=false,applyDisabled=false}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count?:number;title?:string;hideFooter?:boolean;applyDisabled?:boolean}){
  const sheet=useRef<HTMLDivElement>(null),scrim=useRef<HTMLButtonElement>(null),grab=useRef<HTMLButtonElement>(null),gesture=useRef<{y:number;id:number;height:number;time:number}|null>(null),id=useId();
  const [motion,setMotion]=useState({offset:0,stretch:0,drag:false});
  const entrance=useRef<Animation|null>(null),exiting=useRef<Animation[]>([]),closing=useRef(false);
@@ -102,7 +102,7 @@ export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtr
    <button ref={grab} type="button" className="sheet-grab" aria-label="Deslizá hacia abajo para cerrar" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={e=>end(e,true)} onLostPointerCapture={e=>{if(gesture.current)end(e,true)}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();dismiss(onClose)}}}><span/></button>
    <div className="filter-sheet-heading"><h2 id={id}>{title}</h2><button type="button" className="filter-close" aria-label="Cerrar" onClick={()=>dismiss(onClose)}><FilterIcon name="close"/></button></div>
    <div className="filter-sheet-content">{children}</div>
-   {!hideFooter&&<div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button onClick={()=>dismiss(onApply)}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>}
+   {!hideFooter&&<div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button disabled={applyDisabled} onClick={()=>dismiss(onApply)}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>}
   </div>
  </div>,document.body)
 }
