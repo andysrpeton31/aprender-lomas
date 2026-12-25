@@ -29,9 +29,13 @@ for(const width of [1440,390,320]){
   await expect(toggle).toHaveCSS('gap','4px');await expect(toggle).toHaveCSS('color','rgb(16, 47, 70)');
   await expect(toggle).toHaveCSS('font-weight','700');
   await expect(group.getByRole('slider')).toHaveCount(0);
-  const [box,glyph,track,copy,row]=await Promise.all([card.boundingBox(),toggle.locator('.svg-icon').boundingBox(),toggle.locator('.near-switch-track').boundingBox(),description.boundingBox(),header.boundingBox()]);
-  expect(glyph!.x-box!.x).toBeCloseTo(13,0);expect(box!.x+box!.width-track!.x-track!.width).toBeCloseTo(13,0);
-  expect(copy!.y-row!.y-row!.height).toBeCloseTo(4,0);
+  // Measure all elements in the same animation frame: the mobile sheet enters with a transform.
+  const gaps=await card.evaluate(el=>{
+   const box=el.getBoundingClientRect(),glyph=el.querySelector('.svg-icon')!.getBoundingClientRect(),track=el.querySelector('.near-switch-track')!.getBoundingClientRect(),copy=el.querySelector('.near-toggle-description')!.getBoundingClientRect(),row=el.querySelector('.near-toggle-card-row')!.getBoundingClientRect();
+   return {left:glyph.left-box.left,right:box.right-track.right,description:copy.top-row.bottom};
+  });
+  expect(gaps.left).toBeCloseTo(13,0);expect(gaps.right).toBeCloseTo(13,0);
+  expect(gaps.description).toBeCloseTo(4,0);
   if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)')}
   const neutralBorder=await card.evaluate(el=>getComputedStyle(el).borderTopColor);
   await description.click();
