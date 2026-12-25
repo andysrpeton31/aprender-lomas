@@ -1,4 +1,4 @@
-import {createContext,useContext,useId,useMemo,useRef,useState,type ReactNode} from "react";
+import {createContext,useContext,useId,useMemo,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {data,details} from "../data/content";
 import {nearbyLocations,siteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
 import type {SearchEntry} from "../data/search";
@@ -61,14 +61,20 @@ export function NearControls(){
 }
 /** Course proximity uses the same card in the sidebar and mobile draft sheet. */
 export function CourseNearFilter({state}:{state:ReturnType<typeof useNearState>;inline?:boolean}){
- const checked=!!state.area||state.pending,descriptionId=useId(),radioName=useId();
+ const checked=!!state.area||state.pending,descriptionId=useId();
  return <section className="course-near-filter" aria-label="Filtrar por cercanía">
   <div className="course-near-card" data-active={checked}>
    <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle near-toggle-card" onClick={checked?state.disable:state.enable}>
     <span className="near-toggle-card-row"><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></span>
     <span id={descriptionId} className="near-toggle-description">Encontrá cursos en un radio de {state.radius} km de tu ubicación.</span>
    </button>
-   {state.area&&<fieldset className="near-radius-options"><legend className="sr-only">Distancia</legend><div>{[...radiusOptions].reverse().map(r=><label key={r}><input type="radio" name={radioName} checked={state.radius===r} onChange={()=>state.setRadius(r)}/><span>{r} km</span></label>)}</div></fieldset>}
+   {state.area&&<div className="near-radius-slider">
+    <span aria-hidden="true">1 km</span>
+    <input type="range" min={radiusOptions[0]} max={radiusOptions[radiusOptions.length-1]} step={1} value={state.radius}
+     aria-label="Distancia" aria-valuetext={state.radius+" km"} onChange={e=>state.setRadius(Number(e.currentTarget.value) as Radius)}
+     style={{"--range-progress":((state.radius-1)/9*100)+"%"} as CSSProperties}/>
+    <span aria-hidden="true">10 km</span>
+   </div>}
   </div>
   {state.pending&&<p className="near-status" role="status">Buscando tu ubicación…</p>}
   {state.error&&<p className="near-status near-error" role="status">{state.error}</p>}
