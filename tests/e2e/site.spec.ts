@@ -740,7 +740,7 @@ test('enrollment is before description, and contact selection adapts to viewport
   await expect(popup.getByRole('link',{name:'Instagram',exact:true})).toBeVisible();
   await expect(trigger.locator('[data-icon=expand_more]')).toHaveCount(0);
   await expect(trigger).toHaveCSS('justify-content','center');
-  await expect(popup.getByRole('link',{name:'Instagram',exact:true})).toHaveCSS('border-top-width',width>850?'1px':'0px');
+  await expect(popup.getByRole('link',{name:'Instagram',exact:true})).toHaveCSS('border-top-width','0px');
   if(width<=850)await expect(popup.locator('.contact-actions')).toHaveCSS('border-top-width','0px');
   if(width>850){
    const b=(await trigger.boundingBox())!,p=(await popup.boundingBox())!;
@@ -981,5 +981,28 @@ test('course year chip shares attribute typography and address is 14 px everywhe
    await expect(card.locator('.course-card-site')).toHaveCSS('font-size','14px');
    await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
   }
+ }
+});
+
+
+test('desktop enrollment contact popover is a wide flat list with whole-row hover',async({page})=>{
+ for(const width of [1440,1024,851]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/#/cursos/huerta-agroecologica-actividades-agropecu');
+  await page.getByRole('button',{name:'Contactar a la institución'}).click();
+  const popup=page.getByRole('region',{name:'Contactar a la institución'}),links=popup.locator('.contact-action');
+  await expect(popup).toBeVisible();expect((await popup.boundingBox())!.width).toBeGreaterThanOrEqual(360);
+  const email=popup.getByRole('link',{name:'Escribinos un correo electrónico',exact:true});
+  await expect(email).toBeVisible();await expect(email.locator('span').last()).toHaveCSS('white-space','nowrap');
+  const a=await links.all();let lastBottom=0;
+  for(const link of a){
+   await expect(link).toHaveCSS('border-top-width','0px');
+   const b=await link.boundingBox();expect(b!.y).toBeGreaterThanOrEqual(lastBottom);lastBottom=b!.y+b!.height;
+   expect(await link.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+  }
+  await email.hover();await expect(email).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
+  await expect(email).toHaveCSS('text-decoration-line','none');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  await page.keyboard.press('Escape');
  }
 });

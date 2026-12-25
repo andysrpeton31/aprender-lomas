@@ -26,13 +26,17 @@ for(const width of [1440,390,320]){
   if(width>850){
    await expect(group).toHaveCSS('border-top-width','0px');
    await expect(group).toHaveCSS('padding-left','0px');
-   await expect(toggle).toHaveCSS('padding-left','16px');await expect(toggle).toHaveCSS('padding-right','16px');
+   await expect(toggle).toHaveCSS('padding-left','12px');await expect(toggle).toHaveCSS('padding-right','12px');
+   await expect(toggle).toHaveCSS('border-top-width','1px');await expect(toggle).toHaveCSS('gap','4px');
    await expect(toggle).toHaveCSS('background-color','rgb(255, 255, 255)');
    await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
-   const [box,glyph,track]=await Promise.all([toggle.boundingBox(),toggle.locator('.svg-icon').boundingBox(),toggle.locator('.near-switch-track').boundingBox()]);
-   expect(glyph!.x-box!.x).toBeCloseTo(16,0);expect(box!.x+box!.width-track!.x-track!.width).toBeCloseTo(16,0);
-  }
-  await toggle.click();
+   const description=toggle.locator('.near-toggle-description'),header=toggle.locator('.near-toggle-card-row');
+   const [box,glyph,track,copy,row]=await Promise.all([toggle.boundingBox(),toggle.locator('.svg-icon').boundingBox(),toggle.locator('.near-switch-track').boundingBox(),description.boundingBox(),header.boundingBox()]);
+   expect(glyph!.x-box!.x).toBeCloseTo(13,0);expect(box!.x+box!.width-track!.x-track!.width).toBeCloseTo(13,0);
+   expect(copy!.y-row!.y-row!.height).toBeCloseTo(4,0);
+   await description.hover();await expect(toggle).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
+   await description.click();
+  }else await toggle.click();
   if(width>850){
    const distance=group.getByRole('button',{name:'Distancia',exact:true});
    await expect(distance).toHaveText('5 km');

@@ -392,7 +392,7 @@
 .enrollment-contact-button.is-open{outline:2px solid var(--action-focus);outline-offset:2px}
 .enrollment-contact-button.primary.is-open{background:var(--action-hover)}
 .enrollment-contact-button.tertiary.is-open{background:var(--action-soft);border-color:var(--action-focus)}
-.contact-popover{width:max(100%,280px);max-width:calc(100vw - 48px);max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:0;border:0;gap:0;z-index:35;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+.contact-popover{width:max-content;min-width:max(100%,360px);max-width:calc(100vw - 48px);max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:0;border:0;gap:0;z-index:35;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
 .contact-popover>.contact-actions{flex:none}
 .contact-popover .contact-action:hover{background:var(--site-card-hover)}
 .contact-popover .contact-empty{padding:16px;border:1px solid var(--site-divider);border-radius:var(--radius-lg);font-size:14px}
@@ -491,9 +491,13 @@
  .institution-detail .address-map-preview{min-height:112px}
  .institution-detail .address-value{overflow-wrap:anywhere}
 }
-/* Contact selector: bordered options in the desktop popover, flat list in the drawer. */
-.contact-popover .contact-actions{border:0;padding:8px}
-.contact-popover .contact-action{border:1px solid var(--site-divider);border-radius:var(--radius-sm)}
+/* Contact selector: flat, single-column options with a shared hover surface. */
+.contact-popover .contact-actions{border:0;padding:var(--space-8);gap:var(--space-4)}
+.contact-popover .contact-row dd,.contact-popover .contact-phone{gap:var(--space-4)}
+.contact-popover .contact-action{border:0;border-radius:var(--radius-sm);background:transparent;box-shadow:none;padding:var(--space-8) var(--space-12);min-height:44px}
+.contact-popover .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover)}
+.contact-popover .contact-action>span:not(.svg-icon):not(.material-symbols-outlined){white-space:nowrap;overflow-wrap:normal}
+.contact-popover .contact-action small{display:inline;margin-left:var(--space-6)}
 .enrollment-drawer-options .contact-actions{background:transparent;border:0;padding:var(--space-8);gap:var(--space-8)}
 .enrollment-drawer-options .contact-row,.enrollment-drawer-options .contact-phone{padding:0;gap:var(--space-8)}
 .enrollment-drawer-options .contact-row dd{gap:var(--space-8)}

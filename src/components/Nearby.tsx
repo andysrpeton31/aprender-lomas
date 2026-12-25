@@ -1,4 +1,4 @@
-import {createContext,useContext,useMemo,useRef,useState,type ReactNode} from "react";
+import {createContext,useContext,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {data,details} from "../data/content";
 import {nearbyLocations,siteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
 import type {SearchEntry} from "../data/search";
@@ -61,10 +61,12 @@ export function NearControls(){
 }
 /** Course proximity is a filter group; mobile uses the existing sheet's draft. */
 export function CourseNearFilter({state,inline=false}:{state:ReturnType<typeof useNearState>;inline?:boolean}){
- const checked=!!state.area||state.pending;
+ const checked=!!state.area||state.pending,descriptionId=useId();
+ const switchContents=<><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></>;
+ const description=<>Encontrá cursos en un radio de {state.radius} km de tu ubicación.</>;
  return <section className="course-near-filter" aria-label="Filtrar por cercanía">
-  <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" className="near-toggle" onClick={checked?state.disable:state.enable}><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
-  <p>Encontrá cursos en un radio de {state.radius} km de tu ubicación.</p>
+  {inline?<><button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle" onClick={checked?state.disable:state.enable}>{switchContents}</button><p id={descriptionId}>{description}</p></>:
+  <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle near-toggle-card" onClick={checked?state.disable:state.enable}><span className="near-toggle-card-row">{switchContents}</span><span id={descriptionId} className="near-toggle-description">{description}</span></button>}
   {state.area&&(inline?<fieldset className="near-radius-options"><legend>Distancia</legend><div>{radiusOptions.map(r=><label key={r}><input type="radio" name="course-near-radius" checked={state.radius===r} onChange={()=>state.setRadius(r)}/><span>{r} km</span></label>)}</div></fieldset>:<FilterDropdown label="Distancia" values={[state.radius+" km"]} options={radiusOptions.map(r=>r+" km")} placeholder="5 km" allowEmpty={false} onChange={v=>state.setRadius(radiusOptions.find(r=>r===Number.parseInt(v[0]||"5"))??5)}/>)}
   {state.pending&&<p className="near-status" role="status">Buscando tu ubicación…</p>}
   {state.error&&<p className="near-status near-error" role="status">{state.error}</p>}

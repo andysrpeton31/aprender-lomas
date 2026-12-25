@@ -89,9 +89,13 @@
 .mobile-filter-row .mobile-more-filters:is(:hover,:focus-visible,[aria-expanded=true]){border-color:var(--action-focus)}
 .mobile-filter-row .mobile-more-filters:focus-visible{box-shadow:inset 0 0 0 1px var(--action-focus)}
 
-/* Desktop sidebar: no enclosing panels, independent full-width distance filter. */
+/* Desktop: proximity switch and its description form one interactive card;
+   the distance dropdown stays outside it, at the standard filter width. */
 .filter-sidebar .course-near-filter{padding:0;border:0;background:transparent;border-radius:0;gap:var(--space-16)}
-.filter-sidebar .course-near-filter .near-toggle{padding-inline:var(--space-16);background:var(--white);min-height:44px}
-.filter-sidebar .course-near-filter .near-toggle:hover{background:var(--site-card-hover)}
-.filter-sidebar .course-near-filter>p{padding-inline:var(--space-16)}
+.filter-sidebar .course-near-filter .near-toggle-card{display:grid;gap:var(--space-4);padding:var(--space-12);border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);white-space:normal;text-align:left}
+.filter-sidebar .course-near-filter .near-toggle-card:is(:hover,:focus-visible){background:var(--site-card-hover)}
+.filter-sidebar .course-near-filter .near-toggle-card:focus-visible{outline:2px solid var(--action-focus);outline-offset:2px}
+.near-toggle-card-row{display:flex;align-items:center;gap:var(--space-8);min-height:24px}
+.near-toggle-card-row>.svg-icon{width:22px;height:22px;flex:none}
+.near-toggle-description{display:block;font:400 14px/20px var(--font);color:var(--site-muted);white-space:normal}
 .filter-sidebar .course-near-filter .near-status{max-width:none}
