@@ -5,7 +5,7 @@ const data=JSON.parse(readFileSync(new URL('../../src/data/catalog.json',import.
 const root=new URL('../../src/data/details/',import.meta.url);
 const details=Object.assign({},...readdirSync(root).filter(p=>p.endsWith('.json')).map(p=>JSON.parse(readFileSync(new URL(p,root),'utf8')).courses||{}));
 const point=data.locations[0];
-const expected=(radiusKm:1|3|5|10)=>{const sites=siteDistances(data.locations,{lat:point.lat,lng:point.lng,radiusKm});return {sites,courses:courseDistances(data.courses,details,sites)}};
+const expected=(radiusKm:3|5|10)=>{const sites=siteDistances(data.locations,{lat:point.lat,lng:point.lng,radiusKm});return {sites,courses:courseDistances(data.courses,details,sites)}};
 for(const width of [1440,390,320]){
  test('near me opt-in, radio radius, preserved navigation and removal '+width,async({page,context})=>{
   await page.setViewportSize({width,height:900});
@@ -23,28 +23,24 @@ for(const width of [1440,390,320]){
   const group=page.getByRole('region',{name:'Filtrar por cercanía'});
   await openFilters();
   const toggle=group.getByRole('switch',{name:'Cerca mío'});await expect(toggle).toHaveAttribute('aria-checked','false');
-  if(width>850){
-   await expect(group).toHaveCSS('border-top-width','0px');
-   await expect(group).toHaveCSS('padding-left','0px');
-   await expect(toggle).toHaveCSS('padding-left','12px');await expect(toggle).toHaveCSS('padding-right','12px');
-   await expect(toggle).toHaveCSS('border-top-width','1px');await expect(toggle).toHaveCSS('gap','4px');
-   await expect(toggle).toHaveCSS('background-color','rgb(255, 255, 255)');
-   await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
-   const description=toggle.locator('.near-toggle-description'),header=toggle.locator('.near-toggle-card-row');
-   const [box,glyph,track,copy,row]=await Promise.all([toggle.boundingBox(),toggle.locator('.svg-icon').boundingBox(),toggle.locator('.near-switch-track').boundingBox(),description.boundingBox(),header.boundingBox()]);
-   expect(glyph!.x-box!.x).toBeCloseTo(13,0);expect(box!.x+box!.width-track!.x-track!.width).toBeCloseTo(13,0);
-   expect(copy!.y-row!.y-row!.height).toBeCloseTo(4,0);
-   await description.hover();await expect(toggle).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)');
-   await description.click();
-  }else await toggle.click();
-  if(width>850){
-   const distance=group.getByRole('button',{name:'Distancia',exact:true});
-   await expect(distance).toHaveText('5 km');
-   const area=page.getByRole('button',{name:'Área temática',exact:true});
-   const [d,a]=await Promise.all([distance.boundingBox(),area.boundingBox()]);
-   expect(d!.x).toBeCloseTo(a!.x,0);expect(d!.width).toBeCloseTo(a!.width,0);expect(d!.y).toBeLessThan(a!.y);
-  }else{
-   await expect(group.getByRole('radio',{name:'5 km',exact:true})).toBeChecked();
+  const card=group.locator('.course-near-card'),description=toggle.locator('.near-toggle-description'),header=toggle.locator('.near-toggle-card-row');
+  await expect(card).toHaveCSS('padding-left','12px');await expect(card).toHaveCSS('padding-right','12px');
+  await expect(card).toHaveCSS('border-top-width','1px');
+  await expect(toggle).toHaveCSS('gap','4px');await expect(toggle).toHaveCSS('color','rgb(16, 47, 70)');
+  await expect(toggle).toHaveCSS('font-weight','700');
+  await expect(group.getByRole('radio')).toHaveCount(0);
+  const [box,glyph,track,copy,row]=await Promise.all([card.boundingBox(),toggle.locator('.svg-icon').boundingBox(),toggle.locator('.near-switch-track').boundingBox(),description.boundingBox(),header.boundingBox()]);
+  expect(glyph!.x-box!.x).toBeCloseTo(13,0);expect(box!.x+box!.width-track!.x-track!.width).toBeCloseTo(13,0);
+  expect(copy!.y-row!.y-row!.height).toBeCloseTo(4,0);
+  if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgba(16, 47, 70, 0.035)')}
+  await description.click();
+  await expect(card).toHaveCSS('border-top-color','rgb(0, 116, 168)');
+  await expect(toggle).toHaveCSS('color','rgb(0, 116, 168)');
+  await expect(card.getByRole('radio',{name:'5 km',exact:true})).toBeChecked();
+  await expect(card.locator('.near-radius-options label')).toHaveText(['10 km','5 km','3 km']);
+  const positions=await Promise.all((await card.locator('.near-radius-options label').all()).map(e=>e.boundingBox()));
+  expect(positions.every(b=>b&&Math.abs(b.y-positions[0]!.y)<1&&Math.abs(b.width-positions[0]!.width)<1)).toBeTruthy();
+  if(width<=850){
    await expect(results).toHaveText('532 cursos encontrados');
    await drawer.getByRole('button',{name:/Ver resultados/}).click();
    await expect(drawer).toHaveCount(0);
@@ -53,9 +49,11 @@ for(const width of [1440,390,320]){
   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
   await openFilters();
   if(width>850){
-   await group.getByRole('button',{name:'Distancia',exact:true}).click();
-   await page.locator('.filter-menu').getByRole('radio',{name:'10 km',exact:true}).click();
-   await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveText('10 km');
+   await group.getByRole('radio',{name:'3 km',exact:true}).check();
+   await expect(results).toHaveText(expected(3).courses.size+' cursos encontrados');
+   await group.getByRole('radio',{name:'10 km',exact:true}).check();
+   await expect(group.getByRole('radio',{name:'10 km',exact:true})).toBeChecked();
+   await expect(card).toContainText('radio de 10 km');
   }else{
    // Cancelled edits must not change the active distance.
    await group.getByRole('radio',{name:'10 km',exact:true}).check();
@@ -93,7 +91,7 @@ for(const width of [1440,390,320]){
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();
   await expect(results).toHaveText('532 cursos encontrados');
-  if(width>850)await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
+  if(width>850){await expect(group.getByRole('radio')).toHaveCount(0);await expect(card).toHaveAttribute('data-active','false');await expect(card).toContainText('radio de 5 km');}
  });
 }
 test('denied location never changes results, requests only after explicit opt-in',async({page})=>{

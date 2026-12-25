@@ -382,7 +382,7 @@
 }
 
 /* Institution and site share the primary metadata line; address is secondary. */
-.course-card-institution .institution{color:var(--site-ink);font-size:15px;line-height:22px}
+.course-card-institution .institution{color:var(--site-muted);font-size:15px;line-height:22px}
 .course-card-institution .course-card-sede{font:inherit}
 .course-card-institution .course-card-site{color:var(--site-muted);font-size:14px;line-height:20px}
 

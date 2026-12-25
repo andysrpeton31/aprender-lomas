@@ -23,7 +23,7 @@
 .autocomplete-clear,.help-clear{width:32px;height:32px;border-radius:var(--radius-sm)}
 .autocomplete-clear:hover,.help-clear:hover{background:var(--action-soft)}
 .button.primary:hover:not(:disabled){background:var(--action-hover)}
-.hero-links a,.footer-links a,.help-hero .breadcrumbs a{color:var(--action-on-dark)}
+.hero-links a,.help-hero .breadcrumbs a{color:var(--action-on-dark)}
 .navigation a:is(:hover,[aria-current]),.mobile-nav-panel nav a:is(:hover,[aria-current]){color:var(--site-action)}
 .mobile-nav-panel nav a:is(:hover,[aria-current]){background:var(--action-soft)}
 /* Near controls share the same height, spacing and focus interaction as search/select. */
@@ -62,20 +62,27 @@
 .contact-shortcuts .contact-action,.contact-actions .contact-action,.contact-action[href^="tel:"] .svg-icon,.contact-action[href^="mailto:"] .svg-icon,.contact-action .svg-icon{color:var(--site-action)}
 .address-map-link:hover{color:var(--action-hover)}
 
-/* Near me lives with the catalogue's filters, never beside the search. */
-.course-near-filter{display:grid;gap:var(--space-8);min-width:0;border:1px solid var(--site-divider);border-radius:var(--radius-lg);padding:var(--space-12);background:white}
-.course-near-filter .near-toggle{width:100%;border:0;padding:0;background:transparent;min-height:44px;text-align:left}
-.course-near-filter .near-toggle:hover{background:var(--site-card-hover)}
-.course-near-filter .near-switch-track{margin-left:auto}
-.course-near-filter>p{font-size:14px;line-height:20px;color:var(--site-muted)}
+/* Course proximity: a single card with a switch and an independent radio group. */
+.course-near-filter{display:grid;gap:var(--space-8);min-width:0}
+.course-near-card{display:grid;gap:var(--space-12);min-width:0;padding:var(--space-12);border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white)}
+.course-near-card:hover,.course-near-card:focus-within{background:var(--site-card-hover)}
+.course-near-card[data-active=true]{border-color:var(--site-action);box-shadow:inset 0 0 0 1px var(--site-action)}
+.course-near-card .near-toggle-card{display:grid;gap:var(--space-4);width:100%;border:0;padding:0;background:transparent;min-height:0;white-space:normal;text-align:left;color:var(--site-ink);font-weight:700}
+.course-near-card .near-toggle-card[aria-checked=true]{color:var(--site-action)}
+.course-near-card .near-toggle-card:focus-visible{outline:2px solid var(--action-focus);outline-offset:2px}
+.near-toggle-card-row{display:flex;align-items:center;gap:var(--space-8);min-height:24px}
+.near-toggle-card-row>.svg-icon{width:22px;height:22px;flex:none}
+.near-toggle-card-row>.near-switch-track{margin-left:auto}
+.near-toggle-description{display:block;font:400 14px/20px var(--font);color:var(--site-muted);white-space:normal}
+.course-near-filter>p{font-size:14px;line-height:20px;color:var(--site-muted);max-width:none}
 .course-near-filter>p.near-error{color:#b91b36}
-.course-near-filter .filter-label{font-size:14px}
 .near-radius-options{margin:0;padding:0;border:0;min-width:0}
-.near-radius-options legend{font-size:14px;font-weight:600;margin-bottom:4px}
-.near-radius-options>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.near-radius-options label{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;border-radius:var(--radius-sm);font-size:14px;cursor:pointer}
-.near-radius-options label:has(input:checked){color:var(--site-action);background:var(--action-soft)}
-.near-radius-options input{margin:0;width:18px;height:18px;accent-color:var(--site-action);flex:none}
+.near-radius-options>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8)}
+.near-radius-options label{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;padding:var(--space-6);border:1px solid var(--control-border);border-radius:var(--radius-sm);background:var(--white);color:var(--site-ink);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.near-radius-options label:hover{background:var(--action-soft)}
+.near-radius-options label:has(input:checked){color:var(--site-action);border-color:var(--site-action);background:var(--action-soft);font-weight:700;box-shadow:inset 0 0 0 1px var(--site-action)}
+.near-radius-options label:has(input:focus-visible){outline:2px solid var(--action-focus);outline-offset:2px}
+.near-radius-options input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .filter-sheet-content>.course-near-filter{margin-bottom:var(--space-16)}
 
 .directory-near-control .near-toggle{width:100%}
@@ -89,13 +96,3 @@
 .mobile-filter-row .mobile-more-filters:is(:hover,:focus-visible,[aria-expanded=true]){border-color:var(--action-focus)}
 .mobile-filter-row .mobile-more-filters:focus-visible{box-shadow:inset 0 0 0 1px var(--action-focus)}
 
-/* Desktop: proximity switch and its description form one interactive card;
-   the distance dropdown stays outside it, at the standard filter width. */
-.filter-sidebar .course-near-filter{padding:0;border:0;background:transparent;border-radius:0;gap:var(--space-16)}
-.filter-sidebar .course-near-filter .near-toggle-card{display:grid;gap:var(--space-4);padding:var(--space-12);border:1px solid var(--site-divider);border-radius:var(--radius-lg);background:var(--white);white-space:normal;text-align:left}
-.filter-sidebar .course-near-filter .near-toggle-card:is(:hover,:focus-visible){background:var(--site-card-hover)}
-.filter-sidebar .course-near-filter .near-toggle-card:focus-visible{outline:2px solid var(--action-focus);outline-offset:2px}
-.near-toggle-card-row{display:flex;align-items:center;gap:var(--space-8);min-height:24px}
-.near-toggle-card-row>.svg-icon{width:22px;height:22px;flex:none}
-.near-toggle-description{display:block;font:400 14px/20px var(--font);color:var(--site-muted);white-space:normal}
-.filter-sidebar .course-near-filter .near-status{max-width:none}

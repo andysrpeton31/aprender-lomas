@@ -1,6 +1,6 @@
 import type {Course,CourseDetail,Location} from "./types.ts";
 import {normalizeModality} from "./courseFacts.ts";
-export const radiusOptions=[1,3,5,10] as const;
+export const radiusOptions=[3,5,10] as const;
 export type Radius=(typeof radiusOptions)[number];
 export type GeoPoint={lat:number;lng:number};
 export type NearArea=GeoPoint&{radiusKm:Radius};

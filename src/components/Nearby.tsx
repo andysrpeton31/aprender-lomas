@@ -3,19 +3,19 @@ import {data,details} from "../data/content";
 import {nearbyLocations,siteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
 import type {SearchEntry} from "../data/search";
 import {normalizeSearch} from "../data/search";
-import {FilterDropdown,FilterIcon} from "./FilterControls";
+import {FilterIcon} from "./FilterControls";
 import {Icon} from "./UI";
 export function useNearState(draft=false){
  const [position,setPosition]=useState<GeoPoint|null>(null),[radius,setRadius]=useState<Radius>(5),[pending,setPending]=useState(false),[error,setError]=useState("");
  const request=useRef(0);
- const disable=()=>{request.current++;setPosition(null);setPending(false);setError("")};
+ const disable=()=>{request.current++;setPosition(null);setRadius(5);setPending(false);setError("")};
  const forgetSavedMap=()=>{
   const state={...history.state};delete state.map;history.replaceState(state,"",location.href);
   try{const previous=JSON.parse(sessionStorage.getItem("aprender:results")||"null");if(previous?.map){delete previous.map;sessionStorage.setItem("aprender:results",JSON.stringify(previous))}}catch{}
  };
  const adopt=(area:NearArea|null,radius:Radius)=>{request.current++;setPending(false);setError("");setRadius(radius);setPosition(area?{lat:area.lat,lng:area.lng}:null);if(area&&!draft)forgetSavedMap()};
  const enable=()=>{
-  const id=++request.current;setError("");setPending(true);
+  const id=++request.current;setRadius(5);setError("");setPending(true);
   const fail=(message:string)=>{if(id!==request.current)return;setPending(false);setPosition(null);setError(message)};
   if(!navigator.geolocation){fail("Tu navegador no permite acceder a la ubicación. Podés seguir buscando sin este filtro.");return}
   try{navigator.geolocation.getCurrentPosition(result=>{
@@ -59,15 +59,17 @@ export function NearControls(){
  {near.area&&<button className="active-filter-chip near-chip" aria-label="Quitar filtro Cerca mío" type="button" onClick={near.disable}><span>Cerca mío · 5 km</span><FilterIcon name="close"/></button>}
  </div>
 }
-/** Course proximity is a filter group; mobile uses the existing sheet's draft. */
-export function CourseNearFilter({state,inline=false}:{state:ReturnType<typeof useNearState>;inline?:boolean}){
- const checked=!!state.area||state.pending,descriptionId=useId();
- const switchContents=<><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></>;
- const description=<>Encontrá cursos en un radio de {state.radius} km de tu ubicación.</>;
+/** Course proximity uses the same card in the sidebar and mobile draft sheet. */
+export function CourseNearFilter({state}:{state:ReturnType<typeof useNearState>;inline?:boolean}){
+ const checked=!!state.area||state.pending,descriptionId=useId(),radioName=useId();
  return <section className="course-near-filter" aria-label="Filtrar por cercanía">
-  {inline?<><button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle" onClick={checked?state.disable:state.enable}>{switchContents}</button><p id={descriptionId}>{description}</p></>:
-  <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle near-toggle-card" onClick={checked?state.disable:state.enable}><span className="near-toggle-card-row">{switchContents}</span><span id={descriptionId} className="near-toggle-description">{description}</span></button>}
-  {state.area&&(inline?<fieldset className="near-radius-options"><legend>Distancia</legend><div>{radiusOptions.map(r=><label key={r}><input type="radio" name="course-near-radius" checked={state.radius===r} onChange={()=>state.setRadius(r)}/><span>{r} km</span></label>)}</div></fieldset>:<FilterDropdown label="Distancia" values={[state.radius+" km"]} options={radiusOptions.map(r=>r+" km")} placeholder="5 km" allowEmpty={false} onChange={v=>state.setRadius(radiusOptions.find(r=>r===Number.parseInt(v[0]||"5"))??5)}/>)}
+  <div className="course-near-card" data-active={checked}>
+   <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle near-toggle-card" onClick={checked?state.disable:state.enable}>
+    <span className="near-toggle-card-row"><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></span>
+    <span id={descriptionId} className="near-toggle-description">Encontrá cursos en un radio de {state.radius} km de tu ubicación.</span>
+   </button>
+   {state.area&&<fieldset className="near-radius-options"><legend className="sr-only">Distancia</legend><div>{[...radiusOptions].reverse().map(r=><label key={r}><input type="radio" name={radioName} checked={state.radius===r} onChange={()=>state.setRadius(r)}/><span>{r} km</span></label>)}</div></fieldset>}
+  </div>
   {state.pending&&<p className="near-status" role="status">Buscando tu ubicación…</p>}
   {state.error&&<p className="near-status near-error" role="status">{state.error}</p>}
  </section>

@@ -197,7 +197,7 @@ test('footer separates navigation and municipal identity at all breakpoints',asy
   expect(await footer.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(16, 46, 67)');
   expect(await bar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(11, 35, 53)');
   const [b,m,g,r,e,i]=await Promise.all([brand.boundingBox(),logo.boundingBox(),grid.boundingBox(),bar.boundingBox(),explore.boundingBox(),info.boundingBox()]);
-  expect(Math.abs(b!.width/2-m!.width)).toBeLessThan(2);
+  expect(Math.abs(b!.width*.59-m!.width)).toBeLessThan(2);
   expect(Math.abs(r!.y-g!.y-g!.height)).toBeLessThan(2);
   expect(m!.y).toBeGreaterThan(g!.y+g!.height);
   expect(await footer.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -248,7 +248,7 @@ test('icon masks render actual glyphs, dropdown hover shades entire option, foot
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
  await expect(page.locator('footer .footer-brand')).toBeVisible();await expect(page.locator('footer .municipal-mark')).toBeVisible();
  await expect(page.locator('footer .community-mark,footer h2')).toHaveCount(0);
- const logo=await page.locator('footer .footer-brand').boundingBox(),muni=await page.locator('footer .municipal-mark').boundingBox();expect(Math.abs(logo!.width/2-muni!.width)).toBeLessThan(2);
+ const logo=await page.locator('footer .footer-brand').boundingBox(),muni=await page.locator('footer .municipal-mark').boundingBox();expect(Math.abs(logo!.width*.59-muni!.width)).toBeLessThan(2);
  const search=page.getByRole('combobox',{name:'Buscar un curso o una temática'});await search.fill('gastrnomia');
  const option=page.getByRole('option').first();await expect(option).toBeVisible();
  expect(await option.locator('.autocomplete-kind-symbol').evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
@@ -802,7 +802,7 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(card.locator('.course-card-site')).toHaveCSS('font-size','14px');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
   await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(83, 105, 117)');
-  await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(16, 47, 70)');
+  await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(83, 105, 117)');
   await expect(hero).toHaveCSS('min-height',width<=720?'0px':'560px');
   if(width<=720){
    const links=hero.locator('.hero-links a');
@@ -1004,5 +1004,32 @@ test('desktop enrollment contact popover is a wide flat list with whole-row hove
   await expect(email).toHaveCSS('text-decoration-line','none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   await page.keyboard.press('Escape');
+ }
+});
+
+
+test('home grain, green announcement, footer white links and grouped course cards',async({page})=>{
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/');
+  const hero=page.locator('.hero'),banner=page.locator('.course-announcement');
+  await expect(hero.locator('.hero-art')).toHaveCount(0);
+  await expect(hero).toHaveCSS('background-image',/feTurbulence.*radial-gradient/);
+  await expect(banner).toHaveCSS('background-color','rgb(23, 106, 59)');
+  await expect(banner).toContainText('Nuevos cursos 2027');await expect(banner).toContainText('Ver cursos');
+  await expect(page.locator('footer .footer-links a').first()).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(page.locator('footer .footer-links h3').first()).toHaveCSS('font-weight','800');
+  const logo=page.locator('footer .municipal-mark'),box=await logo.boundingBox();
+  expect(box!.width/box!.height).toBeCloseTo(286/72,1);
+  for(const part of await logo.locator('img').all()){
+   const b=await part.boundingBox();expect(b!.x).toBeGreaterThanOrEqual(box!.x-1);expect(b!.x+b!.width).toBeLessThanOrEqual(box!.x+box!.width+1);
+   expect(b!.y).toBeGreaterThanOrEqual(box!.y-1);expect(b!.y+b!.height).toBeLessThanOrEqual(box!.y+box!.height+1);
+  }
+  const card=page.locator('.course-card-link').filter({has:page.locator('.course-card-site')}).first();
+  await expect(card).toHaveCSS('gap','12px');
+  const groups=await Promise.all(['.course-card-heading','.course-card-institution','.course-attributes','.course-link'].map(s=>card.locator(s).boundingBox()));
+  for(let i=1;i<groups.length;i++)expect(groups[i]!.y-groups[i-1]!.y-groups[i-1]!.height).toBeGreaterThanOrEqual(11);
+  await expect(card.locator('.institution')).toHaveCSS('color','rgb(83, 105, 117)');
+  await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(83, 105, 117)');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });
