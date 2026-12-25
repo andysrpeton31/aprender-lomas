@@ -1,0 +1,7 @@
+<svg width="180" height="172" viewBox="0 0 180 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(52 0) scale(0.30769)">
+    <path aria-label="Plano superior" d="M0 0H416V269L156 104V162L416 320V322L97 164V217L416 358V361L46 224V395H0Z" fill="#40459B"/>
+    <path aria-label="Haz central" d="M0 162H156L416 320V322L97 164V217H0Z" fill="#3A4599"/>
+    <path aria-label="Haz inferior" d="M0 217H97L416 358V361L46 224V395H0Z" fill="#3A4599"/>
+  </g>
+</svg>
