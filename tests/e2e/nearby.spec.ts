@@ -23,9 +23,22 @@ for(const width of [1440,390,320]){
   const group=page.getByRole('region',{name:'Filtrar por cercanía'});
   await openFilters();
   const toggle=group.getByRole('switch',{name:'Cerca mío'});await expect(toggle).toHaveAttribute('aria-checked','false');
+  if(width>850){
+   await expect(group).toHaveCSS('border-top-width','0px');
+   await expect(group).toHaveCSS('padding-left','0px');
+   await expect(toggle).toHaveCSS('padding-left','16px');await expect(toggle).toHaveCSS('padding-right','16px');
+   await expect(toggle).toHaveCSS('background-color','rgb(255, 255, 255)');
+   await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
+   const [box,glyph,track]=await Promise.all([toggle.boundingBox(),toggle.locator('.svg-icon').boundingBox(),toggle.locator('.near-switch-track').boundingBox()]);
+   expect(glyph!.x-box!.x).toBeCloseTo(16,0);expect(box!.x+box!.width-track!.x-track!.width).toBeCloseTo(16,0);
+  }
   await toggle.click();
   if(width>850){
-   await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveText('5 km');
+   const distance=group.getByRole('button',{name:'Distancia',exact:true});
+   await expect(distance).toHaveText('5 km');
+   const area=page.getByRole('button',{name:'Área temática',exact:true});
+   const [d,a]=await Promise.all([distance.boundingBox(),area.boundingBox()]);
+   expect(d!.x).toBeCloseTo(a!.x,0);expect(d!.width).toBeCloseTo(a!.width,0);expect(d!.y).toBeLessThan(a!.y);
   }else{
    await expect(group.getByRole('radio',{name:'5 km',exact:true})).toBeChecked();
    await expect(results).toHaveText('532 cursos encontrados');
@@ -76,6 +89,7 @@ for(const width of [1440,390,320]){
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();
   await expect(results).toHaveText('532 cursos encontrados');
+  if(width>850)await expect(group.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
  });
 }
 test('denied location never changes results, requests only after explicit opt-in',async({page})=>{

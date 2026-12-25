@@ -468,6 +468,13 @@ test('catalogue A places search and chips above filters and results',async({page
    await more.click();await expect(more).toHaveAttribute('aria-expanded','true');
    const extra=sidebar.locator('.more-filters-content');
    await expect(extra.getByRole('button')).toHaveCount(4);await expect(extra.getByRole('button',{name:'Año',exact:true})).toBeVisible();
+   await expect(sidebar.locator('.more-filters')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+   await expect(sidebar.locator('.more-filters')).toHaveCSS('border-top-width','0px');
+   await expect(extra).toHaveCSS('padding-left','0px');await expect(extra).toHaveCSS('padding-right','0px');
+   await expect(more).toHaveCSS('padding-left','16px');await expect(more).toHaveCSS('padding-right','16px');
+   await page.mouse.move(0,0);await expect(more).toHaveCSS('background-color','rgb(255, 255, 255)');
+   const [mainInput,extraInput]=await Promise.all([sidebar.getByRole('button',{name:'Área temática',exact:true}).boundingBox(),extra.getByRole('button',{name:'Institución',exact:true}).boundingBox()]);
+   expect(mainInput!.x).toBeCloseTo(extraInput!.x,0);expect(mainInput!.width).toBeCloseTo(extraInput!.width,0);
    await more.click();await expect(extra).toBeHidden();
   }else{await expect(page.locator('.filter-sidebar')).toHaveCount(0);await expect(page.locator('.mobile-filter-toolbar')).toBeVisible()}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
