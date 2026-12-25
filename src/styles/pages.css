@@ -499,8 +499,8 @@
 /* Contact selector: bordered options in the desktop popover, flat list in the drawer. */
 .contact-popover .contact-actions{border:0;padding:8px}
 .contact-popover .contact-action{border:1px solid var(--site-divider);border-radius:var(--radius-sm)}
-.enrollment-drawer-options .contact-actions{background:transparent;border:0;padding:0;gap:4px}
-.enrollment-drawer-options .contact-row,.enrollment-drawer-options .contact-phone{padding:0;gap:4px}
-.enrollment-drawer-options .contact-row dd{gap:4px}
+.enrollment-drawer-options .contact-actions{background:transparent;border:0;padding:var(--space-8);gap:var(--space-8)}
+.enrollment-drawer-options .contact-row,.enrollment-drawer-options .contact-phone{padding:0;gap:var(--space-8)}
+.enrollment-drawer-options .contact-row dd{gap:var(--space-8)}
 .enrollment-drawer-options .contact-action{border:0;border-radius:var(--radius-sm);background:transparent;box-shadow:none;padding:12px 10px}
 .enrollment-drawer-options .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover)}
