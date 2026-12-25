@@ -392,12 +392,10 @@
 
 /* Contact actions are links, not selectable filter values. Desktop popover, mobile sheet. */
 .enrollment-contact-anchor{position:relative;min-width:0;max-width:100%}
-.enrollment-contact-button{width:100%;justify-content:space-between;gap:12px}
-.enrollment-contact-button .svg-icon{width:20px;height:20px;flex:none}
+.enrollment-contact-button{width:100%;justify-content:center;gap:8px}
 .enrollment-contact-button.is-open{outline:2px solid var(--action-focus);outline-offset:2px}
-.enrollment-contact-button.primary.is-open{background:var(--primary-800)}
-.enrollment-contact-button.tertiary.is-open{background:var(--primary-50);border-color:var(--action-focus)}
-.enrollment-contact-button.is-open .svg-icon{transform:rotate(180deg)}
+.enrollment-contact-button.primary.is-open{background:var(--action-hover)}
+.enrollment-contact-button.tertiary.is-open{background:var(--action-soft);border-color:var(--action-focus)}
 .contact-popover{width:max(100%,280px);max-width:calc(100vw - 48px);max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:0;border:0;gap:0;z-index:35;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
 .contact-popover>.contact-actions{flex:none}
 .contact-popover .contact-action:hover{background:var(--site-card-hover)}
@@ -490,3 +488,19 @@
 
 .catalogue-shell .catalogue-layout,.catalogue-shell .results,.catalogue-shell .mobile-filter-toolbar,.catalogue-shell .mobile-filter-row{min-width:0;width:100%}
 .catalogue-shell .mobile-filter-toolbar{grid-template-columns:minmax(0,1fr)}
+
+/* Same compact address module as course details; no second map on mobile. */
+@media(max-width:850px){
+ .institution-detail .address-card.has-map{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+ .institution-detail .address-card.has-map .address-copy{padding:12px 0 12px 12px}
+ .institution-detail .address-map-preview{min-height:112px}
+ .institution-detail .address-value{overflow-wrap:anywhere}
+}
+/* Contact selector: bordered options in the desktop popover, flat list in the drawer. */
+.contact-popover .contact-actions{border:0;padding:8px}
+.contact-popover .contact-action{border:1px solid var(--site-divider);border-radius:var(--radius-sm)}
+.enrollment-drawer-options .contact-actions{background:transparent;border:0;padding:0;gap:4px}
+.enrollment-drawer-options .contact-row,.enrollment-drawer-options .contact-phone{padding:0;gap:4px}
+.enrollment-drawer-options .contact-row dd{gap:4px}
+.enrollment-drawer-options .contact-action{border:0;border-radius:var(--radius-sm);background:transparent;box-shadow:none;padding:12px 10px}
+.enrollment-drawer-options .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover)}

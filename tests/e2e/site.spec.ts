@@ -726,6 +726,10 @@ test('enrollment is before description, and contact selection adapts to viewport
   const popup=page.getByRole(width>850?'region':'dialog',{name:'Contactar a la institución'});
   await expect(popup).toBeVisible();
   await expect(popup.getByRole('link',{name:'Instagram',exact:true})).toBeVisible();
+  await expect(trigger.locator('[data-icon=expand_more]')).toHaveCount(0);
+  await expect(trigger).toHaveCSS('justify-content','center');
+  await expect(popup.getByRole('link',{name:'Instagram',exact:true})).toHaveCSS('border-top-width',width>850?'1px':'0px');
+  if(width<=850)await expect(popup.locator('.contact-actions')).toHaveCSS('border-top-width','0px');
   if(width>850){
    const b=(await trigger.boundingBox())!,p=(await popup.boundingBox())!;
    expect(Math.abs(p.x-b.x)).toBeLessThanOrEqual(1);
@@ -776,8 +780,8 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/');
   const hero=page.locator('.hero'),content=hero.locator('.hero-content');
-  await expect(content).toHaveCSS('padding-top',width<=720?'56px':'80px');
-  await expect(content).toHaveCSS('padding-bottom',width<=720?'56px':'80px');
+  await expect(content).toHaveCSS('padding-top',width<=720?'32px':'80px');
+  await expect(content).toHaveCSS('padding-bottom',width<=720?'32px':'80px');
   await expect(page.locator('.stat strong').first()).toHaveCSS('font-weight','800');
   const card=page.locator('.course-card').filter({has:page.getByRole('heading',{name:/Habilidades Digitales/})}).first();
   await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408.*Sede principal/);
@@ -787,7 +791,19 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
   await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(83, 105, 117)');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(16, 47, 70)');
-  await expect(hero).toHaveCSS('min-height',width<=720?'500px':'560px');
+  await expect(hero).toHaveCSS('min-height',width<=720?'0px':'560px');
+  if(width<=720){
+   const links=hero.locator('.hero-links a');
+   const boxes=await Promise.all((await links.all()).map(l=>l.boundingBox()));
+   expect(boxes.every(b=>b&&Math.abs(b.y-boxes[0]!.y)<2)).toBeTruthy();
+   await expect(hero.locator('.hero-link-mobile')).toHaveText(['Localidades','Cursos','Mapa']);
+   await expect(hero.locator('.hero-link-desktop').first()).toBeHidden();
+  }
+  await expect(hero.getByRole('button',{name:'Buscar',exact:true})).toHaveCount(0);
+  const search=hero.getByRole('combobox');await search.fill('gas');
+  await expect(hero.getByRole('button',{name:'Limpiar búsqueda'}).locator('[data-icon=close]')).toBeVisible();
+  await hero.getByRole('button',{name:'Limpiar búsqueda'}).click();
+  await expect(search).toHaveValue('');
   await expect(card.locator('.course-card-site .svg-icon')).toHaveCount(0);
   const banner=page.locator('.employment-banner'),cta=banner.getByRole('link',{name:'Conocé más'});
   await expect(cta).toHaveAttribute('href','https://empleo.lomasdezamora.gov.ar/');
@@ -814,18 +830,26 @@ test('institution contact chips have neutral labels and uncolored non-social ico
 test('institution detail stacks contact chips and address against a full height map',async({page})=>{
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/instituciones/centrodeformacionlaboralcflndeg408-principal');
-  const detail=page.locator('.institution-detail'),copy=detail.locator('.detail-main'),map=detail.locator('.institution-detail-map'),address=detail.locator('.institution-address'),chips=detail.locator('.contact-shortcuts');
+  const detail=page.locator('.institution-detail'),copy=detail.locator('.detail-main'),map=detail.locator('.institution-detail-map'),address=detail.locator(width>850?'.institution-address':'.address-card'),chips=detail.locator('.contact-shortcuts');
   await expect(chips).toHaveCSS('flex-wrap','wrap');
   await expect(chips.getByRole('link',{name:/Llamar/})).toHaveAttribute('href','tel:+541120847260');
   await expect(address.locator('.address-value')).toContainText(/Fonrouge.*326/);
   await expect(address.locator('.address-label')).toHaveCSS('text-transform','uppercase');
-  await expect(address.locator('.svg-icon')).toHaveCount(1);
-  await expect(address.locator('.map')).toHaveCount(0);
-  await expect(map.locator('.map')).toBeVisible();
-  const left=await copy.boundingBox(),right=await map.boundingBox(),contact=await chips.boundingBox(),place=await address.boundingBox();
+  const contact=await chips.boundingBox(),place=await address.boundingBox();
   expect(place!.y).toBeGreaterThanOrEqual(contact!.y+contact!.height);
-  if(width>850){expect(right!.x).toBeGreaterThan(left!.x+left!.width);expect(Math.abs(right!.height-left!.height)).toBeLessThanOrEqual(1)}
-  else expect(right!.y).toBeGreaterThan(left!.y+left!.height);
+  if(width>850){
+   await expect(address.locator('.svg-icon')).toHaveCount(1);
+   await expect(address.locator('.map')).toHaveCount(0);
+   await expect(map.locator('.map')).toBeVisible();
+   const left=await copy.boundingBox(),right=await map.boundingBox();
+   expect(right!.x).toBeGreaterThan(left!.x+left!.width);expect(Math.abs(right!.height-left!.height)).toBeLessThanOrEqual(1)
+  }else{
+   await expect(map).toHaveCount(0);
+   await expect(address.locator('.map')).toBeVisible();
+   const text=await address.locator('.address-copy').boundingBox(),mini=await address.locator('.address-map-card').boundingBox();
+   expect(mini!.x).toBeGreaterThan(text!.x+text!.width);
+   await expect(address.getByRole('link',{name:'Ver en el mapa'})).toBeVisible();
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });

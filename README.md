@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.38**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.39**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -113,3 +113,8 @@ Dropdowns desktop anclados al disparador, sin overlay ni bloqueo del scroll, con
 - Acciones basadas en el celeste de marca, con variante accesible para texto y botones; Info 500 sustituido en la interfaz de Aprender Lomas.
 - Buscadores y filtros normalizados (52 px, radio 4 px, foco interno, dropdown desktop y drawer mobile).
 - Cerca mío en Inicio, Cursos e Instituciones: permiso explícito, radio inicial de 5 km (1, 3, 5, 10 km), cálculo Haversine sobre sedes publicadas, orden por distancia y mapa centrado en el rango. No persiste la posición ni inventa coordenadas.
+
+### v0.3.39
+- Inicio mobile: accesos Localidades, Cursos y Mapa en una fila, con nombres completos accesibles y hero más compacto; se conserva el buscador de 52 px sin botón.
+- Instituciones: reutiliza AddressCard en mobile, con mapa pequeño y dirección verificada; desktop conserva el mapa de columna completa. Inscripción: botón centrado sin chevron; opciones planas en drawer y contorneadas en desktop.
+- Corrige la prueba E2E que bloqueó la publicación de v0.3.38: el radio de distancia desktop se desmonta al seleccionarse; se verifica el nuevo valor y los resultados, no un radio ya retirado del DOM.

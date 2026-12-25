@@ -258,3 +258,17 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 /* Glyphs never depend on a webfont or unsupported ligature. */
 .autocomplete-symbol{color:var(--site-action)}
 :is(.svg-icon,.autocomplete-kind-symbol,.choice-mark,.filter-symbol,.requirement-icon,.map-drop-glyph){-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center}
+
+/* Accesos rápidos de Inicio: tres acciones compactas en pantallas pequeñas. */
+.hero-link-mobile{display:none}
+@media(max-width:720px){
+ .hero{min-height:0}
+ .hero-content{padding-block:32px}
+ .hero-kicker{margin-bottom:14px}
+ .hero-description{margin-top:12px}
+ .hero-link-desktop{display:none}
+ .hero-link-mobile{display:inline}
+ .hero-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}
+ .hero-links a{min-width:0;min-height:44px;justify-content:center;gap:4px;font-size:13px;line-height:18px;white-space:nowrap}
+ .hero-links .svg-icon{width:16px;height:16px;font-size:16px}
+}

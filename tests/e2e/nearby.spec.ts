@@ -21,8 +21,11 @@ for(const width of [1440,390,320]){
   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
   await page.getByRole('button',{name:'Distancia',exact:true}).click();
   const panel=page.locator(width>850?'.filter-menu':'.filter-sheet');
-  await panel.getByRole('radio',{name:'10 km',exact:true}).check();
+  // Desktop commits immediately and unmounts the radio; assert the applied radius instead.
+  if(width>850)await panel.getByRole('radio',{name:'10 km',exact:true}).click();
+  else await panel.getByRole('radio',{name:'10 km',exact:true}).check();
   if(width<=850)await panel.getByRole('button',{name:'Confirmar',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Distancia',exact:true})).toHaveText('10 km');
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Mapa',exact:true}).click();
   await expect(page.getByRole('region',{name:'Mapa de cursos'})).toBeVisible();

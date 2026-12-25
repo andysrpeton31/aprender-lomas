@@ -200,8 +200,8 @@ function ContactSelector({contacts,secondary=false}:{contacts:Contact[];secondar
  },[open,compact]);
  const content=contacts.length?<ContactList contacts={contacts}/>:<p className="contact-empty">No hay canales de contacto publicados para esta institución.</p>;
  return <div ref={anchor} className="enrollment-contact-anchor" onBlur={e=>{if(!compact&&open&&e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close()}}>
-  <button ref={trigger} className={"button enrollment-contact-button "+(secondary?"tertiary":"primary")+(open?" is-open":"")} type="button" aria-expanded={open} aria-controls={open&&!compact?id:undefined} aria-haspopup={compact?"dialog":undefined} onClick={()=>setOpen(v=>!v)} onKeyDown={e=>{if(!compact&&e.key==="ArrowDown"){e.preventDefault();if(!open)setOpen(true);requestAnimationFrame(()=>menu.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus())}}}><span>Contactar a la institución</span><Icon name="expand_more"/></button>
-  {open&&(compact?<FilterSheet title="Contactar a la institución" onClose={()=>close()} onApply={()=>close()} onClear={()=>{}} hideFooter>{content}</FilterSheet>:<div ref={menu} id={id} className="filter-menu contact-popover" role="region" aria-label="Contactar a la institución">{content}</div>)}
+  <button ref={trigger} className={"button enrollment-contact-button "+(secondary?"tertiary":"primary")+(open?" is-open":"")} type="button" aria-expanded={open} aria-controls={open&&!compact?id:undefined} aria-haspopup={compact?"dialog":undefined} onClick={()=>setOpen(v=>!v)} onKeyDown={e=>{if(!compact&&e.key==="ArrowDown"){e.preventDefault();if(!open)setOpen(true);requestAnimationFrame(()=>menu.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus())}}}><span>Contactar a la institución</span></button>
+  {open&&(compact?<FilterSheet title="Contactar a la institución" onClose={()=>close()} onApply={()=>close()} onClear={()=>{}} hideFooter><div className="enrollment-drawer-options">{content}</div></FilterSheet>:<div ref={menu} id={id} className="filter-menu contact-popover" role="region" aria-label="Contactar a la institución">{content}</div>)}
  </div>;
 }
 export function CoursePage({id}:{id:string}){
@@ -263,7 +263,7 @@ export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
 export function InstitutionPage({id}:{id:string}){
  const i=data.institutions.find(x=>x.url.split("/").at(-1)===id);if(!i)return <NotFound/>;
  const d=details.institutions[i.url], loc=data.locations.filter(l=>l.url===i.url), courses=data.courses.filter(c=>d?.courseUrls.includes(c.url)||details.courses[c.url]?.institutionUrl===i.url);
- const [area,setArea]=useState<string[]>([]);
+ const [area,setArea]=useState<string[]>([]);const compact=useCompactFilters();
  const address=addressWithLocality(d?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||loc[0]?.address,loc);
  const contactList=d?.contacts.filter(c=>!/direcci[oó]n/i.test(c.label))||[];
  const categories=[...new Set(courses.map(c=>c.category))];
@@ -273,7 +273,7 @@ export function InstitutionPage({id}:{id:string}){
  const site=suffix||match?.site||"";
  const siteLabel=/^principal$/i.test(site)?"Sede principal":editorialName(site);
  return <><PageTitle title={editorialName(i.name)} crumbs={[{label:"Instituciones",href:"#/instituciones"}]}/>
- <section className={"container section institution-detail"+(match?" has-location":"")}><div className="detail-main"><InstitutionPhoto institutionUrl={i.url}/><h2>Datos de contacto</h2>{contactList.length?<ContactList contacts={contactList} compact/>:!address?<p>Información de contacto no disponible.</p>:null}{address&&<InstitutionAddress address={address} location={match} site={siteLabel}/>}</div>{match&&<div className="institution-detail-map"><InstitutionMap locations={mapLocations}/></div>}</section>
+ <section className={"container section institution-detail"+(match&&!compact?" has-location":"")}><div className="detail-main"><InstitutionPhoto institutionUrl={i.url}/><h2>Datos de contacto</h2>{contactList.length?<ContactList contacts={contactList} compact/>:!address?<p>Información de contacto no disponible.</p>:null}{address&&(compact?<AddressCard address={address} locations={loc} site={siteLabel}/>:<InstitutionAddress address={address} location={match} site={siteLabel}/>)}</div>{match&&!compact&&<div className="institution-detail-map"><InstitutionMap locations={mapLocations}/></div>}</section>
  <section className="course-section"><div className="container section"><div className="section-head"><div><h2>Cursos de esta institución</h2><p>{courseCount(courses.length)} en el catálogo</p></div><FilterDropdown label="Área temática" values={area} onChange={setArea} options={categories} placeholder="Todas las áreas" multi/></div><div className="course-grid two-columns">{courses.filter(c=>!area.length||area.includes(c.category)).map(c=><CourseCard key={c.url} course={c}/>)}</div>{!courses.length&&<Empty title="No hay cursos publicados" description="Consultá a la institución para conocer su oferta actual."/>}</div></section></>;
 }
 export {FAQPage} from "./HelpPage";
