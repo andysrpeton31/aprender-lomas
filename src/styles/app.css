@@ -287,3 +287,6 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 .course-card .course-card-link.card-surface{gap:var(--space-12)}
 .course-card-heading{display:grid;gap:var(--space-4);min-width:0}
 .course-card .course-card-link .course-link{padding-top:0}
+
+/* Page scrolling takes precedence until the wheel gesture has come to rest. */
+.map.leaflet-grab[data-wheel-ready="false"]:not(:active){cursor:default}

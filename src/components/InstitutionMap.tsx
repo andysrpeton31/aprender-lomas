@@ -22,15 +22,54 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    if(!ref.current)return;
    const animate=!preview&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
    const map=L.map(ref.current,{scrollWheelZoom:false,zoomAnimation:animate,fadeAnimation:animate,markerZoomAnimation:animate,dragging:!preview,zoomControl:!preview,doubleClickZoom:!preview,touchZoom:!preview,keyboard:!preview,boxZoom:!preview}).setView([-34.77,-58.43],12);
-   // Activate wheel zoom only after the user explicitly interacts with the map.
-   // Leaving the map restores ordinary page scrolling.
+   // A page scroll must finish before the same wheel can zoom the map.
+   // Hit-test the last pointer position, including when the page moves beneath it.
+   let disposeWheel=()=>{};
    if(!preview){
-    const enableWheel=()=>map.scrollWheelZoom.enable();
-    const disableWheel=()=>map.scrollWheelZoom.disable();
-    map.on("mousedown focus",enableWheel);
-    map.on("blur",disableWheel);
-    L.DomEvent.on(map.getContainer(),"mouseleave",disableWheel);
-    map.on("unload",()=>L.DomEvent.off(map.getContainer(),"mouseleave",disableWheel));
+    const container=map.getContainer(),idleMs=450;
+    let pointer:{x:number;y:number}|null=null,timer:number|undefined,lastPageMotion=-Infinity,ready=false;
+    const cancel=()=>{window.clearTimeout(timer);timer=undefined};
+    const setReady=(next:boolean)=>{
+     if(next!==ready){ready=next;if(next)map.scrollWheelZoom.enable();else map.scrollWheelZoom.disable()}
+     container.dataset.wheelReady=String(ready);
+    };
+    const overMap=()=>!!pointer&&container.contains(document.elementFromPoint(pointer.x,pointer.y));
+    const reconcile=()=>{
+     cancel();
+     if(!overMap()){setReady(false);return}
+     const remaining=idleMs-(performance.now()-lastPageMotion);
+     if(remaining>0){setReady(false);timer=window.setTimeout(reconcile,Math.ceil(remaining))}
+     else setReady(true);
+    };
+    const pageMotion=()=>{lastPageMotion=performance.now();setReady(false);cancel();if(pointer)timer=window.setTimeout(reconcile,idleMs)};
+    const onPointer=(e:PointerEvent)=>{if(e.pointerType!=="mouse"&&e.pointerType!=="pen")return;pointer={x:e.clientX,y:e.clientY};reconcile()};
+    const onWheel=(e:WheelEvent)=>{
+     pointer={x:e.clientX,y:e.clientY};
+     if(ready&&overMap())return; // Leaflet consumes intentional map zoom.
+     pageMotion(); // Reset the idle timer for every wheel event in a page-scroll gesture.
+    };
+    const onLeave=()=>{cancel();setReady(false)};
+    const onExit=(e:PointerEvent)=>{if(!e.relatedTarget){pointer=null;onLeave()}};
+    const onBlur=()=>{pointer=null;onLeave()};
+    const onPress=(e:PointerEvent)=>{if(e.pointerType==="mouse"||e.pointerType==="pen"){pointer={x:e.clientX,y:e.clientY};cancel();setReady(true)}};
+    setReady(false);
+    window.addEventListener("pointermove",onPointer,{passive:true});
+    window.addEventListener("pointerout",onExit,{passive:true});
+    window.addEventListener("wheel",onWheel,{capture:true,passive:true});
+    window.addEventListener("scroll",pageMotion,{passive:true});
+    window.addEventListener("blur",onBlur);
+    container.addEventListener("pointerleave",onLeave);
+    container.addEventListener("pointerdown",onPress);
+    disposeWheel=()=>{
+     onBlur();
+     window.removeEventListener("pointermove",onPointer);
+     window.removeEventListener("pointerout",onExit);
+     window.removeEventListener("wheel",onWheel,true);
+     window.removeEventListener("scroll",pageMotion);
+     window.removeEventListener("blur",onBlur);
+     container.removeEventListener("pointerleave",onLeave);
+     container.removeEventListener("pointerdown",onPress);
+    };
    }
    if(preview)map.attributionControl.setPrefix('<a href="https://leafletjs.com" title="Leaflet">Leaflet</a>');
    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(map);
@@ -38,7 +77,7 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    const updateZoom=()=>{map.getContainer().dataset.mapZoom=String(map.getZoom())};
    updateZoom();map.on("zoomend",updateZoom);
    const observer=new ResizeObserver(()=>map.invalidateSize({animate:false,pan:false}));observer.observe(ref.current);
-   return ()=>{observer.disconnect();live.current=null;nearView.current=null;nearCircle.current=null;map.stop();map.remove()};
+   return ()=>{disposeWheel();observer.disconnect();live.current=null;nearView.current=null;nearCircle.current=null;map.stop();map.remove()};
  },[preview]);
  // Markers may change with each slider step, but the map and its tiles stay mounted.
  useEffect(()=>{

@@ -883,7 +883,9 @@ test('directory focus and scrollbar are consistent, independent map action and w
  await expect(map).toHaveAttribute('data-map-zoom',/\d+/);
  const start=Number(await map.getAttribute('data-map-zoom'));
  const rect=(await map.boundingBox())!;
- await page.mouse.click(rect.x+rect.width*.75,rect.y+rect.height*.6);
+ await page.mouse.move(rect.x+rect.width*.75,rect.y+rect.height*.6);
+ await expect(map).toHaveAttribute("data-wheel-ready","true");
+ await expect(map).toHaveCSS("cursor","grab");
  await page.mouse.wheel(0,-450);
  await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(start);
 });
@@ -1032,4 +1034,38 @@ test('home grain, green announcement, footer white links and grouped course card
   await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(83, 105, 117)');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
+});
+
+
+test('continuous page scrolling across map does not zoom until the wheel rests',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/#/cursos?anio=todos&vista=mapa');
+ const map=page.getByRole('region',{name:'Mapa de cursos'});
+ await expect(map).toHaveAttribute('data-map-zoom',/\d+/);
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ const rect=(await map.boundingBox())!;
+ const point={x:rect.x+rect.width*.7,y:rect.y-60};
+ expect(point.y).toBeGreaterThan(0);expect(point.y).toBeLessThan(900);
+ await page.mouse.move(point.x,point.y);
+ const zoom=await map.getAttribute('data-map-zoom');
+ await expect(map).toHaveAttribute('data-wheel-ready','false');
+ await page.mouse.wheel(0,130);
+ await expect.poll(()=>map.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),point)).toBe(true);
+ // Additional events in the same scroll burst must still scroll the page.
+ const before=await page.evaluate(()=>scrollY);
+ await page.mouse.wheel(0,70);
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before);
+ await expect(map).toHaveAttribute('data-map-zoom',zoom!);
+ await expect(map).toHaveAttribute('data-wheel-ready','false');
+ await expect(map).toHaveCSS('cursor','default');
+ await expect(map).toHaveAttribute('data-wheel-ready','true');
+ await expect(map).toHaveCSS('cursor','grab');
+ const stopped=await page.evaluate(()=>scrollY);
+ await page.mouse.wheel(0,-300);
+ await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(Number(zoom));
+ expect(await page.evaluate(()=>scrollY)).toBe(stopped);
+ await page.mouse.move(5,point.y);
+ await expect(map).toHaveAttribute('data-wheel-ready','false');
+ await page.mouse.wheel(0,100);
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(stopped);
 });

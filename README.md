@@ -1,6 +1,6 @@
 # Aprender Lomas
 
-Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.50**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
+Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.51**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
 ## Desarrollo
 ```sh
@@ -154,3 +154,6 @@ Dropdowns desktop anclados al disparador, sin overlay ni bloqueo del scroll, con
 
 ### v0.3.50
 - Mapa de cursos: al activar Cerca mío, el encuadre inicial corresponde a 5 km; cambiar la distancia entre 1 y 10 km conserva el centro y el zoom actual, actualiza el círculo y los marcadores sin recrear el mapa base. Si no hay coincidencias, se conserva el mapa de cercanía.
+
+### v0.3.51
+- Mapas interactivos: el scroll de página conserva prioridad mientras la rueda o el trackpad están en movimiento. Después de 450 ms sin desplazamiento, si el puntero está sobre el mapa, aparece la mano y la rueda activa el zoom sin clic previo. Al salir, se recupera el scroll normal. Las miniaturas y los gestos táctiles no cambian.
