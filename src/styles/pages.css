@@ -492,9 +492,9 @@
  .institution-detail .address-value{overflow-wrap:anywhere}
 }
 /* Contact selector: flat, single-column options with a shared hover surface. */
-.contact-popover .contact-actions{border:0;padding:var(--space-8);gap:var(--space-4)}
-.contact-popover .contact-row dd,.contact-popover .contact-phone{gap:var(--space-4)}
-.contact-popover .contact-action{border:0;border-radius:var(--radius-sm);background:transparent;box-shadow:none;padding:var(--space-8) var(--space-12);min-height:44px}
+.contact-popover .contact-actions{border:0;padding:var(--space-8);gap:var(--space-8)}
+.contact-popover .contact-row dd,.contact-popover .contact-phone{gap:var(--space-8)}
+.contact-popover .contact-action{border:0;border-radius:var(--radius-sm);background:transparent;box-shadow:none;padding:var(--space-8) var(--space-12);min-height:48px}
 .contact-popover .contact-action:is(:hover,:focus-visible){background:var(--site-card-hover)}
 .contact-popover .contact-action>span:not(.svg-icon):not(.material-symbols-outlined){white-space:nowrap;overflow-wrap:normal}
 .contact-popover .contact-action small{display:inline;margin-left:var(--space-6)}
