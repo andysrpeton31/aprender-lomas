@@ -42,21 +42,23 @@ export function useNearState(draft=false){
  const entries=(all:SearchEntry[])=>area?all.filter(e=>allowed.has(e.kind==="category"||e.kind==="locality"?e.kind+":"+normalizeSearch(e.title):e.id)):all;
  return {area,locations,siteDistances:sites,courseDistances:courses,pending,error,radius,setRadius,disable,enable,adopt,entries};
 }
-const NearContext=createContext<ReturnType<typeof useNearState>|null>(null);
-export function NearProvider({children}:{children:ReactNode}){const value=useNearState();return <NearContext.Provider value={value}>{children}</NearContext.Provider>}
-export function useNear(){const value=useContext(NearContext);if(!value)throw new Error("NearProvider requerido");return value}
-export function NearControls({showChip=true}:{showChip?:boolean}){
- const near=useNear(),checked=!!near.area||near.pending;
- return <div className="near-controls"><div className="near-control-row">
+type NearState=ReturnType<typeof useNearState>;
+const NearContext=createContext<{courses:NearState;institutions:NearState}|null>(null);
+export function NearProvider({children}:{children:ReactNode}){
+ const courses=useNearState(),institutions=useNearState();
+ return <NearContext.Provider value={{courses,institutions}}>{children}</NearContext.Provider>
+}
+export function useNear(scope:"courses"|"institutions"="courses"){const value=useContext(NearContext);if(!value)throw new Error("NearProvider requerido");return value[scope]}
+export function NearControls(){
+ const near=useNear("institutions"),checked=!!near.area||near.pending;
+ return <div className="near-controls directory-near-control"><div className="near-control-row">
  <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" className="near-toggle" onClick={checked?near.disable:near.enable}><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
- {near.area&&<div className="near-radius"><FilterDropdown label="Distancia" values={[near.radius+" km"]} options={radiusOptions.map(r=>r+" km")} placeholder="5 km" allowEmpty={false} onChange={v=>{const r=Number.parseInt(v[0]||"5");near.setRadius(radiusOptions.find(x=>x===r)??5)}}/></div>}
  </div>
  {near.pending&&<p className="near-status" role="status">Buscando tu ubicación…</p>}
  {near.error&&<p className="near-status near-error" role="status">{near.error}</p>}
- {showChip&&near.area&&<button className="active-filter-chip near-chip" aria-label="Quitar filtro Cerca mío" type="button" onClick={near.disable}><span>Cerca mío · {near.radius} km</span><FilterIcon name="close"/></button>}
+ {near.area&&<button className="active-filter-chip near-chip" aria-label="Quitar filtro Cerca mío" type="button" onClick={near.disable}><span>Cerca mío · 5 km</span><FilterIcon name="close"/></button>}
  </div>
 }
-
 /** Course proximity is a filter group; mobile uses the existing sheet's draft. */
 export function CourseNearFilter({state,inline=false}:{state:ReturnType<typeof useNearState>;inline?:boolean}){
  const checked=!!state.area||state.pending;

@@ -58,12 +58,24 @@ for(const width of [1440,390,320]){
   const firstCourse=page.locator('.course-card .course-card-link').first();
   await firstCourse.click();await page.goBack();
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
+  // The directory has a separate binary 5 km setting, regardless of the course radius.
+  await page.goto('/#/instituciones');
+  const directory=page.locator('.directory-filters');
+  const directoryToggle=directory.getByRole('switch',{name:'Cerca mío'});
+  await expect(directoryToggle).toHaveAttribute('aria-checked','false');
+  const [searchBox,localityBox,nearBox]=await Promise.all([directory.getByRole('combobox',{name:'Buscar institución'}).boundingBox(),directory.getByRole('button',{name:'Localidad',exact:true}).boundingBox(),directoryToggle.boundingBox()]);
+  if(width>850){expect(nearBox!.x).toBeGreaterThan(localityBox!.x);expect(localityBox!.x).toBeGreaterThan(searchBox!.x)}
+  else{expect(nearBox!.y).toBeGreaterThan(localityBox!.y);expect(localityBox!.y).toBeGreaterThan(searchBox!.y)}
+  await directoryToggle.click();
+  await expect(page.locator('.directory-count')).toHaveText(expected(5).sites.size+' registros encontrados');
+  await expect(directory.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
+  await expect(directory.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
+  await expect(page.getByRole('region',{name:'Mapa de instituciones formativas'})).toBeVisible();
+  await directoryToggle.click();await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' registros encontrados');
+  await page.goto('/#/cursos?anio=todos');
+  await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();
   await expect(results).toHaveText('532 cursos encontrados');
-  await page.goto('/#/instituciones');await page.reload();
-  await page.getByRole('switch',{name:'Cerca mío'}).click();
-  await expect(page.locator('.directory-count')).toHaveText(expected(5).sites.size+' registros encontrados');
-  await expect(page.getByRole('region',{name:'Mapa de instituciones formativas'})).toBeVisible();
  });
 }
 test('denied location never changes results, requests only after explicit opt-in',async({page})=>{
