@@ -1,5 +1,5 @@
 /* Reglas comunes de los controles MLZ, adaptadas a la identidad de Aprender Lomas. */
-.search-control,.autocomplete-hero .hero-search,.help-search,.filter-trigger:not(.filter-control.inline .filter-trigger),select,.filter-menu .filter-option-search,.filter-option-search{
+.search-control,.autocomplete-hero .hero-search,.help-search,.filter-trigger:not(.filter-control.inline .filter-trigger),.mobile-filter-row .mobile-more-filters,select,.filter-menu .filter-option-search,.filter-option-search{
  height:var(--control-height);min-height:var(--control-height);border:1px solid var(--control-border);border-radius:var(--radius-sm);background:white;box-shadow:none;outline:none;padding:0 14px;font:400 15px/22px var(--font)
 }
 .search-control,.autocomplete-hero .hero-search,.help-search{gap:8px}
@@ -82,3 +82,9 @@
 .directory-near-control .near-control-row{display:block}
 .directory-near-control .near-switch-track{margin-left:auto}
 @media(max-width:850px){.directory-near-control .near-control-row{width:100%}}
+
+/* Catalogue mobile: two equal-width controls directly under search. */
+.mobile-filter-row .filter-trigger,.mobile-filter-row .mobile-more-filters{padding-inline:var(--space-12);font-size:14px;line-height:20px}
+.mobile-filter-row .mobile-more-filters{color:var(--site-action)}
+.mobile-filter-row .mobile-more-filters:is(:hover,:focus-visible,[aria-expanded=true]){border-color:var(--action-focus)}
+.mobile-filter-row .mobile-more-filters:focus-visible{box-shadow:inset 0 0 0 1px var(--action-focus)}

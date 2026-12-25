@@ -49,7 +49,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
   document.addEventListener("pointerdown",outside);document.addEventListener("keydown",escape);
   return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape)};
  },[open,mobile,inline]);
- const triggerText=compact?label+(values.length?" ("+values.length+")":""):values.length?(multi&&values.length>1?values.length+" seleccionadas":values[0]):placeholder;
+ const triggerText=compact?(values.length&&!multi?values[0]:label+(values.length?" ("+values.length+")":"")):values.length?(multi&&values.length>1?values.length+" seleccionadas":values[0]):placeholder;
  const begin=()=>{if(open){close();return}setDraft([...values]);setOpen(true)};
  const apply=()=>{props.onChange(draft);close(true)};
  return <div className={"filter-control"+(inline?" inline":"")}>

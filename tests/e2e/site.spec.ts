@@ -488,9 +488,10 @@ test('desktop popover closes outside, stays nonmodal and mobile selector is a dr
  await page.getByRole('checkbox',{name:'Informática',exact:true}).check();
  await page.mouse.click(5,5);await expect(page.locator('.filter-menu')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toHaveCount(0);
- await page.setViewportSize({width:390,height:900});await area.click();
- const drawer=page.getByRole('dialog',{name:'Área temática'});await expect(drawer).toBeVisible();await expect(page.locator('.filter-menu')).toHaveCount(0);
- await drawer.getByRole('checkbox',{name:'Informática',exact:true}).check();await drawer.getByRole('button',{name:'Confirmar',exact:true}).click();
+ await page.setViewportSize({width:390,height:900});await page.getByRole('button',{name:'Más filtros',exact:true}).click();
+ const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});await expect(drawer).toBeVisible();await expect(page.locator('.filter-menu')).toHaveCount(0);
+ await drawer.getByRole('button',{name:'Área temática',exact:true}).click();
+ await drawer.getByRole('checkbox',{name:'Informática',exact:true}).check();await drawer.getByRole('button',{name:/Ver resultados/}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toBeVisible();
  await expect(drawer).toHaveCount(0);
 });
@@ -513,8 +514,9 @@ test('mobile active filters scroll independently of clear action',async({page})=
 test('drawer selection uses site accent and closes with a downward animation',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos?anio=todos');
- await page.getByRole('button',{name:'Área temática',exact:true}).click();
+ await page.getByRole('button',{name:'Más filtros',exact:true}).click();
  const drawer=page.getByRole('dialog');await expect(drawer).toBeVisible();
+ await drawer.getByRole('button',{name:'Área temática',exact:true}).click();
  const option=drawer.locator('.choice-option').filter({hasText:/^Informática$/});
  await option.getByRole('checkbox').check();await expect(option).toHaveCSS('background-color','rgb(229, 245, 253)');
  await expect(option.locator('.choice-mark')).toHaveCSS('background-color','rgb(0, 116, 168)');
@@ -917,3 +919,41 @@ test('Material Symbols are registered SVGs with visible glyphs on desktop and mo
  }
  for(const required of ['map','account_balance','search','menu','location_on','mail','expand_more','payments','schedule'])expect(checked.has(required),required).toBe(true);
 });
+
+
+for(const width of [320,390,768]){
+ test('mobile catalogue two equal controls and complete synced filter drawer '+width,async({page})=>{
+  await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
+  const row=page.locator('.mobile-filter-row'),search=page.locator('.catalogue-search-row');
+  await expect(row.getByRole('button')).toHaveCount(2);
+  const locality=row.getByRole('button',{name:'Localidad',exact:true}),more=row.getByRole('button',{name:/^Más filtros/});
+  const [a,b,c]=await Promise.all([locality.boundingBox(),more.boundingBox(),search.boundingBox()]);
+  expect(a!.x).toBeCloseTo(c!.x,0);expect(b!.x+b!.width).toBeCloseTo(c!.x+c!.width,0);
+  expect(a!.width).toBeCloseTo(b!.width,0);expect(a!.height).toBe(52);expect(b!.height).toBe(52);
+  expect(a!.y).toBeCloseTo(b!.y,0);expect(a!.y).toBeGreaterThanOrEqual(c!.y+c!.height);
+  expect(await row.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
+  await locality.click();const single=page.getByRole('dialog',{name:'Localidad'});
+  await single.getByRole('radio',{name:'Banfield',exact:true}).check();
+  await single.getByRole('button',{name:'Confirmar',exact:true}).click();await expect(single).toHaveCount(0);
+  await expect(locality).toHaveText('Banfield');await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
+  await more.click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
+  for(const name of ['Área temática','Localidad','Modalidad','Institución','Tipo de formación','Año','Carga horaria'])await expect(drawer.getByRole('button',{name,exact:true})).toBeVisible();
+  await expect(drawer.getByRole('switch',{name:'Cerca mío'})).toBeVisible();
+  await drawer.getByRole('button',{name:'Localidad',exact:true}).click();
+  await expect(drawer.getByRole('radio',{name:'Banfield',exact:true})).toBeChecked();
+  await drawer.getByRole('radio',{name:'Temperley',exact:true}).check();
+  await drawer.getByRole('button',{name:'Institución',exact:true}).click();
+  const filterSearch=drawer.getByRole('searchbox',{name:'Buscar opciones de Institución'});
+  await filterSearch.fill('zzzinexistente');await expect(drawer.getByText('No encontramos opciones.')).toBeVisible();
+  await drawer.getByRole('button',{name:'Cerrar',exact:true}).click();await expect(drawer).toHaveCount(0);
+  await expect(locality).toHaveText('Banfield');
+  await more.click();await drawer.getByRole('button',{name:'Localidad',exact:true}).click();
+  await drawer.getByRole('radio',{name:'Temperley',exact:true}).check();
+  await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0);
+  await expect(locality).toHaveText('Temperley');await expect(page.getByRole('button',{name:'Quitar filtro Temperley'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toHaveCount(0);
+  const chips=page.locator('.active-filters-row'),chipBox=await chips.boundingBox();
+  expect(chipBox!.y).toBeGreaterThanOrEqual(a!.y+a!.height);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ });
+}
