@@ -15,6 +15,8 @@ type Props={nearArea?:NearArea|null;locations:Location[];preview?:boolean;select
 export default function InstitutionMap({locations,preview=false,selectedUrl,selectionVersion,onSelect,coursesByLocation,nearArea}:Props){
  const ref=useRef<HTMLDivElement>(null);
  const live=useRef<{map:L.Map;markers:Map<string,L.Marker>;cluster:L.MarkerClusterGroup|null}|null>(null);
+ const nearView=useRef<{lat:number;lng:number}|null>(null);
+ const nearCircle=useRef<L.Circle|null>(null);
  const selectRef=useRef(onSelect);selectRef.current=onSelect;
  useEffect(()=>{
    if(!ref.current)return;
@@ -32,6 +34,17 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    }
    if(preview)map.attributionControl.setPrefix('<a href="https://leafletjs.com" title="Leaflet">Leaflet</a>');
    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(map);
+   live.current={map,markers:new Map(),cluster:null};
+   const updateZoom=()=>{map.getContainer().dataset.mapZoom=String(map.getZoom())};
+   updateZoom();map.on("zoomend",updateZoom);
+   const observer=new ResizeObserver(()=>map.invalidateSize({animate:false,pan:false}));observer.observe(ref.current);
+   return ()=>{observer.disconnect();live.current=null;nearView.current=null;nearCircle.current=null;map.stop();map.remove()};
+ },[preview]);
+ // Markers may change with each slider step, but the map and its tiles stay mounted.
+ useEffect(()=>{
+   if(!live.current)return;
+   const {map}=live.current;
+   const animate=!preview&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
    const weights=new WeakMap<L.Marker,number>();
    const cluster=preview?null:L.markerClusterGroup({maxClusterRadius:54,showCoverageOnHover:false,spiderfyOnMaxZoom:true,zoomToBoundsOnClick:true,animate,spiderfyDistanceMultiplier:1.4,iconCreateFunction:node=>{
      const count=clusterTotal(node.getAllChildMarkers().map(m=>weights.get(m)||1));
@@ -66,16 +79,34 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    group.addTo(map);
    const mapHash=location.hash;
    const saved=!nearArea&&coursesByLocation&&isCatalogue(mapHash)?mapForHash(mapHash,history.state?.map,readResults()?.map):undefined;
-   if(nearArea){const circle=L.circle([nearArea.lat,nearArea.lng],{radius:nearArea.radiusKm*1000,color:"#0074A8",fillOpacity:.06,weight:2,interactive:false}).addTo(map);map.fitBounds(circle.getBounds(),{padding:[24,24],maxZoom:14,animate:false})}
-   else if(saved)map.setView([saved.lat,saved.lng],saved.zoom,{animate:false});
-   else if(group.getLayers().length)map.fitBounds(group.getBounds(),{padding:[24,24],maxZoom:preview?16:14,animate:false});
+   if(nearArea){
+    // Frame a fixed 5 km area once per location, irrespective of the selected radius.
+    if(nearView.current?.lat!==nearArea.lat||nearView.current?.lng!==nearArea.lng){
+     const baseline=L.circle([nearArea.lat,nearArea.lng],{radius:5000});
+     // Circle bounds require the current projection; briefly add an invisible layer.
+     baseline.setStyle({opacity:0,fillOpacity:0}).addTo(map);
+     map.fitBounds(baseline.getBounds(),{padding:[24,24],maxZoom:14,animate:false});
+     baseline.remove();
+     nearView.current={lat:nearArea.lat,lng:nearArea.lng};
+    }
+   }else{
+    nearView.current=null;
+    if(saved)map.setView([saved.lat,saved.lng],saved.zoom,{animate:false});
+    else if(group.getLayers().length)map.fitBounds(group.getBounds(),{padding:[24,24],maxZoom:preview?16:14,animate:false});
+    else map.setView([-34.77,-58.43],12,{animate:false});
+   }
    const rememberMap=()=>{if(!nearArea&&coursesByLocation&&isCatalogue(mapHash)&&location.hash===mapHash){const center=map.getCenter();history.replaceState({...history.state,map:{hash:mapHash,lat:center.lat,lng:center.lng,zoom:map.getZoom()}},"",location.href);rememberResults()}};
-   const updateZoom=()=>{map.getContainer().dataset.mapZoom=String(map.getZoom())};
-   updateZoom();map.on("zoomend",updateZoom);
    map.on("moveend zoomend",rememberMap);
-   const observer=new ResizeObserver(()=>map.invalidateSize({animate:false,pan:false}));observer.observe(ref.current);
-   return ()=>{observer.disconnect();map.off("moveend zoomend",rememberMap);live.current=null;map.stop();map.remove();};
+   return ()=>{map.off("moveend zoomend",rememberMap);group.remove()};
  },[locations,preview,coursesByLocation,nearArea]);
+ // Radius changes only resize the existing SVG circle, never the viewport.
+ useEffect(()=>{
+   if(!live.current)return;
+   const {map}=live.current;
+   if(!nearArea){nearCircle.current?.remove();nearCircle.current=null;return}
+   if(nearCircle.current)nearCircle.current.setLatLng([nearArea.lat,nearArea.lng]).setRadius(nearArea.radiusKm*1000);
+   else nearCircle.current=L.circle([nearArea.lat,nearArea.lng],{radius:nearArea.radiusKm*1000,className:"near-radius-circle",color:"#0074A8",fillOpacity:.06,weight:2,interactive:false}).addTo(map);
+ },[nearArea,preview]);
  useEffect(()=>{
   if(preview||!live.current)return;
   const {map,markers,cluster}=live.current;

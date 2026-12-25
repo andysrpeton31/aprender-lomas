@@ -74,7 +74,46 @@ for(const width of [1440,390,320]){
   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 10 km');
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Mapa',exact:true}).click();
-  await expect(page.getByRole('region',{name:'Mapa de cursos'})).toBeVisible();
+  const map=page.getByRole('region',{name:'Mapa de cursos'});
+  await expect(map).toBeVisible();
+  const circle=map.locator('.near-radius-circle');
+  await expect(circle).toBeVisible();
+  // The actual SVG path and base tile layer must survive radius changes.
+  const zoom=await map.getAttribute('data-map-zoom');
+  const geometry=()=>circle.evaluate(el=>{const b=(el as SVGGraphicsElement).getBBox();return {width:b.width,x:b.x+b.width/2,y:b.y+b.height/2}});
+  const at10=await geometry();
+  await circle.evaluate(el=>el.setAttribute('data-test-original','yes'));
+  await map.locator('.leaflet-tile-pane').evaluate(el=>el.setAttribute('data-test-original','yes'));
+  const setDistance=async(n:Radius)=>{
+   await openFilters();
+   await slider.press('Home');
+   for(let i=1;i<n;i++)await slider.press('ArrowRight');
+   if(width<=850){await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0)}
+   await expect(results).toHaveText(expected(n).courses.size+' cursos encontrados');
+   await expect(map).toHaveAttribute('data-map-zoom',zoom!);
+   await expect(circle).toHaveAttribute('data-test-original','yes');
+   await expect(map.locator('.leaflet-tile-pane')).toHaveAttribute('data-test-original','yes');
+  };
+  await setDistance(5);
+  const at5=await geometry();
+  expect(at5.width).toBeGreaterThan(0);
+  expect(at10.width/at5.width).toBeCloseTo(2,1);
+  expect(at5.x).toBeCloseTo(at10.x,0);expect(at5.y).toBeCloseTo(at10.y,0);
+  await setDistance(1);
+  const at1=await geometry();
+  expect(at5.width/at1.width).toBeCloseTo(5,0);
+  expect(at1.x).toBeCloseTo(at10.x,0);expect(at1.y).toBeCloseTo(at10.y,0);
+  await setDistance(10);
+  const restored=await geometry();
+  expect(restored.width).toBeCloseTo(at10.width,0);
+  // Empty matches must not unmount the active proximity map.
+  const search=page.getByRole('combobox',{name:'Buscar por curso o tema'});
+  await search.fill('zzzzzzzzzzzzzzzz');
+  await expect(results).toHaveText('0 cursos encontrados');
+  await expect(circle).toHaveAttribute('data-test-original','yes');
+  await expect(map).toHaveAttribute('data-map-zoom',zoom!);
+  await search.fill('');
+  await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   expect(await page.evaluate(()=>history.state?.map)).toBeUndefined();
   expect(page.url()).not.toContain(String(point.lat));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -117,4 +156,27 @@ test('denied location never changes results, requests only after explicit opt-in
  await expect(page.getByRole('switch',{name:'Cerca mío'})).toHaveAttribute('aria-checked','false');
  await expect(page.locator('.results-heading p')).toHaveText('532 cursos encontrados');
  expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(1);
+});
+
+test('nearby map uses the same five kilometre initial frame and preserves manual zoom',async({page,context})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await context.grantPermissions(['geolocation']);await context.setGeolocation({latitude:point.lat,longitude:point.lng});
+ await page.goto('/#/cursos?anio=todos&vista=mapa');
+ const map=page.getByRole('region',{name:'Mapa de cursos'});
+ const slider=page.getByRole('slider',{name:'Distancia'});
+ await page.getByRole('switch',{name:'Cerca mío'}).click();
+ await expect(slider).toHaveValue('5');
+ await expect(map.locator('.near-radius-circle')).toBeVisible();
+ const initialZoom=await map.getAttribute('data-map-zoom');
+ await slider.press('End');
+ await expect(map).toHaveAttribute('data-map-zoom',initialZoom!);
+ await page.getByRole('button',{name:'Lista',exact:true}).click();
+ await page.getByRole('button',{name:'Mapa',exact:true}).click();
+ await expect(map.locator('.near-radius-circle')).toBeVisible();
+ await expect(map).toHaveAttribute('data-map-zoom',initialZoom!);
+ await map.locator('.leaflet-control-zoom-in').click();
+ await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(Number(initialZoom));
+ const manualZoom=await map.getAttribute('data-map-zoom');
+ await slider.press('Home');
+ await expect(map).toHaveAttribute('data-map-zoom',manualZoom!);
 });
