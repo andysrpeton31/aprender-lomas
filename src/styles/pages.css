@@ -184,7 +184,6 @@
 .contact-action small{display:block;color:var(--site-muted);font-size:12px;line-height:16px;font-weight:400}
 .contact-phone{display:grid;gap:var(--space-8)}
 .contact-actions .contact-action img,.contact-actions .contact-action .svg-icon{width:22px;height:22px;flex:none}
-.edition-chip{background:var(--aux-naranja-soft);color:var(--aux-naranja-ink);padding:4px 8px;border-radius:var(--radius-md);font-size:12px;line-height:18px;font-weight:700;white-space:nowrap}
 
 .filter-sheet:focus{outline:none}
 
@@ -301,7 +300,7 @@
 .course-popup-count{font-weight:700}
 @media(max-width:850px){.course-results-map{height:420px}.result-view-switch button{padding-inline:12px}}
 .related-search{display:grid;gap:16px;margin-top:24px}.related-search>.button{justify-self:start}
-.course-card-fact{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--site-muted)}.course-card-fact .material-symbols-outlined{font-size:18px;flex:none}.course-attributes .edition-chip{background:white;color:var(--site-muted);box-shadow:inset 0 0 0 1px var(--site-divider)}
+.course-card-fact{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--site-muted)}.course-card-fact .material-symbols-outlined{font-size:18px;flex:none}
 /* Leaflet.markercluster: weighted totals, semantic density and shared Material icons. */
 .map-cluster{border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--cluster-color) 35%,transparent);font:700 14px/1 var(--font);color:#163744}
 .map-cluster span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--cluster-color);border:1px solid #ffffff80}
@@ -338,7 +337,7 @@
 
 /* La sede es parte de la identidad de la institución; no un atributo del curso. */
 .course-card-institution{display:grid;gap:2px;min-width:0}
-.course-card-institution .course-card-site{font-size:13px;line-height:1.45;color:var(--site-muted);overflow-wrap:anywhere}
+.course-card-institution .course-card-site{font-size:14px;line-height:1.45;color:var(--site-muted);overflow-wrap:anywhere}
 .side-card{border-radius:var(--radius-lg)}
 .side-card>.category-label{text-transform:uppercase;font-weight:700;letter-spacing:.045em}
 .contact-action img{filter:none}
@@ -385,7 +384,7 @@
 /* Institution and site share the primary metadata line; address is secondary. */
 .course-card-institution .institution{color:var(--site-ink);font-size:15px;line-height:22px}
 .course-card-institution .course-card-sede{font:inherit}
-.course-card-institution .course-card-site{color:var(--site-muted);font-size:13px;line-height:20px}
+.course-card-institution .course-card-site{color:var(--site-muted);font-size:14px;line-height:20px}
 
 /* Contact actions are links, not selectable filter values. Desktop popover, mobile sheet. */
 .enrollment-contact-anchor{position:relative;min-width:0;max-width:100%}

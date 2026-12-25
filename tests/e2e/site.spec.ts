@@ -799,7 +799,7 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408.*Sede principal/);
   await expect(card.locator('.course-card-site')).toHaveText(/Fonrouge.*326.*Lomas de Zamora/);
   await expect(card.locator('.course-card-site')).not.toContainText('Sede principal');
-  await expect(card.locator('.course-card-site')).toHaveCSS('font-size','13px');
+  await expect(card.locator('.course-card-site')).toHaveCSS('font-size','14px');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
   await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(83, 105, 117)');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(16, 47, 70)');
@@ -964,3 +964,22 @@ for(const width of [320,390,768]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  });
 }
+
+
+test('course year chip shares attribute typography and address is 14 px everywhere',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  for(const route of ['#/','#/cursos?anio=2026']){
+   await page.goto('/'+route);
+   const card=page.locator('.course-card').filter({has:page.locator('.edition-chip')}).filter({has:page.locator('.course-card-site')}).filter({has:page.locator('.formation-chip')}).first();
+   const year=card.locator('.edition-chip'),formation=card.locator('.formation-chip');
+   await expect(year).toBeVisible();
+   if(route.includes('anio'))await expect(year).toHaveText('2026');
+   await expect(year).toHaveCSS('font-weight','500');
+   for(const property of ['font-size','font-weight','line-height','padding-top','padding-right','background-color','color','border-radius'])
+    await expect(year).toHaveCSS(property,await formation.evaluate((el,name)=>getComputedStyle(el).getPropertyValue(name),property));
+   await expect(card.locator('.course-card-site')).toHaveCSS('font-size','14px');
+   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
+  }
+ }
+});
