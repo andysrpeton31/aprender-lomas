@@ -13,7 +13,7 @@ export function Brand({footer=false}:{footer?:boolean}={}){
    <BrandPart name="aprender" kind="aprender" width={890} height={331}/>
    <BrandPart name="lomas" kind="lomas" width={890} height={360}/>
   </span>
-  <BrandPart name="en-comunidad" kind="community" width={670} height={357}/>
+  <BrandPart name="en-comunidad" kind="community" width={1086} height={362}/>
  </a>
 }
 export function MunicipalMark(){return <div className="municipal-mark" role="img" aria-label="Municipio Lomas de Zamora · Gobierno de la Comunidad">{parts.map(([file,inset])=><span key={file} style={{inset}}><img alt="" src={asset(file)}/></span>)}</div>}

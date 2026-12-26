@@ -1092,7 +1092,21 @@ test('new brand uses four independent assets, with community hidden on mobile',a
    expect(Math.abs(symbol.y+symbol.h/2-name.y-name.h/2)).toBeLessThan(1);
    expect(name.w/symbol.w).toBeCloseTo(2,1);
    expect((name.x-symbol.x-symbol.w)/symbol.h).toBeCloseTo(26/154,2);
-   if(community){expect(Math.abs(symbol.y+symbol.h/2-community.y-community.h/2)).toBeLessThan(1);expect((community.x-name.x-name.w)/symbol.h).toBeCloseTo(20/154,2)}
+   if(community){
+    expect(Math.abs(symbol.y+symbol.h/2-community.y-community.h/2)).toBeLessThan(1);
+    expect((community.x-name.x-name.w)/symbol.h).toBeCloseTo(40/154,2);
+    const wholeSignature=await brand.locator('.brand-community img').evaluate(img=>{
+     const image=img as HTMLImageElement,canvas=document.createElement('canvas');
+     canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+     const ctx=canvas.getContext('2d')!;ctx.drawImage(image,0,0);
+     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+     let left=canvas.width,top=canvas.height,right=0,bottom=0;
+     for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)if(pixels[(y*canvas.width+x)*4+3]>=16){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1)}
+     const b=image.getBoundingClientRect(),w=image.parentElement!.getBoundingClientRect();
+     return left>0&&top>0&&right<canvas.width&&bottom<canvas.height&&b.left+left*b.width/canvas.width>=w.left-.5&&b.top+top*b.height/canvas.height>=w.top-.5&&b.left+right*b.width/canvas.width<=w.right+.5&&b.top+bottom*b.height/canvas.height<=w.bottom+.5;
+    });
+    expect(wholeSignature).toBe(true);
+   }
   }
   const header=page.locator('.nav-inner'),brand=header.locator('.brand');
   const controls=header.locator(width>1020?'.navigation':'.mobile-nav-controls');
