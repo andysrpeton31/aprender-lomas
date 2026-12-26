@@ -41,8 +41,8 @@ h2{font-size:clamp(28px,3.2vw,40px)}
 h3{letter-spacing:-.024em}
 .header{background:var(--retro-paper);border-color:var(--retro-line)}
 .nav-inner{min-height:98px}
-.navigation{gap:12px}
-.navigation a{font-weight:650;padding:8px 5px;border-radius:8px}
+.navigation{gap:8px}
+.navigation a{font-weight:650;padding:8px 12px;border-radius:8px}
 .navigation a[aria-current]{background:var(--action-soft);color:var(--retro-ink)}
 .navigation a:is(:hover,[aria-current]):hover{color:var(--retro-ink);background:var(--action-soft);text-decoration:none}
 .version-chip{border-color:var(--retro-line);background:var(--blue-100);color:var(--retro-ink);border-radius:999px}
@@ -121,6 +121,7 @@ h3{letter-spacing:-.024em}
 .employment-banner .employment-action{background:var(--retro-action);border-color:var(--retro-action);color:white;border-radius:10px}
 
 /* All actions, dropdowns, chips and selection states use the same retro palette. */
+.filter-menu .filter-menu-actions{padding:12px 6px 6px}
 .button.primary,.filter-menu .filter-menu-actions .button.primary{background:var(--retro-action);border-color:var(--retro-action);color:white}
 .button.primary:hover:not(:disabled),.filter-menu .filter-menu-actions .button.primary:hover,.filter-sheet-footer .button.primary:hover:not(:disabled){background:var(--action-hover);color:white}
 .button.tertiary,.filter-menu .filter-menu-actions .button.tertiary{border-color:var(--retro-action);background:var(--retro-white);color:var(--retro-action)}
@@ -176,10 +177,9 @@ h3{letter-spacing:-.024em}
 .directory-entry{padding:0;border:0}
 .directory-entry-surface{border-radius:var(--card-outer-radius);padding:var(--card-padding-block) var(--card-padding-inline);background:var(--retro-card);box-shadow:inset 0 0 0 1px var(--retro-line)}
 .directory-entry-surface:is(:hover,:focus-within),.directory-entry.is-selected .directory-entry-surface{background:var(--retro-card-hover);box-shadow:inset 0 0 0 1px var(--retro-line)}
-.directory-card-actions .institution-card-link{display:inline-flex;align-items:center;justify-content:flex-start;min-height:20px;max-width:100%;background:transparent;color:var(--retro-action);border:0;box-shadow:none;border-radius:0;padding:0;text-decoration:none;font-weight:700;text-align:left;white-space:normal}
+.directory-card-actions :is(.institution-card-link,.directory-map-button){display:inline-flex;align-items:center;justify-content:flex-start;min-height:24px;max-width:100%;background:transparent;color:var(--retro-action);border:0;box-shadow:none;border-radius:0;padding:0;text-decoration:none;font-weight:700;text-align:left;white-space:normal}
 .directory-entry-surface:not(:has(.directory-map-button:hover)):hover .institution-card-link,.directory-card-actions .institution-card-link:focus-visible{background:transparent;color:var(--retro-action);text-decoration:underline;text-underline-offset:3px}
-.directory-card-actions .directory-map-button{color:var(--retro-ink);border:1px solid var(--retro-line);background:var(--retro-white)}
-.directory-card-actions .directory-map-button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--action-soft);color:var(--retro-action)}
+.directory-card-actions .directory-map-button:is(:hover,:focus-visible,[aria-pressed=true]){background:transparent;color:var(--retro-action);text-decoration:underline;text-underline-offset:3px}
 .directory-map,.course-results-map,.institution-detail-map{border:1px solid var(--retro-line);border-radius:22px}
 .map .leaflet-bar{border-color:var(--retro-line);box-shadow:none}
 .map-drop-shape{background:#2675b0}
@@ -206,7 +206,7 @@ h3{letter-spacing:-.024em}
 .footer-identity p{color:var(--retro-muted)}
 .footer-links h3,.footer-links a{color:var(--retro-primary)}
 .footer-links a:is(:hover,:focus-visible){color:var(--retro-action)}
-@media(max-width:1180px){.navigation{gap:8px}.navigation a{padding-inline:3px}}
+@media(max-width:1180px){.navigation{gap:4px}.navigation a{padding-inline:10px}}
 @media(max-width:1020px){.nav-inner{min-height:84px}.hero-content{column-gap:24px;padding:32px}.institution-carousel .home-institutions{grid-auto-columns:calc((100% - 16px)/2)}}
 @media(max-width:850px){.hero-content{grid-template-columns:minmax(0,1fr);gap:14px}.home-search-row,.hero-links{grid-column:1;grid-row:auto}.hero-description{max-width:600px}.filter-sidebar{padding:0;border:0;background:transparent}}
 @media(max-width:720px){
@@ -252,6 +252,7 @@ h3{letter-spacing:-.024em}
 .brand.design-2-brand{width:248px;height:auto;aspect-ratio:2048 / 682}
 .brand.design-2-brand img{width:100%;height:auto;max-width:100%;object-fit:contain}
 .site-footer .design-2-brand.footer-brand{width:var(--footer-logo-width);height:auto}
+@media(min-width:1021px) and (max-width:1060px){.brand.design-2-brand{width:232px}}
 @media(max-width:1020px){.brand.design-2-brand{width:184px}}
 @media(max-width:360px){.brand.design-2-brand{width:160px}}
 /* The independent map control does not change the main card action. */
@@ -259,7 +260,6 @@ h3{letter-spacing:-.024em}
 
 /* Concentric nested components and consistent action states, without changing layout. */
 .directory-entry .institution-card-link::after,.directory-card-actions .institution-card-link::after{border-radius:var(--card-outer-radius)}
-.directory-card-actions .directory-map-button{border-radius:var(--card-inner-radius)}
 .filter-control.inline{border-radius:calc(var(--radius-sm) + var(--space-12) + var(--edge))}
 .contact-actions{border-radius:calc(var(--radius-lg) + var(--space-8) + var(--edge))}
 .help-category{border-radius:calc(var(--radius-lg) + var(--space-16) + var(--edge))}
@@ -302,7 +302,7 @@ h3{letter-spacing:-.024em}
 .institution-card .institution-card-link,.institution-card.compact .institution-card-link,
 .institution-card-content,.directory-card-copy,.directory-entry-surface{gap:var(--card-block-gap)}
 .directory-card-actions{gap:var(--card-group-gap);padding-top:0}
-.directory-card-actions .institution-card-link{font-size:14px;line-height:20px;font-weight:700}
+.directory-card-actions :is(.institution-card-link,.directory-map-button){font:700 14px/20px var(--font)}
 .institution-card-chips,.course-attributes{gap:var(--card-group-gap)}
 /* A continuous 2px active stroke inside the same geometry; no second outline. */
 .search-control:focus-within,.autocomplete-hero .hero-search:focus-within,.help-search:focus-within,

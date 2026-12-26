@@ -894,7 +894,7 @@ test('directory focus and scrollbar are consistent, independent map action and w
  await page.keyboard.press('Escape');
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),cta=row.locator('.institution-card-link'),mapButton=row.locator('.directory-map-button');
  await row.locator('h3').scrollIntoViewIfNeeded();const headingBox=(await row.locator('h3').boundingBox())!;await page.mouse.move(headingBox.x+headingBox.width/2,headingBox.y+headingBox.height/2);await expect(cta).toHaveCSS('text-decoration-line','underline');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(cta).toHaveCSS('color','rgb(23, 104, 212)');
- await mapButton.hover();await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(mapButton).toHaveCSS('padding-left','12px');
+ await mapButton.hover();await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(mapButton).toHaveCSS('padding-left','0px');
  const map=page.locator('.directory-map .map');await map.scrollIntoViewIfNeeded();
  await expect(map).toHaveAttribute('data-map-zoom',/\d+/);
  const start=Number(await map.getAttribute('data-map-zoom'));
@@ -938,7 +938,7 @@ test('Material Symbols are registered SVGs with visible glyphs on desktop and mo
   await expect(page.locator('.hero-links [data-icon=map]')).toHaveCSS('mask-image',/^url\(/);
   await page.getByRole('combobox',{name:'Buscar un curso o una temática'}).fill('gastronomia');await expect(page.getByRole('option').first()).toBeVisible();await audit();
   await page.goto('/#/instituciones');
-  await expect(page.locator('.directory-map-button [data-icon=map]').first()).toBeVisible();await audit();
+  await expect(page.locator('.directory-map-button').first()).toBeVisible();await audit();
   await page.goto('/#/cursos?anio=todos');await audit();
   await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');await audit();
  }
@@ -1286,4 +1286,40 @@ test('Design 2 inputs use one continuous active stroke, neutral search glyphs an
  const mobileSearch=drawer.getByRole('searchbox',{name:'Buscar opciones de Área temática'});
  await mobileSearch.focus();await expectStroke(mobileSearch);
  await expect(mobileSearch.locator('..').locator('[data-icon=search]')).toHaveCSS('color','rgb(86, 97, 112)');
+});
+
+test('Design 2 dropdown footer, navigation hover and independent map text action',async({page})=>{
+ for(const width of [1440,1180,1100,1021,768,390,320]){
+  await page.setViewportSize({width,height:1000});await page.goto('/#/');
+  if(width>1020){
+   const nav=page.locator('.navigation');
+   const link=nav.getByRole('link',{name:'Cursos',exact:true});
+   await link.hover();await expect(link).toHaveCSS('padding-left',width<=1180?'10px':'12px');
+   await expect(link).toHaveCSS('padding-right',width<=1180?'10px':'12px');
+   await expect(link).toHaveCSS('padding-block-start','8px');
+   await expect(link).toHaveCSS('background-color','rgb(232, 241, 255)');
+   const geometry=await nav.evaluate(el=>{const logo=el.parentElement!.querySelector('.brand')!.getBoundingClientRect(),items=[...el.children].map(x=>x.getBoundingClientRect());return {gap:items[0].left-logo.right,right:items.at(-1)!.right}});
+   expect(geometry.gap).toBeGreaterThanOrEqual(8);expect(geometry.right).toBeLessThanOrEqual(width);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  await page.goto('/#/instituciones');
+  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first();
+  const cta=row.locator('.institution-card-link'),map=row.locator('.directory-map-button');
+  for(const action of [cta,map]){
+   await expect(action).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+   await expect(action).toHaveCSS('border-top-width','0px');await expect(action).toHaveCSS('padding-left','0px');
+   await expect(action).toHaveCSS('font-size','14px');await expect(action).toHaveCSS('font-weight','700');
+  }
+  await expect(map.locator('[data-icon]')).toHaveCount(0);
+  await map.hover();await expect(map).toHaveCSS('text-decoration-line','underline');
+  await expect(cta).toHaveCSS('text-decoration-line','none');
+  await map.click();await expect(row).toHaveClass(/is-selected/);
+ }
+ await page.setViewportSize({width:1440,height:1000});await page.goto('/#/cursos');
+ await page.locator('.filter-sidebar').getByRole('button',{name:'Área temática',exact:true}).click();
+ const footer=page.locator('.filter-menu-actions');
+ for(const side of ['left','right','bottom'])await expect(footer).toHaveCSS('padding-'+side,'6px');
+ await expect(footer).toHaveCSS('padding-top','12px');
+ await expect(footer.getByRole('button',{name:'Confirmar (0)'})).toBeVisible();
+ await expect(footer.getByRole('button',{name:'Limpiar'})).toBeVisible();
 });
