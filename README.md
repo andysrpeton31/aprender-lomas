@@ -2,6 +2,14 @@
 
 Rediseño institucional · Propuesta B de Figma del sitio público de oferta educativa de Lomas de Zamora. **v0.3.57**, rama `development`. Sitio web responsive, no PWA; no modifica ni sustituye el portal oficial.
 
+## Variantes de diseño y publicación
+
+- Diseño 1 (rama `development`): https://andysrpeton31.github.io/aprender-lomas/
+- Diseño 2 (rama `design-2`): https://andysrpeton31.github.io/aprender-lomas/design-2/
+- `main` permanece reservada para aprobaciones.
+
+Un único workflow (`.github/workflows/preview.yml`) se ejecuta al actualizar cualquiera de las dos ramas: compila y prueba cada una independientemente, reúne los artefactos en un sitio estático y publica ambas URLs juntas. Cada URL incluye `deployment.json` con rama, commit y versión para comprobar el origen real. Mantener el workflow coordinado en las dos ramas. Los cambios visuales y sus versiones se realizan por separado en la rama correspondiente.
+
 ## Desarrollo
 ```sh
 npm ci

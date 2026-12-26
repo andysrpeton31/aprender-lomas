@@ -1,20 +1,29 @@
-name: Preview development
+name: Preview both designs
 on:
   push:
-    branches: [development]
+    branches: [development, design-2]
   workflow_dispatch:
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
 concurrency:
   group: aprender-lomas-preview
   cancel-in-progress: true
+
 jobs:
   build:
+    name: Build ${{ matrix.branch }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [development, design-2]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch == github.ref_name && github.sha || matrix.branch }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,16 +33,60 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-pages-artifact@v3
+      - name: Record source revision
+        env:
+          SOURCE_BRANCH: ${{ matrix.branch }}
+        run: |
+          node --input-type=module -e 'import {readFileSync, writeFileSync} from "node:fs"; import {execFileSync} from "node:child_process"; const version=JSON.parse(readFileSync("package.json","utf8")).version; const commit=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(); writeFileSync("dist/deployment.json",JSON.stringify({design:process.env.SOURCE_BRANCH==="development"?1:2,branch:process.env.SOURCE_BRANCH,commit,version},null,2)+"\n")'
+      - uses: actions/upload-artifact@v4
         with:
+          name: site-${{ matrix.branch }}
           path: dist
-  deploy:
+          if-no-files-found: error
+          retention-days: 1
+
+  assemble:
+    name: Assemble both URLs
     needs: build
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-development
+          path: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-design-2
+          path: site/design-2
+      - name: Verify both entry points and relative bundle paths
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync, existsSync} from 'node:fs';
+          import {join} from 'node:path';
+          for (const [dir,branch] of [['site','development'],['site/design-2','design-2']]) {
+            const html=readFileSync(join(dir,'index.html'),'utf8');
+            const meta=JSON.parse(readFileSync(join(dir,'deployment.json'),'utf8'));
+            if(meta.branch!==branch) throw Error('Incorrect branch: '+dir);
+            const assets=[...html.matchAll(/(?:href|src)="(\.\/[^"]+)"/g)].map(m=>m[1]);
+            if(!assets.some(p=>p.endsWith('.js')) || !assets.some(p=>p.endsWith('.css')) || assets.some(p=>!existsSync(join(dir,p)))) throw Error('Missing local assets: '+dir);
+            console.log(dir,meta);
+          }
+          JS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: assemble
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy
+      - name: Deploy both designs atomically
         id: deployment
         uses: actions/deploy-pages@v4
