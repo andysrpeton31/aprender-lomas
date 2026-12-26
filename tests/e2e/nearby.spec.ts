@@ -41,7 +41,7 @@ for(const width of [1440,390,320]){
   await description.click();
   await expect(card).toHaveCSS('border-top-color',neutralBorder);
   await expect(card).toHaveCSS('box-shadow','none');
-  await expect(toggle).toHaveCSS('color','rgb(0, 116, 168)');
+  await expect(toggle).toHaveCSS('color','rgb(23, 104, 212)');
   const slider=group.getByRole('slider',{name:'Distancia'});
   await expect(slider).toHaveValue('5');
   await expect(slider).toHaveAttribute('min','1');
