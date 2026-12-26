@@ -23,7 +23,8 @@
 .autocomplete-clear,.help-clear{width:32px;height:32px;border-radius:var(--radius-sm)}
 .autocomplete-clear:hover,.help-clear:hover{background:var(--action-soft)}
 .button.primary:hover:not(:disabled){background:var(--action-hover)}
-.hero-links a,.help-hero .breadcrumbs a{color:var(--action-on-dark)}
+.hero-links a{color:var(--white)}
+.help-hero .breadcrumbs a{color:var(--action-on-dark)}
 .navigation a:is(:hover,[aria-current]),.mobile-nav-panel nav a:is(:hover,[aria-current]){color:var(--site-action)}
 .mobile-nav-panel nav a:is(:hover,[aria-current]){background:var(--action-soft)}
 /* Near controls share the same height, spacing and focus interaction as search/select. */

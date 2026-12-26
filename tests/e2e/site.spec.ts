@@ -804,6 +804,12 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(83, 105, 117)');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(83, 105, 117)');
   await expect(hero).toHaveCSS('min-height',width<=720?'0px':'560px');
+  await expect(hero.locator('.hero-kicker')).toHaveCSS('color','rgb(255, 255, 255)');
+  for(const link of await hero.locator('.hero-links a').all()){
+   await expect(link).toHaveCSS('color','rgb(255, 255, 255)');
+   await expect(link.locator(width<=720?'.hero-link-mobile':'.hero-link-desktop')).toHaveCSS('color','rgb(255, 255, 255)');
+  }
+  await expect(hero.locator('h1 span')).toHaveCSS('color','rgb(122, 221, 242)');
   if(width<=720){
    const links=hero.locator('.hero-links a');
    const boxes=await Promise.all((await links.all()).map(l=>l.boundingBox()));
