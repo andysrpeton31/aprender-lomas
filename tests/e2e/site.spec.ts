@@ -1069,3 +1069,30 @@ test('continuous page scrolling across map does not zoom until the wheel rests',
  await page.mouse.wheel(0,100);
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(stopped);
 });
+
+test('new brand uses three independent aligned assets, with community hidden on mobile',async({page})=>{
+ for(const width of [1440,1180,1021,768,720,390,320]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/');
+  for(const brand of [page.locator('header .brand'),page.locator('footer .brand')]){
+   const parts=brand.locator('img');
+   await expect(parts).toHaveCount(3);
+   await expect(parts.nth(0)).toHaveAttribute('src',/brand\/symbol\.webp$/);
+   await expect(parts.nth(1)).toHaveAttribute('src',/brand\/wordmark\.webp$/);
+   await expect(parts.nth(2)).toHaveAttribute('src',/brand\/community\.webp$/);
+   await expect(parts.nth(0)).toBeVisible();await expect(parts.nth(1)).toBeVisible();
+   if(width<=720)await expect(parts.nth(2)).toBeHidden();else await expect(parts.nth(2)).toBeVisible();
+   const geometry=await brand.evaluate(el=>Array.from(el.querySelectorAll('img')).filter(img=>img.getClientRects().length).map(img=>{const b=img.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,loaded:img.complete&&img.naturalWidth>0}}));
+   const [symbol,name,community]=geometry;
+   expect(symbol.loaded&&name.loaded).toBeTruthy();
+   expect(Math.abs(symbol.y+symbol.h/2-name.y-name.h/2)).toBeLessThan(1);
+   expect(name.w/symbol.w).toBeCloseTo(2,1);
+   expect((name.x-symbol.x-symbol.w)/symbol.h).toBeCloseTo(26/154,2);
+   if(community){expect(community.loaded).toBeTruthy();expect(Math.abs(symbol.y+symbol.h/2-community.y-community.h/2)).toBeLessThan(1);expect((community.x-name.x-name.w)/symbol.h).toBeCloseTo(20/154,2)}
+  }
+  const header=page.locator('.nav-inner'),brand=header.locator('.brand');
+  const controls=header.locator(width>1020?'.navigation':'.mobile-nav-controls');
+  const [b,c]=await Promise.all([brand.boundingBox(),controls.boundingBox()]);
+  expect(b!.x+b!.width).toBeLessThanOrEqual(c!.x+1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
+});
