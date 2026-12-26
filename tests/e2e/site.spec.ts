@@ -1341,16 +1341,23 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
   }
   for(const selector of ['.hero','.course-section','.course-announcement']){
    const surface=page.locator(selector).first();
-   await expect(surface).toHaveCSS('background-image',selector==='.hero'?/^radial-gradient/:/^linear-gradient/);
-   if(selector==='.hero'){await expect(surface).toHaveCSS('background-size','100% 100%');await expect(surface).toHaveCSS('background-repeat','no-repeat')}
+   if(selector==='.course-announcement'){
+    await expect(surface).toHaveCSS('background-image',/^linear-gradient\(135deg/);
+   }else{
+    await expect(surface).toHaveCSS('background-image',selector==='.hero'?/^linear-gradient.*linear-gradient.*radial-gradient/:/^linear-gradient.*linear-gradient.*linear-gradient/);
+    await expect(surface).toHaveCSS('background-size','24px 24px, 24px 24px, 100% 100%');
+    await expect(surface).toHaveCSS('background-repeat','repeat, repeat, no-repeat');
+   }
    const noise=await surface.evaluate(el=>{const style=getComputedStyle(el,'::before');return {filter:style.filter,opacity:Number(style.opacity),pointerEvents:style.pointerEvents}});
    expect(noise.filter).toContain('#paper-noise');expect(noise.opacity).toBeGreaterThan(0);expect(noise.pointerEvents).toBe('none');
   }
   await expect(page.locator('filter#paper-noise feTurbulence')).toHaveAttribute('type','fractalNoise');
   await expect(page.locator('.site-footer')).toHaveCSS('background-image','none');
+  await expect(page.locator('.footer-municipal')).toHaveCSS('background-image','none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   await page.goto('/#/cursos?anio=todos');
-  await expect(page.locator('.page-intro')).toHaveCSS('background-image',/^linear-gradient/);
+  await expect(page.locator('.page-intro')).toHaveCSS('background-image',/^linear-gradient.*linear-gradient.*linear-gradient/);
+  await expect(page.locator('.page-intro')).toHaveCSS('background-size','24px 24px, 24px 24px, 100% 100%');
   expect(await page.locator('.page-intro').evaluate(el=>getComputedStyle(el,'::before').filter)).toContain('#paper-noise');
  }
 });
