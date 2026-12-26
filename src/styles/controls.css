@@ -40,7 +40,7 @@
 .near-toggle:hover{border-color:var(--site-action);background:var(--action-soft)}
 .near-toggle[aria-checked=true]{background:var(--action-soft);border-color:var(--site-action)}
 .near-toggle>.svg-icon{width:22px;height:22px;flex:none}
-.near-switch-track{display:flex;align-items:center;width:36px;height:20px;padding:var(--space-2);border-radius:calc(var(--radius-lg) + var(--space-2));background:var(--control-border);flex:none}
+.near-switch-track{display:flex;align-items:center;width:36px;height:20px;padding:2px;border-radius:12px;background:var(--control-border);flex:none}
 .near-switch-track>span{width:16px;height:16px;background:white;border-radius:50%;transition:transform .16s ease}
 .near-toggle[aria-checked=true] .near-switch-track{background:var(--site-action)}
 .near-toggle[aria-checked=true] .near-switch-track>span{transform:translateX(16px)}

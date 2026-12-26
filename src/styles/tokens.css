@@ -18,33 +18,9 @@
  --aux-celeste-ink:hsl(202.9 80% 38%);--aux-verde-ink:hsl(169.7 70% 32%);--aux-violeta-ink:hsl(266.1 66% 46%);--aux-naranja-ink:hsl(34.8 75% 36%);
 }
 
-/* Identidad local de Aprender Lomas: no modifica los tokens institucionales del UI Kit. */
+/* Excepción de acción de Aprender Lomas: celeste de marca y derivaciones accesibles. */
 :root{
  --brand-navy:#20267f;--brand-cyan:#0099dc;
- --action-focus:var(--site-action);--action-hover:#1256b5;--action-pressed:#10458f;--action-soft:#e8f1ff;--action-on-dark:#96cced;
+ --action-focus:var(--brand-cyan);--action-hover:#006690;--action-soft:#e5f5fd;--action-on-dark:#6ccff8;
  --control-border:#87959e;
-}
-
-/* Paleta funcional: crema exclusivamente como superficie editorial, nunca como estado. */
-:root{
- --blue-50:#f0f8ff;--blue-100:#e0f0fc;--blue-200:#c2e2f7;--blue-300:#96cced;--blue-400:#60b0e0;--blue-500:#3292ce;--blue-600:#1976b4;--blue-700:#155c91;--blue-800:#17486e;--blue-900:#123450;--blue-950:#0b2238;
- --site-ink:#102f46;--site-muted:#536975;--site-action:#1768d4;--site-accent:var(--site-action);
- --site-panel:var(--blue-50);--site-divider:#d7e1e7;--site-card-hover:rgba(16,47,70,.035);
- --hero-navy:var(--blue-900);--hero-cyan:var(--blue-300);--site-footer:#102e43;
- --featured-bg:var(--blue-100);--featured-ink:#17486e;
- --card-warm:#fffcf1;--card-warm-hover:#faf3da;
- --gradient-hero:radial-gradient(ellipse at 88% 28%,var(--blue-700) 0%,var(--blue-800) 42%,var(--blue-950) 100%);
- --gradient-surface:linear-gradient(125deg,var(--blue-50),var(--blue-100));
- --gradient-card:linear-gradient(135deg,var(--blue-50),var(--blue-100));
- --gradient-overlay:linear-gradient(90deg,rgb(11 34 56 / .96),rgb(18 52 80 / .86) 50%,rgb(23 72 110 / .60));
- --gradient-overlay-mobile:linear-gradient(110deg,rgb(11 34 56 / .95),rgb(18 52 80 / .78));
- /* Esquinas concéntricas: R exterior = R interior + padding + borde.
-    El radio interior se mantiene en la escala MLZ; la envolvente se deriva. */
- --nested-border:1px;
- --segment-inset:3px;--segment-inner-radius:var(--radius-lg);
- --segment-outer-radius:calc(var(--segment-inner-radius) + var(--segment-inset) + var(--nested-border));
- --card-inset:var(--space-16);--card-media-radius:var(--radius-sm);
- --card-outer-radius:calc(var(--card-media-radius) + var(--card-inset));
- --popover-inset:var(--space-6);--popover-outer-radius:calc(var(--radius-sm) + var(--popover-inset) + var(--nested-border));
- --contact-inset:var(--space-8);--contact-outer-radius:calc(var(--radius-lg) + var(--contact-inset) + var(--nested-border));
 }
