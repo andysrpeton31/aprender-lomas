@@ -1350,6 +1350,10 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
    }
    const noise=await surface.evaluate(el=>{const style=getComputedStyle(el,'::before');return {filter:style.filter,opacity:Number(style.opacity),pointerEvents:style.pointerEvents}});
    expect(noise.filter).toContain('#paper-noise');expect(noise.opacity).toBeGreaterThan(0);expect(noise.pointerEvents).toBe('none');
+   if(selector!=='.course-announcement'){
+    expect(await surface.evaluate(el=>getComputedStyle(el,'::before').maskImage)).toContain('gradient');
+    expect(noise.opacity).toBeCloseTo(selector==='.hero'?.38:.17,2);
+   }
   }
   await expect(page.locator('filter#paper-noise feTurbulence')).toHaveAttribute('type','fractalNoise');
   await expect(page.locator('.site-footer')).toHaveCSS('background-image','none');
