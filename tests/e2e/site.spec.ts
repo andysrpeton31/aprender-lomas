@@ -60,7 +60,7 @@ test('version, grid, featured cards and mobile menu',async({page})=>{
  const chip=await card.locator('.featured-chip').boundingBox(), action=await card.locator('.course-link').boundingBox();
  const surface=await card.locator(".course-card-link").boundingBox();expect(action!.x).toBe(chip!.x);expect(action!.x-surface!.x).toBe(16);
  await expect(card.locator('.course-link')).toHaveText('Ver curso');
- const cardLink=card.locator('.course-card-link');await expect(cardLink).toHaveCSS('background-color','rgb(251, 247, 239)');await cardLink.hover();await expect(cardLink).toHaveCSS('background-color','rgb(239, 227, 204)');
+ const cardLink=card.locator('.course-card-link');await expect(cardLink).toHaveCSS('background-color','rgb(255, 252, 241)');await cardLink.hover();await expect(cardLink).toHaveCSS('background-color','rgb(250, 243, 218)');
  await expect(card.locator('.course-link')).toHaveCSS('text-decoration-line','none');
  await expect(card.locator('.category-label')).toHaveCSS('color','rgb(86, 97, 112)');
  await page.setViewportSize({width:390,height:900});
@@ -163,7 +163,7 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('532 cursos encontrados')).toBeVisible();
- const card=page.locator('.course-card-link').first();await expect(card).toHaveCSS('background-color','rgb(251, 247, 239)');await card.hover();await expect(card).toHaveCSS('background-color','rgb(239, 227, 204)');
+ const card=page.locator('.course-card-link').first();await expect(card).toHaveCSS('background-color','rgb(255, 252, 241)');await card.hover();await expect(card).toHaveCSS('background-color','rgb(250, 243, 218)');
  const pagination=page.locator('.page-index .button').first();const b=await pagination.boundingBox();expect(b!.width).toBe(b!.height);
  await card.click();await expect(page).toHaveURL(/#\/cursos\//);
 });
@@ -194,7 +194,7 @@ test('footer separates navigation and municipal identity at all breakpoints',asy
   const brand=grid.locator('.footer-brand'),logo=bar.locator('.municipal-mark');
   const explore=grid.getByRole('navigation',{name:'Explorá'}),info=grid.getByRole('navigation',{name:'Información'});
   await expect(brand).toBeVisible();await expect(logo).toBeVisible();await expect(grid.locator('.municipal-mark')).toHaveCount(0);
-  expect(await footer.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(251, 247, 239)');
+  expect(await footer.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(240, 248, 255)');
   expect(await bar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(11, 40, 80)');
   const [b,m,g,r,e,i]=await Promise.all([brand.boundingBox(),logo.boundingBox(),grid.boundingBox(),bar.boundingBox(),explore.boundingBox(),info.boundingBox()]);
   expect(Math.abs(b!.width*.59-m!.width)).toBeLessThan(2);
@@ -525,8 +525,8 @@ test('drawer selection uses site accent and closes with a downward animation',as
  const drawer=page.getByRole('dialog');await expect(drawer).toBeVisible();
  await drawer.getByRole('button',{name:'Área temática',exact:true}).click();
  const option=drawer.locator('.choice-option').filter({hasText:/^Informática$/});
- await option.getByRole('checkbox').check();await expect(option).toHaveCSS('background-color','rgb(230, 240, 251)');
- await expect(option.locator('.choice-mark')).toHaveCSS('background-color','rgb(32, 43, 61)');
+ await option.getByRole('checkbox').check();await expect(option).toHaveCSS('background-color','rgb(232, 241, 255)');
+ await expect(option.locator('.choice-mark')).toHaveCSS('background-color','rgb(23, 104, 212)');
  const closing=await drawer.evaluate(el=>{
   el.querySelector<HTMLButtonElement>('.filter-close')!.click();
   return {connected:el.isConnected,closing:el.getAttribute('data-closing'),animations:el.getAnimations().length};
@@ -547,7 +547,7 @@ test('course attribute chips display real modality and hours left aligned',async
   const chip=chips.locator(selector);
   await expect(chip).toHaveCSS('background-color','rgb(255, 255, 255)');
   await expect(chip).toHaveCSS('color','rgb(32, 43, 61)');
-  await expect(chip).toHaveCSS('box-shadow',/rgb\(78, 83, 96\).*1px.*inset/);
+  await expect(chip).toHaveCSS('box-shadow',/rgb\(96, 117, 140\).*1px.*inset/);
  }
  expect((await chips.boundingBox())!.x).toBe((await card.locator('.course-link').boundingBox())!.x);
 });
@@ -556,13 +556,13 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
  for(const selector of ['.course-card','.area-card','.institution-card']){
   const card=page.locator(selector).first(),link=card.locator('.card-surface');
-  await expect(link).toBeVisible();await expect(link).toHaveCSS('background-color','rgb(251, 247, 239)');
-  const action=link.locator('.course-link,.text-link');await expect(action).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(action).toHaveCSS('color','rgb(6, 89, 182)');
+  await expect(link).toBeVisible();await expect(link).toHaveCSS('background-color','rgb(255, 252, 241)');
+  const action=link.locator('.course-link,.text-link');await expect(action).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(action).toHaveCSS('color','rgb(23, 104, 212)');
   for(const edge of ['top','bottom'])await expect(action).toHaveCSS('padding-'+edge,'7px');
   for(const edge of ['left','right'])await expect(action).toHaveCSS('padding-'+edge,'12px');
   await link.hover();
-  await expect(link).toHaveCSS('background-color','rgb(239, 227, 204)');
-  await expect(link).toHaveCSS('border-radius','18px');
+  await expect(link).toHaveCSS('background-color','rgb(250, 243, 218)');
+  await expect(link).toHaveCSS('border-radius','28px');
   await expect(link).toHaveCSS('text-align','left');
   const heading=link.locator('h3'),cta=link.locator('.course-link,.text-link');
   await expect(heading).toHaveCSS('text-align','left');
@@ -572,22 +572,22 @@ test('shared card hover, spacing and links across home, courses, areas and resou
   await expect(card).toHaveCSS('padding-top','0px');await expect(card).toHaveCSS('padding-bottom','0px');
   if(selector==='.institution-card')await expect(card).toHaveCSS('border-top-width','0px');
   await expect(link).toHaveCSS('text-decoration-line','none');
-  await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(cta).toHaveCSS('color','rgb(6, 89, 182)');
+  await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(cta).toHaveCSS('color','rgb(23, 104, 212)');
   await expect(link).toHaveAttribute('href',/^#\//);
  }
  const faq=page.locator('.accordion details').first(),summary=faq.locator('summary');
- await summary.hover();await expect(summary).toHaveCSS('background-color','rgb(239, 227, 204)');
+ await summary.hover();await expect(summary).toHaveCSS('background-color','rgb(250, 243, 218)');
  await expect(summary).toHaveCSS('padding-left','16px');await expect(faq).toHaveCSS('padding-bottom','0px');
  await summary.click();await expect(faq).toHaveAttribute('open','');
  await page.goto('/#/localidades');
  const resource=page.locator('.resource-link .card-surface').first();await resource.hover();
- await expect(resource).toHaveCSS('background-color','rgb(239, 227, 204)');
+ await expect(resource).toHaveCSS('background-color','rgb(250, 243, 218)');
  await expect(resource).toHaveCSS('padding-left','16px');
  await expect(resource).toHaveCSS('text-decoration-line','none');
  await expect(resource.locator('.text-link')).toHaveCSS('text-decoration-line','none');
  await page.goto('/#/instituciones');
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),surface=row.locator('.directory-entry-surface');
- await surface.hover();await expect(surface).toHaveCSS('background-color','rgb(239, 227, 204)');
+ await surface.hover();await expect(surface).toHaveCSS('background-color','rgb(250, 243, 218)');
  await expect(surface).toHaveCSS('padding-left','16px');await expect(surface).toHaveCSS('padding-right','16px');
  await expect(row.locator('.institution-card-link')).toHaveAttribute('href',/^#\/instituciones\//);
  await row.locator('.directory-map-button').click();
@@ -663,7 +663,7 @@ test('directory title precedes filters, compact photo left and map action indepe
  expect(p!.x+p!.width).toBeLessThan(c!.x);expect(Math.abs(p!.y-c!.y)).toBeLessThan(2);
  expect(a!.x).toBeLessThan(b!.x);expect(Math.abs((a!.y+a!.height/2)-(b!.y+b!.height/2))).toBeLessThan(2);
  await map.click();await expect(page).toHaveURL(/#\/instituciones$/);await expect(page.locator('.institution-map-popup')).toBeVisible();
- await expect(surface).toHaveCSS('box-shadow',/rgb\(78, 83, 96\).*1px.*inset/);
+ await expect(surface).toHaveCSS('box-shadow',/rgb\(96, 117, 140\).*1px.*inset/);
  const url=await primary.getAttribute('href');const title=await row.locator('h3').boundingBox();
  await page.mouse.click(title!.x+title!.width/2,title!.y+title!.height/2);
  await expect.poll(()=>new URL(page.url()).hash).toBe(url);
@@ -751,7 +751,7 @@ test('enrollment is before description, and contact selection adapts to viewport
    expect(Math.abs(p.x-b.x)).toBeLessThanOrEqual(1);
    expect(p.y).toBeGreaterThanOrEqual(b.y+b.height);
    await expect(trigger).toHaveAttribute('aria-expanded','true');
-   await expect(trigger).toHaveCSS('outline-color','rgb(6, 89, 182)');
+   await expect(trigger).toHaveCSS('outline-color','rgb(23, 104, 212)');
    await expect(page.locator('.filter-sheet-layer')).toHaveCount(0);
    await page.keyboard.press('Escape');
    await expect(trigger).toBeFocused();
@@ -808,12 +808,12 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(86, 97, 112)');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(86, 97, 112)');
   await expect(hero).toHaveCSS('min-height','0px');
-  await expect(hero.locator('.hero-kicker')).toHaveCSS('color','rgb(184, 228, 255)');
+  await expect(hero.locator('.hero-kicker')).toHaveCSS('color','rgb(150, 204, 237)');
   for(const link of await hero.locator('.hero-links a').all()){
    await expect(link).toHaveCSS('color','rgb(255, 255, 255)');
    await expect(link.locator(width<=720?'.hero-link-mobile':'.hero-link-desktop')).toHaveCSS('color','rgb(255, 255, 255)');
   }
-  await expect(hero.locator('h1 span')).toHaveCSS('color','rgb(184, 228, 255)');
+  await expect(hero.locator('h1 span')).toHaveCSS('color','rgb(150, 204, 237)');
   if(width<=720){
    const links=hero.locator('.hero-links a');
    const boxes=await Promise.all((await links.all()).map(l=>l.boundingBox()));
@@ -839,13 +839,13 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
 test('institution contact chips have neutral labels and uncolored non-social icons',async({page})=>{
  await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
  const side=page.locator('.side-card');
- await expect(side).toHaveCSS('border-radius','20px');
+ await expect(side).toHaveCSS('border-radius','36px');
  await expect(side.locator('.category-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.address-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.contact-action').first()).toHaveCSS('box-shadow','none');
  await expect(side.locator('a[href^="tel:"]')).toHaveCSS('color','rgb(32, 43, 61)');
- await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(6, 89, 182)');
- await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(6, 89, 182)');
+ await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(23, 104, 212)');
+ await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(23, 104, 212)');
  await expect(side.getByRole('link',{name:'Instagram'}).locator('img')).toHaveCSS('filter','none');
 });
 
@@ -878,16 +878,16 @@ test('institution detail stacks contact chips and address against a full height 
 test('directory focus and scrollbar are consistent, independent map action and wheel zoom work',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
  const search=page.getByRole('combobox',{name:'Buscar institución'});
- await search.focus();await expect(page.locator('.directory-filters .search-control')).toHaveCSS('border-top-color','rgb(6, 89, 182)');
+ await search.focus();await expect(page.locator('.directory-filters .search-control')).toHaveCSS('border-top-color','rgb(23, 104, 212)');
  const filter=page.locator('.directory-filters .filter-trigger');await filter.click();
- await expect(filter).toHaveCSS('border-top-color','rgb(6, 89, 182)');
+ await expect(filter).toHaveCSS('border-top-color','rgb(23, 104, 212)');
  const options=page.locator('.filter-menu .choice-options');
  await expect(options).toBeVisible();
  const measure=async(el:any)=>el.evaluate((node:Element)=>getComputedStyle(node,'::-webkit-scrollbar').width);
  expect(await measure(options)).toBe(await measure(page.locator('.directory-results')));
  await page.keyboard.press('Escape');
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),cta=row.locator('.institution-card-link'),mapButton=row.locator('.directory-map-button');
- await row.locator('h3').scrollIntoViewIfNeeded();const headingBox=(await row.locator('h3').boundingBox())!;await page.mouse.move(headingBox.x+headingBox.width/2,headingBox.y+headingBox.height/2);await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(cta).toHaveCSS('color','rgb(6, 89, 182)');
+ await row.locator('h3').scrollIntoViewIfNeeded();const headingBox=(await row.locator('h3').boundingBox())!;await page.mouse.move(headingBox.x+headingBox.width/2,headingBox.y+headingBox.height/2);await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(cta).toHaveCSS('color','rgb(23, 104, 212)');
  await mapButton.hover();await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(mapButton).toHaveCSS('padding-left','12px');
  const map=page.locator('.directory-map .map');await map.scrollIntoViewIfNeeded();
  await expect(map).toHaveAttribute('data-map-zoom',/\d+/);
@@ -1012,7 +1012,7 @@ test('desktop enrollment contact popover is a wide flat list with whole-row hove
    const b=await link.boundingBox();expect(b!.y).toBeGreaterThanOrEqual(lastBottom);lastBottom=b!.y+b!.height;
    expect(await link.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
   }
-  await email.hover();await expect(email).toHaveCSS('background-color','rgb(230, 240, 251)');
+  await email.hover();await expect(email).toHaveCSS('background-color','rgb(232, 241, 255)');
   await expect(email).toHaveCSS('text-decoration-line','none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   await page.keyboard.press('Escape');
@@ -1026,7 +1026,7 @@ test('retro home gradient, sky-blue announcement, footer navy links and grouped 
   const hero=page.locator('.hero'),banner=page.locator('.course-announcement');
   await expect(hero.locator('.hero-art')).toHaveCount(0);
   await expect(hero).toHaveCSS('background-image',/radial-gradient/);
-  await expect(banner).toHaveCSS('background-color','rgb(230, 243, 252)');
+  await expect(banner).toHaveCSS('background-color','rgb(224, 240, 252)');
   await expect(banner).toContainText('Nuevos cursos 2027');await expect(banner).toContainText('Ver cursos');
   await expect(page.locator('footer .footer-links a').first()).toHaveCSS('color','rgb(11, 40, 80)');
   await expect(page.locator('footer .footer-links h3').first()).toHaveCSS('font-weight','800');
@@ -1138,7 +1138,25 @@ test('card labels and action geometry stay consistent across responsive widths',
   const a=await cta.boundingBox(),l=await label.boundingBox(),b=await card.boundingBox();
   expect(a!.height).toBeGreaterThanOrEqual(36);expect(a!.x).toBeCloseTo(l!.x,0);expect(a!.x+a!.width).toBeLessThanOrEqual(b!.x+b!.width-12);
   await expect(cta).toHaveCSS('padding-top','7px');await expect(cta).toHaveCSS('padding-bottom','7px');
-  await card.focus();await expect(cta).toHaveCSS('color','rgb(6, 89, 182)');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await card.focus();await expect(cta).toHaveCSS('color','rgb(23, 104, 212)');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await cta.click();await expect(page).toHaveURL(/#\/cursos\//);
+ }
+});
+
+test('design 2: blue actions, cream editorial cards and concentric segment at desktop tablet mobile',async({page})=>{
+ for(const width of [1440,768,390]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/#/cursos');
+  const segment=page.locator('.result-view-switch');
+  await expect(segment.locator('button[aria-pressed=true]')).toHaveCSS('background-color','rgb(23, 104, 212)');
+  const radii=await segment.evaluate(el=>{
+   const outer=getComputedStyle(el),inner=getComputedStyle(el.querySelector('button')!);
+   return [parseFloat(outer.borderTopLeftRadius),parseFloat(inner.borderTopLeftRadius)+parseFloat(outer.paddingTop)+parseFloat(outer.borderTopWidth)];
+  });
+  expect(radii[0]).toBe(radii[1]);
+  const card=page.locator('.course-card .card-surface').first();
+  await expect(card).toHaveCSS('background-color','rgb(255, 252, 241)');
+  await expect(card).toHaveCSS('border-radius','28px');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });

@@ -36,12 +36,12 @@ for(const width of [1440,390,320]){
   });
   expect(gaps.left).toBeCloseTo(13,0);expect(gaps.right).toBeCloseTo(13,0);
   expect(gaps.description).toBeCloseTo(4,0);
-  if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgb(239, 227, 204)')}
+  if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgb(224, 240, 252)')}
   const neutralBorder=await card.evaluate(el=>getComputedStyle(el).borderTopColor);
   await description.click();
   await expect(card).toHaveCSS('border-top-color',neutralBorder);
   await expect(card).toHaveCSS('box-shadow','none');
-  await expect(toggle).toHaveCSS('color','rgb(6, 89, 182)');
+  await expect(toggle).toHaveCSS('color','rgb(23, 104, 212)');
   const slider=group.getByRole('slider',{name:'Distancia'});
   await expect(slider).toHaveValue('5');
   await expect(slider).toHaveAttribute('min','1');
