@@ -195,7 +195,10 @@ test('footer separates navigation and municipal identity at all breakpoints',asy
   const explore=grid.getByRole('navigation',{name:'Explorá'}),info=grid.getByRole('navigation',{name:'Información'});
   await expect(brand).toBeVisible();await expect(logo).toBeVisible();await expect(grid.locator('.municipal-mark')).toHaveCount(0);
   expect(await footer.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(240, 248, 255)');
-  expect(await bar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(11, 40, 80)');
+  expect(await bar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(194, 226, 247)');
+  await expect(footer).toHaveCSS('background-image','none');
+  await expect(bar.locator('p')).toHaveCSS('color','rgb(11, 40, 80)');
+  await expect(logo.locator('img').first()).toHaveCSS('filter',/brightness\(0\)/);
   const [b,m,g,r,e,i]=await Promise.all([brand.boundingBox(),logo.boundingBox(),grid.boundingBox(),bar.boundingBox(),explore.boundingBox(),info.boundingBox()]);
   expect(Math.abs(b!.width*.59-m!.width)).toBeLessThan(2);
   expect(Math.abs(r!.y-g!.y-g!.height)).toBeLessThan(2);
@@ -1336,15 +1339,19 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
    expect(c!.y-r!.y).toBeCloseTo(3,0);
    await expect(ribbon).toHaveCSS('font-size','13px');await expect(category).toHaveCSS('font-size','13px');
   }
-  for(const selector of ['.hero','.course-section','.course-announcement','.site-footer']){
+  for(const selector of ['.hero','.course-section','.course-announcement']){
    const surface=page.locator(selector).first();
-   await expect(surface).toHaveCSS('background-image',/^radial-gradient.*radial-gradient.*(?:linear|radial)-gradient/);
-   await expect(surface).toHaveCSS('background-size','7px 9px, 11px 13px, 100% 100%');
+   await expect(surface).toHaveCSS('background-image',selector==='.hero'?/^radial-gradient/:/^linear-gradient/);
+   if(selector==='.hero'){await expect(surface).toHaveCSS('background-size','100% 100%');await expect(surface).toHaveCSS('background-repeat','no-repeat')}
+   const noise=await surface.evaluate(el=>{const style=getComputedStyle(el,'::before');return {filter:style.filter,opacity:Number(style.opacity),pointerEvents:style.pointerEvents}});
+   expect(noise.filter).toContain('#paper-noise');expect(noise.opacity).toBeGreaterThan(0);expect(noise.pointerEvents).toBe('none');
   }
+  await expect(page.locator('filter#paper-noise feTurbulence')).toHaveAttribute('type','fractalNoise');
+  await expect(page.locator('.site-footer')).toHaveCSS('background-image','none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   await page.goto('/#/cursos?anio=todos');
-  await expect(page.locator('.page-intro')).toHaveCSS('background-image',/^radial-gradient.*radial-gradient.*linear-gradient/);
-  await expect(page.locator('.page-intro')).toHaveCSS('background-size','7px 9px, 11px 13px, 100% 100%');
+  await expect(page.locator('.page-intro')).toHaveCSS('background-image',/^linear-gradient/);
+  expect(await page.locator('.page-intro').evaluate(el=>getComputedStyle(el,'::before').filter)).toContain('#paper-noise');
  }
 });
 
