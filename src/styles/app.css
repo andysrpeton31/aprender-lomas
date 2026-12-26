@@ -5,10 +5,19 @@
 .skip{position:absolute;left:16px;top:-100px;padding:12px;background:white;z-index:100}.skip:focus{top:12px}
 .municipal-bar{background:var(--site-footer);color:white;font-size:12px;font-weight:500;line-height:17px}.bar-inner{min-height:41px;display:flex;align-items:center}
 .header{background:white;border-bottom:1px solid var(--site-divider)}.nav-inner{min-height:116px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{--brand-height:clamp(56px,5.2vw,72px);display:inline-flex;align-items:center;flex:none;height:var(--brand-height);width:max-content}
-.brand img{display:block;flex:none;max-width:none;height:auto;object-fit:contain}
-.brand .brand-symbol{width:calc(var(--brand-height)*140/154)}
-.brand .brand-wordmark{width:calc(var(--brand-height)*280/154);margin-left:calc(var(--brand-height)*26/154)}
-.brand .brand-community{width:calc(var(--brand-height)*228/154);margin-left:calc(var(--brand-height)*20/154)}
+/* The received WebPs have transparent export margins. Crop their viewports
+   optically without altering the source artwork. */
+.brand .brand-part{display:block;position:relative;overflow:hidden;flex:none}
+.brand .brand-part img{position:absolute;display:block;max-width:none;object-fit:fill}
+.brand .brand-symbol{width:calc(var(--brand-height)*140/154);height:var(--brand-height)}
+.brand .brand-symbol img{width:116.0%;height:134.48%;left:-7.43%;top:-23.19%}
+.brand .brand-wordmark{width:calc(var(--brand-height)*280/154);margin-left:calc(var(--brand-height)*26/154);display:flex;flex-direction:column;gap:calc(var(--brand-height)*4/154);flex:none}
+.brand .brand-aprender{width:100%;aspect-ratio:832/208}
+.brand .brand-aprender img{width:106.97%;height:159.13%;left:-6.37%;top:-53.85%}
+.brand .brand-lomas{width:100%;aspect-ratio:800/180}
+.brand .brand-lomas img{width:111.25%;height:200%;left:-7.63%;top:-45.56%}
+.brand .brand-community{width:calc(var(--brand-height)*228/154);margin-left:calc(var(--brand-height)*20/154);aspect-ratio:582/171}
+.brand .brand-community img{width:115.12%;height:208.77%;left:-15.12%;top:-42.11%}
 .navigation{display:flex;gap:22px;justify-content:flex-end;align-items:center;font-size:15px;font-weight:500;min-width:0}.navigation a{color:var(--site-ink);text-decoration:none;white-space:nowrap;padding-block:12px}.navigation a:hover,.navigation a[aria-current]:hover{text-decoration:underline}.version-chip{display:inline-flex;align-items:center;justify-content:center;background:var(--site-panel);color:var(--site-action);font-size:12px;line-height:18px;border:1px solid var(--site-divider);border-radius:6px;padding:4px 8px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}.mobile-nav-controls{display:none}
 .hero{background:var(--hero-navy);position:relative;overflow:hidden;min-height:466px;color:white}.hero-content{position:relative;padding-block:55px 42px}.hero-kicker{font-size:15px;font-weight:500;color:var(--white);line-height:18px;margin-bottom:18px}.hero h1{font-size:66px;line-height:1.05;color:white;letter-spacing:-1px}.hero h1 span{color:var(--hero-cyan)}.hero-description{margin-top:16px;max-width:690px;font-size:20px;line-height:1.4}.hero-search{display:flex;align-items:center;gap:12px;width:min(720px,100%);margin-top:24px;padding:4px 4px 4px 14px;background:white;border-radius:10px;min-height:64px;color:var(--site-ink)}.hero-search>img{width:24px;height:24px;flex:none}.hero-search input{min-width:0;flex:1;border:0;outline:0;background:white;font-size:17px}.hero-search:focus-within{outline:2px solid var(--hero-cyan);outline-offset:3px}.hero-search .button{min-width:140px;min-height:56px;border-radius:7px}.hero-links{display:flex;gap:44px;margin-top:21px}.hero-links a{color:white;text-decoration:none;display:inline-flex;gap:8px;align-items:center;font-size:16px;font-weight:500}.hero-links a:hover{text-decoration:underline}
 .button{display:inline-flex;min-height:50px;align-items:center;justify-content:center;gap:8px;padding:0 24px;border:1px solid transparent;border-radius:var(--radius-sm);font-size:16px;font-weight:700;line-height:22px;text-decoration:none!important;white-space:normal;text-align:center}.button.primary{background:var(--site-action);color:white}.button.primary:hover:not(:disabled){background:var(--primary-700)}.button.tertiary{background:white;color:var(--site-action);border-color:var(--site-divider)}.button.tertiary:hover{background:var(--site-panel)}.button.ghost{background:transparent;color:var(--site-ink)}.button.ghost:hover{background:var(--site-panel)}
@@ -303,7 +312,7 @@ a,button,label,summary,input,select,[role="button"]{-webkit-tap-highlight-color:
 /* Page scrolling takes precedence until the wheel gesture has come to rest. */
 .map.leaflet-grab[data-wheel-ready="false"]:not(:active){cursor:default}
 
-/* The three supplied logo parts have the same centerline and proportions as the original 694 × 154 artwork. */
+/* The four original images form three aligned groups; omit the community signature on mobile. */
 @media(max-width:720px){
  .brand{--brand-height:52px}
  .brand .brand-community{display:none}
