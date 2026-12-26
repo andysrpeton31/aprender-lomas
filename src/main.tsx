@@ -18,6 +18,7 @@ import "./styles/tokens.css";
 import "./styles/app.css";
 import "./styles/pages.css";
 import "./styles/controls.css";
+import "./styles/design-2.css";
 const areas=["Gastronomía","Informática","Textil e Indumentaria","Electrónica","Administración y Gestión","Mecánica, Metalmecánica y Metalurgia"];
 const nav=[["Inicio","#/"],["Cursos","#/cursos"],["Instituciones","#/instituciones"],["Áreas temáticas","#/areas"],["Localidades","#/localidades"],["Preguntas frecuentes","#/preguntas"]];
 const learningResources=availableLearningResources(details.resources).map(key=>key==="biblioteca"?["Biblioteca","#/biblioteca","Material de consulta para tu formación"]:["Tutoriales","#/tutoriales","Guías para seguir aprendiendo"]);
