@@ -1082,15 +1082,20 @@ test('new brand uses four independent assets, with community hidden on mobile',a
   for(const brand of [page.locator('header .brand'),page.locator('footer .brand')]){
    const parts=brand.locator('img');
    await expect(parts).toHaveCount(4);
-   for(const [i,name] of ['simbolo','aprender','lomas','en-comunidad'].entries()){
+   for(const [i,name] of ['simbolo','aprender','lomas','en-comunidad-v2'].entries()){
     await expect(parts.nth(i)).toHaveAttribute('src',new RegExp('brand/'+name+'\\.webp$'));
     if(i===3&&width<=720)await expect(parts.nth(i)).toBeHidden();else await expect(parts.nth(i)).toBeVisible();
    }
    expect(await parts.evaluateAll(els=>els.every(el=>el instanceof HTMLImageElement&&el.complete&&el.naturalWidth>0))).toBeTruthy();
+   expect(await parts.evaluateAll(els=>els.filter(el=>el.getClientRects().length).every(el=>{
+    const img=el as HTMLImageElement,b=img.getBoundingClientRect();
+    return Math.abs(b.width/b.height-img.naturalWidth/img.naturalHeight)<.01;
+   }))).toBeTruthy();
+   expect(await parts.nth(3).evaluate(el=>[(el as HTMLImageElement).naturalWidth,(el as HTMLImageElement).naturalHeight])).toEqual([1086,362]);
    const geometry=await brand.evaluate(el=>Array.from(el.querySelectorAll('.brand-symbol,.brand-wordmark,.brand-community')).filter(part=>part.getClientRects().length).map(part=>{const b=part.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}}));
    const [symbol,name,community]=geometry;
    expect(Math.abs(symbol.y+symbol.h/2-name.y-name.h/2)).toBeLessThan(1);
-   expect(name.w/symbol.w).toBeCloseTo(2,1);
+   expect(name.w/symbol.w).toBeCloseTo(280/138,2);
    expect((name.x-symbol.x-symbol.w)/symbol.h).toBeCloseTo(26/154,2);
    if(community){
     expect(Math.abs(symbol.y+symbol.h/2-community.y-community.h/2)).toBeLessThan(1);
