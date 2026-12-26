@@ -1336,13 +1336,15 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
    expect(c!.y-r!.y).toBeCloseTo(3,0);
    await expect(ribbon).toHaveCSS('font-size','13px');await expect(category).toHaveCSS('font-size','13px');
   }
-  for(const selector of ['.course-section','.course-announcement','.site-footer']){
-   await expect(page.locator(selector).first()).toHaveCSS('background-image',/linear-gradient.*linear-gradient.*radial-gradient/);
-   await expect(page.locator(selector).first()).toHaveCSS('background-size',/^24px 24px, 24px 24px/);
+  for(const selector of ['.hero','.course-section','.course-announcement','.site-footer']){
+   const surface=page.locator(selector).first();
+   await expect(surface).toHaveCSS('background-image',/^radial-gradient.*radial-gradient.*(?:linear|radial)-gradient/);
+   await expect(surface).toHaveCSS('background-size','7px 9px, 11px 13px, 100% 100%');
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   await page.goto('/#/cursos?anio=todos');
-  await expect(page.locator('.page-intro')).toHaveCSS('background-image',/linear-gradient.*linear-gradient.*radial-gradient/);
+  await expect(page.locator('.page-intro')).toHaveCSS('background-image',/^radial-gradient.*radial-gradient.*linear-gradient/);
+  await expect(page.locator('.page-intro')).toHaveCSS('background-size','7px 9px, 11px 13px, 100% 100%');
  }
 });
 

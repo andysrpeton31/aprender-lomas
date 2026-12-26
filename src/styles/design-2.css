@@ -31,15 +31,11 @@
   --segment-inner-radius:var(--radius-md);--segment-inset:3px;
   --segment-outer-radius:calc(var(--segment-inner-radius) + var(--segment-inset) + var(--edge));
   --popover-inset:var(--space-6);--popover-outer-radius:calc(var(--radius-sm) + var(--popover-inset) + var(--edge));
-  --gradient-hero:radial-gradient(ellipse at 100% 100%,var(--blue-700) 0%,var(--retro-primary) 68%);
+  --gradient-hero:radial-gradient(ellipse at 100% 100%,var(--blue-700) 0%,var(--retro-primary) 78%);
   --gradient-surface:linear-gradient(135deg,var(--blue-50),var(--blue-100));
-  /* CSS-only squared notebook paper: independent grid size and quiet grain. */
-  --paper-grid-size:24px;--paper-grid-ink:rgb(50 113 169 / .09);
-  --paper-texture:linear-gradient(to right,var(--paper-grid-ink) 1px,transparent 1px),
-    linear-gradient(to bottom,var(--paper-grid-ink) 1px,transparent 1px),
-    radial-gradient(circle at 27% 31%,rgb(11 40 80 / .055) .45px,transparent .8px),
-    radial-gradient(circle at 69% 72%,rgb(255 255 255 / .65) .45px,transparent .85px);
-  --paper-texture-size:var(--paper-grid-size) var(--paper-grid-size),var(--paper-grid-size) var(--paper-grid-size),7px 9px,11px 13px;
+  /* CSS-only paper grain, shared by light and dark blue surfaces. No grid. */
+  --grain-shadow:rgb(11 40 80 / .055);--grain-light:rgb(255 255 255 / .65);
+  --paper-grain-size:7px 9px,11px 13px,100% 100%;
   --gradient-overlay:linear-gradient(90deg,rgb(11 34 56 / .95),rgb(18 52 80 / .82) 50%,rgb(23 72 110 / .58));
 }
 body{background:var(--retro-paper);color:var(--retro-ink)}
@@ -334,6 +330,15 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .course-near-card .near-toggle-description{color:var(--site-ink)}
 .near-toggle-description strong{font-weight:700}
 
-/* Notebook backgrounds only on the large light-blue surfaces, never on inputs or cards. */
-.course-section,.page-intro{background-image:var(--paper-texture),var(--gradient-surface);background-size:var(--paper-texture-size),100% 100%}
-.course-announcement,.site-footer{background-image:var(--paper-texture);background-size:var(--paper-texture-size)}
+/* Large blue surfaces: a soft gradient under the same fine paper grain. */
+.course-section,.page-intro,.course-announcement,.hero,.help-hero,.site-footer{
+ --paper-grain:radial-gradient(circle at 27% 31%,var(--grain-shadow) .45px,transparent .8px),
+  radial-gradient(circle at 69% 72%,var(--grain-light) .45px,transparent .85px)
+}
+.course-section,.page-intro,.course-announcement{
+ background-image:var(--paper-grain),var(--gradient-surface);background-size:var(--paper-grain-size)
+}
+.hero,.help-hero,.site-footer{
+ --grain-shadow:rgb(0 0 0 / .16);--grain-light:rgb(255 255 255 / .22);
+ background-image:var(--paper-grain),var(--gradient-hero);background-size:var(--paper-grain-size)
+}
