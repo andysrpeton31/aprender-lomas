@@ -24,20 +24,25 @@ const learningResources=availableLearningResources(details.resources).map(key=>k
 const resources=[...learningResources,["Universidad","#/universidad","Universidad Nacional de Lomas de Zamora"]];
 const edition=latestEdition(data.courses);
 const showVersion=import.meta.env.VITE_SHOW_VERSION!=="false";
-function MobileMenu({route,onClose,header,trigger}:{route:string;onClose:()=>void;header:RefObject<HTMLDivElement|null>;trigger:RefObject<HTMLButtonElement|null>}){
- const ref=useRef<HTMLDivElement>(null),[top,setTop]=useState(0);
- useLayoutEffect(()=>{const measure=()=>setTop(Math.max(0,header.current?.getBoundingClientRect().bottom||0));measure();const observer=new ResizeObserver(measure);if(header.current)observer.observe(header.current);window.addEventListener("resize",measure);return()=>{observer.disconnect();window.removeEventListener("resize",measure)}},[header]);
- useEffect(()=>{const overflow=document.body.style.overflow;const background=[document.querySelector("main"),document.querySelector("footer")].filter((node):node is HTMLElement=>node instanceof HTMLElement);document.body.style.overflow="hidden";background.forEach(el=>el.inert=true);
- const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();onClose();trigger.current?.focus({preventScroll:true});return}if(e.key==="Tab"){const nodes=[...Array.from(header.current?.querySelectorAll<HTMLElement>(".course-announcement a,.brand,.mobile-menu")||[]),...Array.from(ref.current?.querySelectorAll<HTMLElement>("a")||[])];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener("keydown",key);const mq=matchMedia("(min-width:1021px)");const resize=()=>{if(mq.matches)onClose()};mq.addEventListener("change",resize);return()=>{document.body.style.overflow=overflow;background.forEach(el=>el.inert=false);document.removeEventListener("keydown",key);mq.removeEventListener("change",resize)}},[]);
- return createPortal(<div id="mobile-navigation" className="mobile-nav-layer" style={{top}} ref={ref}><div className="mobile-nav-panel"><nav aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} onClick={onClose} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}</nav></div></div>,document.body)
+function MobileMenu({route,open,onClose,header,trigger}:{route:string;open:boolean;onClose:()=>void;header:RefObject<HTMLDivElement|null>;trigger:RefObject<HTMLButtonElement|null>}){
+ const ref=useRef<HTMLDivElement>(null),[top,setTop]=useState(0),[held,setHeld]=useState(false);
+ useLayoutEffect(()=>{const measure=()=>setTop(Math.max(0,header.current?.getBoundingClientRect().bottom||0));measure();const observer=new ResizeObserver(measure);if(header.current)observer.observe(header.current);window.addEventListener("resize",measure);window.addEventListener("scroll",measure,{passive:true});return()=>{observer.disconnect();window.removeEventListener("resize",measure);window.removeEventListener("scroll",measure)}},[header]);
+ // Keep scrolling and the underlying content locked until the exit motion finishes.
+ useLayoutEffect(()=>{if(open){setHeld(true);return}if(!held)return;if(matchMedia("(prefers-reduced-motion: reduce), (min-width:1021px)").matches){setHeld(false);return}const timer=window.setTimeout(()=>setHeld(false),240);return()=>clearTimeout(timer)},[open,held]);
+ const locked=open||held;
+ useLayoutEffect(()=>{if(!locked)return;const overflow=document.body.style.overflow,background=document.querySelector<HTMLElement>(".page-content");document.body.style.overflow="hidden";if(background)background.inert=true;return()=>{document.body.style.overflow=overflow;if(background)background.inert=false}},[locked]);
+ useEffect(()=>{if(!open)return;
+  const key=(e:KeyboardEvent)=>{if(e.key==="Escape"){e.preventDefault();onClose();trigger.current?.focus({preventScroll:true});return}if(e.key==="Tab"){const nodes=[...Array.from(header.current?.querySelectorAll<HTMLElement>(".course-announcement a,.brand,.mobile-menu")||[]),...Array.from(ref.current?.querySelectorAll<HTMLElement>("a")||[])];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};document.addEventListener("keydown",key);const mq=matchMedia("(min-width:1021px)");const resize=()=>{if(mq.matches)onClose()};mq.addEventListener("change",resize);resize();return()=>{document.removeEventListener("keydown",key);mq.removeEventListener("change",resize)}
+ },[open,onClose,header,trigger]);
+ return createPortal(<div id="mobile-navigation" className="mobile-nav-layer" data-open={open} style={{top}} ref={ref} inert={!open} aria-hidden={!open}><div className="mobile-nav-panel"><nav aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} onClick={()=>{onClose();trigger.current?.focus({preventScroll:true})}} aria-current={href==="#/"?route==="/"? "page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}</nav></div></div>,document.body)
 }
-function Header({route}:{route:string}){
- const [menu,setMenu]=useState(false),header=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);useEffect(()=>setMenu(false),[route]);
+function Header({route,menu,setMenu}:{route:string;menu:boolean;setMenu:(value:boolean|((current:boolean)=>boolean))=>void}){
+ const header=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);useEffect(()=>setMenu(false),[route]);
  const close=()=>setMenu(false);
  return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById("main")?.focus()}}>Saltar al contenido</a><div ref={header} className="header-shell">
  <div className="course-announcement"><a className="container announcement-inner" href={catalog(edition?{anio:String(edition)}:{})} onClick={close}><span className="announcement-copy"><Icon name="school"/><strong>{edition&&edition>=2027?"Nuevos cursos "+edition:edition?"Oferta formativa "+edition:"Encontrá tu próximo curso"}</strong><span className="announcement-detail">Encontrá nuevas oportunidades de formación en Lomas.</span></span><span className="announcement-action">Ver cursos<Icon name="chevron_right"/></span></a></div>
- <header className="header"><div className="container nav-inner"><div onClick={close}><Brand/></div><div className="mobile-nav-controls">{showVersion&&<span className="version-chip mobile-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span>}<button ref={trigger} type="button" className="button ghost mobile-menu" aria-expanded={menu} aria-controls={menu?"mobile-navigation":undefined} aria-label={menu?"Cerrar menú":"Abrir menú"} onClick={()=>setMenu(v=>!v)}><Icon name={menu?"close":"menu"}/></button></div>
- <nav className="navigation" aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}{showVersion&&<span className="version-chip desktop-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span>}</nav></div></header></div>{menu&&<MobileMenu route={route} onClose={close} header={header} trigger={trigger}/>}</>;
+ <header className="header"><div className="container nav-inner"><div onClick={close}><Brand/></div><div className="mobile-nav-controls">{showVersion&&<span className="version-chip mobile-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span>}<button ref={trigger} type="button" className="button ghost mobile-menu" aria-expanded={menu} aria-controls="mobile-navigation" aria-label={menu?"Cerrar menú":"Abrir menú"} onClick={()=>setMenu(v=>!v)}><Icon name={menu?"close":"menu"}/></button></div>
+ <nav className="navigation" aria-label="Navegación principal">{nav.map(([label,href])=><a key={href} href={href} aria-current={href==="#/"?route==="/"?"page":undefined:route.startsWith(href.slice(1))?"page":undefined}>{label}</a>)}{showVersion&&<span className="version-chip desktop-version" aria-label={"Versión "+pkg.version}>{pkg.version}</span>}</nav></div></header></div><MobileMenu route={route} open={menu} onClose={close} header={header} trigger={trigger}/></>;
 }
 function Footer(){return <footer className="site-footer">
  <div className="container footer-grid">
@@ -68,6 +73,7 @@ function Home(){
  <section className="container section faq"><SectionHeading title="Preguntas frecuentes" href="#/preguntas" action="Ver todas las preguntas"/><HelpQuestions entries={helpEntries.slice(0,3)}/></section></>;
 }
 function App(){
+ const [menu,setMenu]=useState(false);
  const [navigation,setNavigation]=useState({hash:location.hash||"#/",serial:0});const {hash,serial}=navigation;
  useEffect(()=>{const onHash=()=>{setNavigation(n=>({hash:location.hash||"#/",serial:n.serial+1}));window.scrollTo({top:0,behavior:"instant"});};window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash)},[]);
  const [path,search]=hash.slice(1).split("?");const route=path||"/";
@@ -83,6 +89,6 @@ function App(){
  else if(route==="/preguntas")content=<FAQPage/>;
  else if(["/recursos","/biblioteca","/tutoriales","/universidad"].includes(route))content=<ResourcePage slug={parts[0]}/>;
  else content=<NotFound/>;
- return <><Header route={route}/><main id="main" tabIndex={-1}>{content}</main><Footer/></>;
+ return <><Header route={route} menu={menu} setMenu={setMenu}/><div className="page-content" data-menu-open={menu}><main id="main" tabIndex={-1}>{content}</main><Footer/></div></>;
 }
 createRoot(document.getElementById("root")!).render(<NearProvider><App/></NearProvider>);

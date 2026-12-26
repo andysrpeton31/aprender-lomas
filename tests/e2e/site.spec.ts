@@ -306,7 +306,7 @@ test('mobile navigation preserves the original banner and header; banner filters
  const after=await header.boundingBox(),menu=await panel.boundingBox();
  expect(after!.y).toBe(before!.y);expect(after!.height).toBe(before!.height);expect(menu!.y).toBeCloseTo(after!.y+after!.height,0);
  await expect(page.getByRole('button',{name:'Cerrar menú'})).toBeVisible();
- await page.getByRole('button',{name:'Cerrar menú'}).click();await expect(panel).toHaveCount(0);
+ await page.getByRole('button',{name:'Cerrar menú'}).click();await expect(panel).toBeHidden();
  await page.locator('.course-announcement a').click();
  await expect(page.getByRole('heading',{name:'Cursos 2027',exact:true})).toBeVisible();await expect(page.getByText('6 cursos encontrados')).toBeVisible();
  await page.getByRole('button',{name:'Quitar filtro de edición 2027'}).click();await expect(page.getByText('532 cursos encontrados')).toBeVisible();
@@ -1095,4 +1095,33 @@ test('new brand uses three independent aligned assets, with community hidden on 
   expect(b!.x+b!.width).toBeLessThanOrEqual(c!.x+1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
+});
+
+test('mobile hamburger pushes the content left and reverses the same motion on close',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/#/');
+ const main=page.locator('.page-content'),panel=page.locator('.mobile-nav-panel'),header=page.locator('.header-shell');
+ const before=await header.boundingBox(),scroll=await page.evaluate(()=>scrollY);
+ const animate=()=>page.evaluate(async()=>{
+  const content=document.querySelector<HTMLElement>('.page-content')!,menu=document.querySelector<HTMLElement>('.mobile-nav-panel')!,toggle=document.querySelector<HTMLButtonElement>('.mobile-menu')!;
+  const frames:{page:number;menu:number}[]=[];
+  const start=performance.now();toggle.click();
+  await new Promise<void>(resolve=>{const sample=()=>{frames.push({page:content.getBoundingClientRect().left,menu:menu.getBoundingClientRect().left});if(performance.now()-start<330)requestAnimationFrame(sample);else resolve()};requestAnimationFrame(sample)});
+  return frames;
+ });
+ const enter=await animate();
+ expect(enter.some(f=>f.page < -10&&f.page > -380&&f.menu>10&&f.menu<380)).toBe(true);
+ expect(enter.every(f=>Math.abs(f.menu-f.page-390)<2)).toBe(true);
+ await expect.poll(async()=>Math.round((await main.boundingBox())!.x)).toBe(-390);
+ await expect(panel).toBeVisible();await expect(main).toHaveJSProperty('inert',true);
+ expect((await header.boundingBox())!.x).toBe(before!.x);
+ const exit=await animate();
+ expect(exit.some(f=>f.page < -10&&f.page > -380&&f.menu>10&&f.menu<380)).toBe(true);
+ expect(exit.every(f=>Math.abs(f.menu-f.page-390)<2)).toBe(true);
+ await expect(panel).toBeHidden();await expect.poll(async()=>Math.round((await main.boundingBox())!.x)).toBe(0);
+ await expect(main).toHaveJSProperty('inert',false);
+ expect(await page.evaluate(()=>scrollY)).toBe(scroll);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await page.getByRole('button',{name:'Abrir menú'}).click();await page.keyboard.press('Escape');
+ await expect(panel).toBeHidden();await expect(page.getByRole('button',{name:'Abrir menú'})).toBeFocused();
+ await page.getByRole('button',{name:'Abrir menú'}).click();await page.setViewportSize({width:1440,height:900});await expect(panel).toBeHidden();await expect(main).toHaveJSProperty('inert',false);
 });
