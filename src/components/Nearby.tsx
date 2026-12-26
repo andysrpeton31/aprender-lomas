@@ -3,7 +3,6 @@ import {data,details} from "../data/content";
 import {nearbyLocations,siteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
 import type {SearchEntry} from "../data/search";
 import {normalizeSearch} from "../data/search";
-import {FilterIcon} from "./FilterControls";
 import {Icon} from "./UI";
 export function useNearState(draft=false){
  const [position,setPosition]=useState<GeoPoint|null>(null),[radius,setRadius]=useState<Radius>(5),[pending,setPending]=useState(false),[error,setError]=useState("");
@@ -52,11 +51,10 @@ export function useNear(scope:"courses"|"institutions"="courses"){const value=us
 export function NearControls(){
  const near=useNear("institutions"),checked=!!near.area||near.pending;
  return <div className="near-controls directory-near-control"><div className="near-control-row">
- <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" className="near-toggle" onClick={checked?near.disable:near.enable}><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
+ <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-description={near.area?"Radio de 5 kilómetros":undefined} className="near-toggle" onClick={checked?near.disable:near.enable}><Icon name="location_on"/><span>{near.area?"Cerca mío · 5 km":"Cerca mío"}</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
  </div>
  {near.pending&&<p className="near-status" role="status">Buscando tu ubicación…</p>}
  {near.error&&<p className="near-status near-error" role="status">{near.error}</p>}
- {near.area&&<button className="active-filter-chip near-chip" aria-label="Quitar filtro Cerca mío" type="button" onClick={near.disable}><span>Cerca mío · 5 km</span><FilterIcon name="close"/></button>}
  </div>
 }
 /** Course proximity uses the same card in the sidebar and mobile draft sheet. */

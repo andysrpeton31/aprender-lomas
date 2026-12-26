@@ -19,7 +19,7 @@ import type {Course,Contact,Institution,Category,DetailSection} from "../data/ty
 import {rememberResults,replaceCatalogue,readResults} from "../data/navigation";
 import {catalog,courseRoute,institutionRoute,norm} from "../routes";
 import {asset} from "./Brand";
-import featuredStar from "../assets/featured-star.svg";
+import {areaIcon} from "./areaIcons";
 import {AddressCard,InstitutionAddress,addressLocation} from "./AddressCard";
 import {FilterDropdown,FilterSheet,FilterIcon,useCompactFilters} from "./FilterControls";
 import {CourseDescription,RequirementList,CourseFacts} from "./CourseDetails";
@@ -27,6 +27,23 @@ import {emptyFilters,filterCount,matchesFilters,durationRanges,type CourseFilter
 
 const editionGroups=groupCourseEditions(data.courses);
 const courseCount=(n:number)=>n+" "+(n===1?"curso":"cursos");
+function CardAddress({address,className=""}:{address:string;className?:string}){
+ return <p className={"card-address "+className}><Icon name="location_on"/><span>{address}</span></p>;
+}
+function institutionCardInfo(i:Institution){
+ const detail=details.institutions[i.url],locations=data.locations.filter(l=>l.url===i.url);
+ const address=addressWithLocality(detail?.contacts.find(c=>/direcci[oó]n/i.test(c.label))?.value||(locations.length===1?locations[0].address:undefined),locations);
+ const localities=[...new Set(locations.map(l=>l.locality).filter((l):l is string=>!!l))];
+ const locality=localities.length===1?localities[0]:localities.length===0?data.localities.find(l=>norm(l)===norm(detail?.subtitle||"")):undefined;
+ const courses=data.courses.filter(c=>detail?.courseUrls.includes(c.url)||details.courses[c.url]?.institutionUrl===i.url);
+ const areas=new Set(courses.map(c=>c.category)).size;
+ const chips=[locality&&(!address||!norm(address).includes(norm(locality)))?locality:null,courses.length?courseCount(courses.length):null,areas?areas+" "+(areas===1?"área temática":"áreas temáticas"):null].filter((v):v is string=>!!v);
+ return {address,chips};
+}
+function InstitutionCardMeta({institution}:{institution:Institution}){
+ const {address,chips}=institutionCardInfo(institution);
+ return <>{address&&<CardAddress address={address} className="institution-card-address"/>}{chips.length>0&&<div className="institution-card-chips">{chips.map(chip=><span className="course-attribute-chip" key={chip}>{chip}</span>)}</div>}</>;
+}
 export function CourseCard({course}:{course:Course}){
  const detail=details.courses[course.url],facts=courseFacts(detail);
  const site=detail?.institutionUrl?details.institutions[detail.institutionUrl]:undefined;
@@ -43,10 +60,10 @@ export function CourseCard({course}:{course:Course}){
  const edition=courseEdition(course);
  const editionCount=editionGroups.get(courseGroupKey(course))?.length||1;
  const modality=facts.modality!=="No informada"?facts.modality:null;
- return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId}><div className="course-card-heading"><div className="course-category-row"><span className="category-label">{course.category}</span></div><h3 id={titleId}>{displayCourseName(course.name)}</h3></div><div className="course-card-institution"><p className="institution">{course.institution}{siteLabel&&!norm(course.institution).endsWith(norm(siteName))&&<span className="course-card-sede"> — {siteLabel}</span>}</p>{place&&<p className="course-card-site">{place}</p>}</div>{(course.type||featured||modality||duration||edition)&&<div className="course-attributes">{featured&&<span className="featured-chip"><img src={featuredStar} alt=""/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}{editionCount>1&&<span className="course-attribute-chip">{editionCount} ediciones/sedes</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link card-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId}><div className="course-card-heading"><div className="course-category-row"><span className="category-label"><Icon name={areaIcon(course.category)}/><span>{course.category}</span></span></div><h3 id={titleId}>{displayCourseName(course.name)}</h3></div><div className="course-card-institution"><p className="institution">{course.institution}{siteLabel&&!norm(course.institution).endsWith(norm(siteName))&&<span className="course-card-sede"> — {siteLabel}</span>}</p>{place&&(facts.modality!=="Virtual"&&address?<CardAddress address={place} className="course-card-site"/>:<p className="course-card-site">{place}</p>)}</div>{(course.type||featured||modality||duration||edition)&&<div className="course-attributes">{featured&&<span className="featured-chip"><Icon name="star"/>Destacado</span>}{course.type&&<span className="course-attribute-chip formation-chip">{course.type}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}{editionCount>1&&<span className="course-attribute-chip">{editionCount} ediciones/sedes</span>}</div>}<span className="course-link">Ver curso</span></a></article>;
 }
 export function AreaLink({category:c}:{category:Category}){
- const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name,anio:"todos"})} aria-labelledby={id}><h3 id={id}>{c.name}</h3><p>{courseCount(data.courses.filter(x=>x.category===c.name).length)}</p><span className="text-link">Explorar área</span></a></article>;
+ const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name,anio:"todos"})} aria-labelledby={id}><span className="area-card-icon"><Icon name={areaIcon(c.name)}/></span><h3 id={id}>{c.name}</h3><p>{courseCount(data.courses.filter(x=>x.category===c.name).length)}</p><span className="text-link">Explorar área</span></a></article>;
 }
 const photoFiles=["bcf7932b7e9cebb0.jpg","1dca3b81a2b33f83.jpg","23201eb923d56849.jpg","774b3505d10576ac.jpg","ba94a72257b5ec2e.jpg","12d3203077dffa4e.jpg"];
 function InstitutionPhoto({institutionUrl}:{institutionUrl?:string}){
@@ -55,14 +72,14 @@ function InstitutionPhoto({institutionUrl}:{institutionUrl?:string}){
  return <figure className="institution-photo"><img loading="lazy" src={asset(filename)} alt=""/><figcaption>Imagen ilustrativa</figcaption></figure>;
 }
 export function InstitutionCard({institution:i,compact=false}:{institution:Institution;compact?:boolean}){
- const d=details.institutions[i.url],id=useId();return <article className={"institution-card"+(compact?" compact":"")}><a className="card-surface institution-card-link" href={institutionRoute(i)} aria-labelledby={id}><InstitutionPhoto institutionUrl={i.url}/><div className="institution-card-content"><h3 id={id}>{d?.name||i.name}</h3>{!compact&&i.name!==d?.name&&<p className="course-type">{i.name}</p>}<span className="text-link">Ver institución</span></div></a></article>;
+ const id=useId();return <article className={"institution-card"+(compact?" compact":"")}><a className="card-surface institution-card-link" href={institutionRoute(i)} aria-labelledby={id}><InstitutionPhoto institutionUrl={i.url}/><div className="institution-card-content"><h3 id={id}>{editorialName(i.name)}</h3><InstitutionCardMeta institution={i}/><span className="text-link">Ver institución</span></div></a></article>;
 }
 export function SectionHeading({title,description,href,action}:{title:string;description?:string;href:string;action:string}){
  return <div className="section-head section-head-with-action"><div className="section-heading-row"><h2>{title}</h2><a className="section-link" href={href}>{action}</a></div>{description&&<p>{description}</p>}</div>;
 }
 function DirectoryInstitutionCard({institution:i,selected,onMap}:{institution:Institution;selected:boolean;onMap?:()=>void}){
- const d=details.institutions[i.url],name=d?.name||i.name;
- return <div className="directory-entry-surface"><InstitutionPhoto institutionUrl={i.url}/><div className="directory-card-copy"><h3>{name}</h3>{i.name!==d?.name&&<p className="course-type">{editorialName(i.name)}</p>}<div className="directory-card-actions"><a className="institution-card-link text-link" href={institutionRoute(i)} aria-label={"Ver institución: "+name}>Ver institución</a>{onMap&&<button type="button" className="directory-map-button" aria-pressed={selected} onClick={onMap}><Icon name="map"/>Ver en el mapa</button>}</div></div></div>;
+ const name=editorialName(i.name);
+ return <div className="directory-entry-surface"><InstitutionPhoto institutionUrl={i.url}/><div className="directory-card-copy"><h3>{name}</h3><InstitutionCardMeta institution={i}/><div className="directory-card-actions"><a className="institution-card-link text-link" href={institutionRoute(i)} aria-label={"Ver institución: "+name}>Ver institución</a>{onMap&&<button type="button" className="directory-map-button" aria-pressed={selected} onClick={onMap}><Icon name="map"/>Ver en el mapa</button>}</div></div></div>;
 }
 export function PageTitle({crumbs,title,description,eyebrow}:{crumbs?:{label:string;href:string}[];title:string;description?:string;eyebrow?:string}){
  return <section className="page-intro"><div className="container"><nav className="breadcrumbs" aria-label="Ruta de navegación"><a href="#/">Inicio</a>{crumbs?.map(c=><span key={c.href}><Icon name="chevron_right"/><a href={c.href} title={c.label}>{c.label}</a></span>)}<span><Icon name="chevron_right"/><span aria-current="page" title={title}>{title}</span></span></nav><h1>{title}</h1>{eyebrow&&<p className="category-label">{eyebrow}</p>}{description&&<p className="intro-description">{description}</p>}</div></section>;

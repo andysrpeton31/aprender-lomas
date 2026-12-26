@@ -136,7 +136,10 @@ for(const width of [1440,390,320]){
   await directoryToggle.click();
   await expect(page.locator('.directory-count')).toHaveText(expected(5).sites.size+' registros encontrados');
   await expect(directory.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
-  await expect(directory.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
+  await expect(directoryToggle).toHaveText('Cerca mío · 5 km');
+  await expect(directory.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveCount(0);
+  const [afterSearch,afterLocality,afterNear]=await Promise.all([directory.getByRole('combobox',{name:'Buscar institución'}).boundingBox(),directory.getByRole('button',{name:'Localidad',exact:true}).boundingBox(),directoryToggle.boundingBox()]);
+  for(const [before,after] of [[searchBox,afterSearch],[localityBox,afterLocality],[nearBox,afterNear]]){expect(after!.width).toBeCloseTo(before!.width,0);expect(after!.x).toBeCloseTo(before!.x,0);}
   await expect(page.getByRole('region',{name:'Mapa de instituciones formativas'})).toBeVisible();
   await directoryToggle.click();await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' registros encontrados');
   await page.goto('/#/cursos?anio=todos');
