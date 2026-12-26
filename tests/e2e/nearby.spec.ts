@@ -26,7 +26,7 @@ for(const width of [1440,390,320]){
   const card=group.locator('.course-near-card'),description=toggle.locator('.near-toggle-description'),header=toggle.locator('.near-toggle-card-row');
   await expect(card).toHaveCSS('padding-left','12px');await expect(card).toHaveCSS('padding-right','12px');
   await expect(card).toHaveCSS('border-top-width','1px');
-  await expect(toggle).toHaveCSS('gap','4px');await expect(toggle).toHaveCSS('color','rgb(37, 37, 33)');
+  await expect(toggle).toHaveCSS('gap','4px');await expect(toggle).toHaveCSS('color','rgb(32, 43, 61)');
   await expect(toggle).toHaveCSS('font-weight','700');
   await expect(group.getByRole('slider')).toHaveCount(0);
   // Measure all elements in the same animation frame: the mobile sheet enters with a transform.
@@ -36,12 +36,12 @@ for(const width of [1440,390,320]){
   });
   expect(gaps.left).toBeCloseTo(13,0);expect(gaps.right).toBeCloseTo(13,0);
   expect(gaps.description).toBeCloseTo(4,0);
-  if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgb(235, 231, 220)')}
+  if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgb(239, 227, 204)')}
   const neutralBorder=await card.evaluate(el=>getComputedStyle(el).borderTopColor);
   await description.click();
   await expect(card).toHaveCSS('border-top-color',neutralBorder);
   await expect(card).toHaveCSS('box-shadow','none');
-  await expect(toggle).toHaveCSS('color','rgb(164, 51, 25)');
+  await expect(toggle).toHaveCSS('color','rgb(6, 89, 182)');
   const slider=group.getByRole('slider',{name:'Distancia'});
   await expect(slider).toHaveValue('5');
   await expect(slider).toHaveAttribute('min','1');
