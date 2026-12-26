@@ -18,7 +18,7 @@ import {data,details,localityCourses} from "../data/content";
 import type {Course,Contact,Institution,Category,DetailSection} from "../data/types";
 import {rememberResults,replaceCatalogue,readResults} from "../data/navigation";
 import {catalog,courseRoute,institutionRoute,norm} from "../routes";
-import {asset} from "./Brand";
+import {institutionIllustration} from "../data/institutionIllustrations";
 import {areaIcon} from "./areaIcons";
 import {AddressCard,InstitutionAddress,addressLocation} from "./AddressCard";
 import {FilterDropdown,FilterSheet,FilterIcon,useCompactFilters} from "./FilterControls";
@@ -66,11 +66,9 @@ export function CourseCard({course}:{course:Course}){
 export function AreaLink({category:c}:{category:Category}){
  const id=useId();return <article className="area-card"><a className="card-surface area-card-link" href={catalog({area:c.name,anio:"todos"})} aria-labelledby={id}><div className="card-title-group"><span className="area-card-icon"><Icon name={areaIcon(c.name)}/></span><div className="card-title-meta"><h3 id={id}>{c.name}</h3><p>{courseCount(data.courses.filter(x=>x.category===c.name).length)}</p></div></div><span className="text-link">Explorar área</span></a></article>;
 }
-const photoFiles=["bcf7932b7e9cebb0.jpg","1dca3b81a2b33f83.jpg","23201eb923d56849.jpg","774b3505d10576ac.jpg","ba94a72257b5ec2e.jpg","12d3203077dffa4e.jpg"];
 function InstitutionPhoto({institutionUrl}:{institutionUrl?:string}){
- const index=data.institutions.findIndex(i=>i.url===institutionUrl);
- const filename=institutionUrl?.includes("cflndeg411")?photoFiles[2]:institutionUrl?.toLowerCase().includes("unlz")||institutionUrl?.toLowerCase().includes("universidad")?photoFiles[4]:photoFiles[Math.max(0,index)%photoFiles.length];
- return <figure className="institution-photo"><img loading="lazy" src={asset(filename)} alt=""/><figcaption>Imagen ilustrativa</figcaption></figure>;
+ const filename=institutionIllustration(institutionUrl);
+ return <figure className="institution-photo"><img loading="lazy" decoding="async" src={import.meta.env.BASE_URL+"instituciones/"+filename} alt=""/><figcaption title="Imagen generada con inteligencia artificial; no representa necesariamente el edificio real.">Imagen ilustrativa (IA)</figcaption></figure>;
 }
 export function InstitutionCard({institution:i,compact=false}:{institution:Institution;compact?:boolean}){
  const id=useId();return <article className={"institution-card"+(compact?" compact":"")}><a className="card-surface institution-card-link" href={institutionRoute(i)} aria-labelledby={id}><InstitutionPhoto institutionUrl={i.url}/><div className="institution-card-content"><InstitutionCardMeta institution={i} title={<h3 id={id}>{editorialName(i.name)}</h3>}/><span className="text-link">Ver institución</span></div></a></article>;
