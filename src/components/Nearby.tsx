@@ -53,7 +53,7 @@ export function NearControls(){
  return <div className="near-controls directory-near-control"><div className="near-control-row">
  <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-description={near.area?"Radio de 5 kilómetros":undefined} className="near-toggle" onClick={checked?near.disable:near.enable}><Icon name="location_on"/><span>{near.area?"Cerca mío · 5 km":"Cerca mío"}</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
  </div>
- {near.pending&&<p className="near-status" role="status">Buscando tu ubicación…</p>}
+ <span className="sr-only" role="status">{near.pending?"Buscando tu ubicación…":""}</span>
  {near.error&&<p className="near-status near-error" role="status">{near.error}</p>}
  </div>
 }

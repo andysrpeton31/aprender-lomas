@@ -33,6 +33,13 @@
   --popover-inset:var(--space-6);--popover-outer-radius:calc(var(--radius-sm) + var(--popover-inset) + var(--edge));
   --gradient-hero:radial-gradient(ellipse at 100% 100%,var(--blue-700) 0%,var(--retro-primary) 68%);
   --gradient-surface:linear-gradient(135deg,var(--blue-50),var(--blue-100));
+  /* CSS-only squared notebook paper: independent grid size and quiet grain. */
+  --paper-grid-size:24px;--paper-grid-ink:rgb(50 113 169 / .09);
+  --paper-texture:linear-gradient(to right,var(--paper-grid-ink) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--paper-grid-ink) 1px,transparent 1px),
+    radial-gradient(circle at 27% 31%,rgb(11 40 80 / .055) .45px,transparent .8px),
+    radial-gradient(circle at 69% 72%,rgb(255 255 255 / .65) .45px,transparent .85px);
+  --paper-texture-size:var(--paper-grid-size) var(--paper-grid-size),var(--paper-grid-size) var(--paper-grid-size),7px 9px,11px 13px;
   --gradient-overlay:linear-gradient(90deg,rgb(11 34 56 / .95),rgb(18 52 80 / .82) 50%,rgb(23 72 110 / .58));
 }
 body{background:var(--retro-paper);color:var(--retro-ink)}
@@ -97,7 +104,9 @@ h3{letter-spacing:-.024em}
 .course-card-institution .institution,.course-card-institution .course-card-site{color:var(--retro-muted)}
 .course-attributes{gap:6px}
 .course-attribute-chip{background:var(--retro-white);color:var(--retro-ink);box-shadow:inset 0 0 0 1px var(--retro-line);border-radius:999px}
-.featured-chip{background:var(--retro-featured);color:var(--featured-ink);box-shadow:inset 0 0 0 1px var(--retro-line);border-radius:999px;font-weight:700}
+.course-category-row.is-featured{align-items:flex-start;gap:8px}
+.course-category-row.is-featured .category-label{flex:1;min-width:0;margin-block:3px}
+.featured-ribbon{flex:none;align-self:flex-start;margin-inline-end:calc(-1 * var(--card-padding-inline));padding:3px 12px 3px 18px;background:var(--retro-action);color:var(--retro-white);font:600 13px/18px var(--font);white-space:nowrap;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,9px 50%)}
 /* The card is the link. Its CTA is plain text, not a nested control. */
 .course-card .course-card-link .course-link,.card-surface .text-link{
  display:inline-flex;align-items:center;justify-content:flex-start;align-self:flex-start;
@@ -178,8 +187,9 @@ h3{letter-spacing:-.024em}
 .directory-entry-surface{border-radius:var(--card-outer-radius);padding:var(--card-padding-block) var(--card-padding-inline);background:var(--retro-card);box-shadow:inset 0 0 0 1px var(--retro-line)}
 .directory-entry-surface:is(:hover,:focus-within),.directory-entry.is-selected .directory-entry-surface{background:var(--retro-card-hover);box-shadow:inset 0 0 0 1px var(--retro-line)}
 .directory-card-actions :is(.institution-card-link,.directory-map-button){display:inline-flex;align-items:center;justify-content:flex-start;min-height:24px;max-width:100%;background:transparent;color:var(--retro-action);border:0;box-shadow:none;border-radius:0;padding:0;text-decoration:none;font-weight:700;text-align:left;white-space:normal}
-.directory-entry-surface:not(:has(.directory-map-button:hover)):hover .institution-card-link,.directory-card-actions .institution-card-link:focus-visible{background:transparent;color:var(--retro-action);text-decoration:underline;text-underline-offset:3px}
-.directory-card-actions .directory-map-button:is(:hover,:focus-visible,[aria-pressed=true]){background:transparent;color:var(--retro-action);text-decoration:underline;text-underline-offset:3px}
+.directory-entry-surface:not(:has(.directory-map-button)):hover .institution-card-link,.directory-card-actions .institution-card-link:is(:hover,:focus-visible){background:transparent;color:var(--retro-action);text-decoration:underline;text-underline-offset:3px}
+.directory-card-actions .directory-map-button[aria-pressed=true]{background:transparent;color:var(--retro-action);text-decoration:none}
+.directory-card-actions .directory-map-button:is(:hover,:focus-visible){background:transparent;color:var(--retro-action);text-decoration:underline;text-underline-offset:3px}
 .directory-map,.course-results-map,.institution-detail-map{border:1px solid var(--retro-line);border-radius:22px}
 .map .leaflet-bar{border-color:var(--retro-line);box-shadow:none}
 .map-drop-shape{background:#2675b0}
@@ -255,8 +265,14 @@ h3{letter-spacing:-.024em}
 @media(min-width:1021px) and (max-width:1060px){.brand.design-2-brand{width:232px}}
 @media(max-width:1020px){.brand.design-2-brand{width:184px}}
 @media(max-width:360px){.brand.design-2-brand{width:160px}}
-/* The independent map control does not change the main card action. */
-.directory-entry-surface:has(.directory-map-button:hover) .institution-card-link{background:transparent;color:var(--retro-action);text-decoration:none}
+/* Map-enabled directory cards expose the map action over the entire surface.
+   The actual detail link remains above that hit area; no nested controls. */
+.directory-entry-surface:has(.directory-map-button) .institution-card-link{position:relative;z-index:2}
+.directory-entry-surface:has(.directory-map-button) .institution-card-link::after{content:none}
+.directory-entry-surface:has(.directory-map-button) .institution-card-link:not(:hover,:focus-visible){text-decoration:none}
+.directory-card-actions .directory-map-button{position:static;z-index:auto}
+.directory-card-actions .directory-map-button::after{content:"";position:absolute;inset:0;border-radius:var(--card-outer-radius);z-index:1}
+.directory-card-actions .directory-map-button:focus-visible::after{outline:2px solid var(--action-focus);outline-offset:2px}
 
 /* Concentric nested components and consistent action states, without changing layout. */
 .directory-entry .institution-card-link::after,.directory-card-actions .institution-card-link::after{border-radius:var(--card-outer-radius)}
@@ -291,7 +307,6 @@ h3{letter-spacing:-.024em}
 .course-card .category-label>span:last-child{min-width:0;overflow-wrap:anywhere}
 .area-card-icon{display:inline-grid;place-items:center;align-self:flex-start;width:40px;height:40px;border-radius:var(--card-inner-radius);background:var(--action-soft);color:var(--retro-action)}
 .area-card-icon>.svg-icon{width:24px;height:24px}
-.featured-chip>.svg-icon{width:16px;height:16px;color:inherit;flex:none}
 .institution-carousel-actions .carousel-action,.institution-carousel-controls .button{color:var(--site-ink);border-color:var(--retro-line)}
 .institution-carousel-actions .carousel-action:hover,.institution-carousel-controls .button:hover{color:var(--site-ink)}
 .header{border-radius:0}
@@ -318,3 +333,7 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .course-near-card .near-toggle-card,.course-near-card .near-toggle-card[aria-checked=true],
 .course-near-card .near-toggle-description{color:var(--site-ink)}
 .near-toggle-description strong{font-weight:700}
+
+/* Notebook backgrounds only on the large light-blue surfaces, never on inputs or cards. */
+.course-section,.page-intro{background-image:var(--paper-texture),var(--gradient-surface);background-size:var(--paper-texture-size),100% 100%}
+.course-announcement,.site-footer{background-image:var(--paper-texture);background-size:var(--paper-texture-size)}
