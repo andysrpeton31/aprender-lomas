@@ -215,3 +215,11 @@ h3{letter-spacing:-.024em}
 }
 /* Keep the current step and contact actions legible on tinted surfaces. */
 .contact-popover .contact-action .svg-icon,.enrollment-drawer-options .contact-action .svg-icon{color:var(--site-action)}
+/* The Material Symbols masks inherit variant colors; map pins retain blue. */
+.requirement-icon,.fact-icon{background:var(--site-action)}
+:root{
+ --aux-celeste-soft:var(--retro-blue);--aux-verde-soft:var(--retro-mint);
+ --aux-violeta-soft:var(--retro-lilac);--aux-naranja-soft:var(--retro-yellow);
+ --aux-celeste-ink:#22546e;--aux-verde-ink:#275c3e;
+ --aux-violeta-ink:#594176;--aux-naranja-ink:#784a10;
+}

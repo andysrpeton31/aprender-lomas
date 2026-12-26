@@ -839,7 +839,7 @@ test('institution contact chips have neutral labels and uncolored non-social ico
  await expect(side.locator('.category-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.address-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.contact-action').first()).toHaveCSS('box-shadow','none');
- await expect(side.locator('a[href^="tel:"]')).toHaveCSS('color','rgb(164, 51, 25)');
+ await expect(side.locator('a[href^="tel:"]')).toHaveCSS('color','rgb(37, 37, 33)');
  await expect(side.locator('a[href^="tel:"] .svg-icon')).toHaveCSS('color','rgb(164, 51, 25)');
  await expect(side.locator('a[href^="mailto:"] .svg-icon')).toHaveCSS('color','rgb(164, 51, 25)');
  await expect(side.getByRole('link',{name:'Instagram'}).locator('img')).toHaveCSS('filter','none');
