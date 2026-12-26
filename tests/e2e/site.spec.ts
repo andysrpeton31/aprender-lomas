@@ -1029,13 +1029,15 @@ test('desktop enrollment contact popover is a wide flat list with whole-row hove
 });
 
 
-test('retro home gradient, sky-blue announcement, footer navy links and grouped course cards',async({page})=>{
+test('retro home gradient, violet announcement, footer navy links and grouped course cards',async({page})=>{
  for(const width of [1440,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/');
   const hero=page.locator('.hero'),banner=page.locator('.course-announcement');
   await expect(hero.locator('.hero-art')).toHaveCount(0);
   await expect(hero).toHaveCSS('background-image',/radial-gradient/);
-  await expect(banner).toHaveCSS('background-color','rgb(224, 240, 252)');
+  await expect(banner).toHaveCSS('background-color','rgb(118, 93, 204)');
+  await expect(banner.locator('.announcement-inner')).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(banner.locator('.announcement-detail')).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(banner).toContainText('Nuevos cursos 2027');await expect(banner).toContainText('Ver cursos');
   await expect(page.locator('footer .footer-links a').first()).toHaveCSS('color','rgb(11, 40, 80)');
   await expect(page.locator('footer .footer-links h3').first()).toHaveCSS('font-weight','800');
@@ -1342,7 +1344,8 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
   for(const selector of ['.hero','.course-section','.course-announcement']){
    const surface=page.locator(selector).first();
    if(selector==='.course-announcement'){
-    await expect(surface).toHaveCSS('background-image',/^linear-gradient\(135deg/);
+    await expect(surface).toHaveCSS('background-image','none');
+    await expect(surface).toHaveCSS('background-color','rgb(118, 93, 204)');
    }else{
     await expect(surface).toHaveCSS('background-image',selector==='.hero'?/^linear-gradient.*linear-gradient.*radial-gradient/:/^linear-gradient.*linear-gradient.*linear-gradient/);
     await expect(surface).toHaveCSS('background-size','24px 24px, 24px 24px, 100% 100%');
@@ -1352,8 +1355,8 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
    expect(noise.filter).toContain('#paper-noise');expect(noise.opacity).toBeGreaterThan(0);expect(noise.pointerEvents).toBe('none');
    if(selector!=='.course-announcement'){
     expect(await surface.evaluate(el=>getComputedStyle(el,'::before').maskImage)).toContain('gradient');
-    expect(noise.opacity).toBeCloseTo(selector==='.hero'?.38:.17,2);
-   }
+    expect(noise.opacity).toBeCloseTo(selector==='.hero'?.19:.085,3);
+   }else{expect(noise.opacity).toBeCloseTo(.0425,4)}
   }
   await expect(page.locator('filter#paper-noise feTurbulence')).toHaveAttribute('type','fractalNoise');
   await expect(page.locator('.site-footer')).toHaveCSS('background-image','none');
