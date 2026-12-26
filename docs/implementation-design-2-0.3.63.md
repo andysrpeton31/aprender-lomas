@@ -1,0 +1,3 @@
+# Diseño 2 — 0.3.63
+
+Unificar a 24 px el radio exterior de las tarjetas editoriales (cursos, áreas, instituciones, sedes, recursos, indicadores de inicio) y el hero. Separar la geometría exterior del espaciado: padding vertical de 24 px y horizontal de 24 px en desktop/tablet; horizontal de 16 px hasta 720 px para conservar el ancho útil en pantallas angostas. La separación vertical mantiene los enlaces fuera de la curva inferior; se conservan el hover y la alineación inferior. Los controles funcionales y módulos de detalle con otros radios, así como la geometría concéntrica del selector Lista/Mapa, conservan sus medidas. No se modifican datos ni otras ramas.
