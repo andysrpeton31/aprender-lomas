@@ -64,7 +64,7 @@ export function CourseNearFilter({state}:{state:ReturnType<typeof useNearState>;
   <div className="course-near-card" data-active={checked}>
    <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle near-toggle-card" onClick={checked?state.disable:state.enable}>
     <span className="near-toggle-card-row"><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></span>
-    <span id={descriptionId} className="near-toggle-description">Encontrá cursos en un radio de {state.radius} km de tu ubicación.</span>
+    <span id={descriptionId} className="near-toggle-description">Encontrá cursos en un radio de <strong>{state.radius} km</strong> de tu ubicación.</span>
    </button>
    {state.area&&<div className="near-radius-slider">
     <span aria-hidden="true">1 km</span>

@@ -582,7 +582,7 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  await expect(summary).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(summary).toHaveCSS('padding-left','16px');await expect(faq).toHaveCSS('padding-bottom','0px');
  await summary.click();await expect(faq).toHaveAttribute('open','');
- const answer=faq.locator('.accordion-body');await expect(answer).toHaveCSS('padding-top','24px');
+ const answer=faq.locator('.accordion-body');await expect(answer).toHaveCSS('padding-top','0px');
  await answer.hover();await expect(faq).toHaveCSS('background-color','rgb(250, 243, 218)');
  await page.mouse.move(0,0);await expect(faq).toHaveCSS('background-color','rgb(255, 252, 241)');
  await page.goto('/#/localidades');
@@ -806,9 +806,9 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(content).toHaveCSS('padding-bottom',width<=720?'24px':width<=1020?'32px':'48px');
   await expect(page.locator('.stat strong').first()).toHaveCSS('font-weight','800');
   const card=page.locator('.course-card').filter({has:page.getByRole('heading',{name:/Habilidades Digitales/})}).first();
-  await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408.*Sede principal/);
-  await expect(card.locator('.course-card-site')).toHaveText(/Fonrouge.*326.*Lomas de Zamora/);
-  await expect(card.locator('.course-card-site')).not.toContainText('Sede principal');
+  await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408.*Lomas de Zamora/);
+  await expect(card.locator('.course-card-site')).toHaveText('Sede principal');
+  await expect(card.locator('.course-card-institution')).not.toContainText('Fonrouge');
   await expect(card.locator('.course-card-site')).toHaveCSS('font-size','14px');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
   await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(86, 97, 112)');
@@ -832,7 +832,7 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(hero.getByRole('button',{name:'Limpiar búsqueda'}).locator('[data-icon=close]')).toBeVisible();
   await hero.getByRole('button',{name:'Limpiar búsqueda'}).click();
   await expect(search).toHaveValue('');
-  await expect(card.locator('.course-card-site [data-icon=location_on]')).toHaveCount(1);
+  await expect(card.locator('.course-card-site [data-icon=location_on]')).toHaveCount(0);
   const banner=page.locator('.employment-banner'),cta=banner.getByRole('link',{name:'Conocé más'});
   await expect(cta).toHaveAttribute('href','https://empleo.lomasdezamora.gov.ar/');
   await banner.scrollIntoViewIfNeeded();
@@ -1187,8 +1187,8 @@ test('Design 2 handoff: sidebar, selectors, real thematic icons and institutiona
   expect(new Set(await icons.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-icon')))).size).toBe(26);
   await page.goto('/#/instituciones');
   const card=page.locator('.directory-entry').filter({has:page.locator('.institution-card-address')}).first();
-  await expect(card.locator('.institution-card-address [data-icon=location_on]')).toBeVisible();
-  await expect(card.locator('.institution-card-address [data-icon=location_on]')).toHaveCSS('width','18px');
+  await expect(card.locator('.institution-card-address')).not.toBeEmpty();
+  await expect(card.locator('.institution-card-address [data-icon=location_on]')).toHaveCount(0);
   expect(await card.locator('.institution-card-chips .course-attribute-chip').count()).toBeLessThanOrEqual(3);
   await card.locator('.institution-card-link').click();
   const filter=page.locator('.course-section .section-head>.filter-control'),head=filter.locator('..');
@@ -1220,4 +1220,70 @@ test('Design 2 cards keep 24px vertical clearance and consistent corners across 
   await expect(directory).toHaveCSS('padding-left',side+'px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
+});
+
+
+test('Design 2 shared editorial card spacing, typography and CTA across all widths',async({page})=>{
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:1000});await page.goto('/#/');
+  for(const selector of ['.course-grid','.area-grid','.home-institutions']){
+   await expect(page.locator(selector).first()).toHaveCSS('column-gap','16px');
+  }
+  for(const selector of ['.course-card','.area-card','.institution-card']){
+   const card=page.locator(selector+' .card-surface').first();
+   await expect(card).toHaveCSS('gap','12px');
+   await expect(card.locator('h3')).toHaveCSS('font-size',width<=720?'21px':'23px');
+   const cta=card.locator('.course-link,.text-link');
+   await expect(cta).toHaveCSS('font-size','14px');await expect(cta).toHaveCSS('font-weight','700');
+   const before=await cta.boundingBox(),surface=await card.boundingBox();
+   expect(surface!.y+surface!.height-before!.y-before!.height).toBeGreaterThanOrEqual(23);
+  }
+  const subsede=page.locator('.course-card').filter({has:page.getByRole('heading',{name:'Manicuría',exact:true})}).first();
+  await expect(subsede.locator('.course-card-locality')).toHaveText('— San José');
+  await expect(subsede.locator('.course-card-site')).toHaveText('Subsede San José');
+  const institution=page.locator('.home-institutions .institution-card-address').first();
+  await expect(institution).not.toBeEmpty();await expect(institution.locator('[data-icon=location_on]')).toHaveCount(0);
+ }
+ // Every rendered course uses the locality and the actual site, not an address pin.
+ await page.goto('/#/cursos?anio=todos');
+ await expect(page.locator('.course-card-locality').first()).toBeVisible();
+ await expect(page.locator('.course-card-site [data-icon=location_on]')).toHaveCount(0);
+});
+
+test('Design 2 inputs use one continuous active stroke, neutral search glyphs and no map zoom underline',async({page,context})=>{
+ await context.grantPermissions(['geolocation']);await context.setGeolocation({latitude:-34.76,longitude:-58.4});
+ await page.setViewportSize({width:1440,height:1000});await page.goto('/#/cursos?anio=todos');
+ const search=page.locator('.catalogue-search .search-control').first();
+ const expectStroke=async (el:import('@playwright/test').Locator)=>{
+  await expect(el).toHaveCSS('border-top-color','rgb(23, 104, 212)');
+  await expect(el).toHaveCSS('outline-style','none');
+  await expect(el).toHaveCSS('box-shadow','rgb(23, 104, 212) 0px 0px 0px 1px inset');
+ };
+ await search.getByRole('combobox').focus();await expectStroke(search);
+ await expect(search.locator('[data-icon=search]')).toHaveCSS('color','rgb(86, 97, 112)');
+ const selector=page.locator('.filter-sidebar').getByRole('button',{name:'Área temática',exact:true});
+ await selector.click();await expectStroke(selector);
+ const input=page.getByRole('searchbox',{name:'Buscar opciones de Área temática'});
+ await input.focus();await expectStroke(input);
+ await expect(input.locator('..').locator('[data-icon=search]')).toHaveCSS('color','rgb(86, 97, 112)');
+ await page.keyboard.press('Escape');
+ const near=page.locator('.filter-sidebar .near-toggle-card');
+ await expect(near).toHaveCSS('color','rgb(32, 43, 61)');
+ await expect(near.locator('.near-toggle-description')).toHaveCSS('color','rgb(32, 43, 61)');
+ await expect(near.locator('strong')).toHaveText('5 km');await expect(near.locator('strong')).toHaveCSS('font-weight','700');
+ await near.click();await expect(near).toHaveAttribute('aria-checked','true');await expect(near).toHaveCSS('color','rgb(32, 43, 61)');
+ await expect(page.getByRole('slider',{name:'Distancia'})).toBeVisible();
+ await page.getByRole('slider',{name:'Distancia'}).press('ArrowRight');await expect(near.locator('strong')).toHaveText('6 km');
+ await page.goto('/#/instituciones');
+ await expect(page.locator('.leaflet-control-zoom a')).toHaveCount(2);
+ for(const control of await page.locator('.leaflet-control-zoom a').all()){
+  await control.hover();await expect(control).toHaveCSS('text-decoration-line','none');
+ }
+ await page.setViewportSize({width:390,height:900});await page.goto('/#/cursos?anio=todos');
+ await page.getByRole('button',{name:/^Más filtros/}).click();
+ const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
+ await drawer.getByRole('button',{name:'Área temática',exact:true}).click();
+ const mobileSearch=drawer.getByRole('searchbox',{name:'Buscar opciones de Área temática'});
+ await mobileSearch.focus();await expectStroke(mobileSearch);
+ await expect(mobileSearch.locator('..').locator('[data-icon=search]')).toHaveCSS('color','rgb(86, 97, 112)');
 });
