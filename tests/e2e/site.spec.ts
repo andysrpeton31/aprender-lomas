@@ -24,7 +24,7 @@ test('course search, course details, internal institution and missing route',asy
  await expect(page.locator('.course-facts').getByText('Duración del estudio',{exact:true})).toBeVisible();
  await expect(page.locator('.detail-section').getByText('30 horas',{exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Ver institución',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Centro de Educación Agraria (CEA) N° 4 Principal',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Centro de Educación Agraria (CEA) N° 4',exact:true})).toBeVisible();
  await page.goto('/#/cursos/no-existe',{waitUntil:'domcontentloaded'});
  await expect(page.getByRole('heading',{name:'Página no encontrada'})).toBeVisible();
 });
@@ -810,11 +810,9 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(page.locator('.stat strong').first()).toHaveCSS('font-weight','800');
   const card=page.locator('.course-card').filter({has:page.getByRole('heading',{name:/Habilidades Digitales/})}).first();
   await expect(card.locator('.course-card-institution .institution')).toHaveText(/CFL.*408.*Lomas de Zamora/);
-  await expect(card.locator('.course-card-site')).toHaveText('Sede principal');
+  await expect(card.locator('.course-card-site')).toHaveCount(0);
   await expect(card.locator('.course-card-institution')).not.toContainText('Fonrouge');
-  await expect(card.locator('.course-card-site')).toHaveCSS('font-size','14px');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
-  await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(86, 97, 112)');
   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('color','rgb(86, 97, 112)');
   await expect(hero).toHaveCSS('min-height','0px');
   await expect(hero.locator('.hero-kicker')).toHaveCSS('color','rgb(150, 204, 237)');
@@ -835,7 +833,7 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
   await expect(hero.getByRole('button',{name:'Limpiar búsqueda'}).locator('[data-icon=close]')).toBeVisible();
   await hero.getByRole('button',{name:'Limpiar búsqueda'}).click();
   await expect(search).toHaveValue('');
-  await expect(card.locator('.course-card-site [data-icon=location_on]')).toHaveCount(0);
+  await expect(card.locator('.course-card-site')).toHaveCount(0);
   const banner=page.locator('.employment-banner'),cta=banner.getByRole('link',{name:'Conocé más'});
   await expect(cta).toHaveAttribute('href','https://empleo.lomasdezamora.gov.ar/');
   await banner.scrollIntoViewIfNeeded();
@@ -993,15 +991,14 @@ test('course year chip shares attribute typography and address is 14 px everywhe
   await page.setViewportSize({width,height:900});
   for(const route of ['#/','#/cursos?anio=2026']){
    await page.goto('/'+route);
-   const card=page.locator('.course-card').filter({has:page.locator('.edition-chip')}).filter({has:page.locator('.course-card-site')}).filter({has:page.locator('.formation-chip')}).first();
+   const card=page.locator('.course-card').filter({has:page.locator('.edition-chip')}).filter({has:page.locator('.course-card-institution')}).filter({has:page.locator('.formation-chip')}).first();
    const year=card.locator('.edition-chip'),formation=card.locator('.formation-chip');
    await expect(year).toBeVisible();
    if(route.includes('anio'))await expect(year).toHaveText('2026');
    await expect(year).toHaveCSS('font-weight','500');
    for(const property of ['font-size','font-weight','line-height','padding-top','padding-right','background-color','color','border-radius'])
     await expect(year).toHaveCSS(property,await formation.evaluate((el,name)=>getComputedStyle(el).getPropertyValue(name),property));
-   await expect(card.locator('.course-card-site')).toHaveCSS('font-size','14px');
-   await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
+    await expect(card.locator('.course-card-institution .institution')).toHaveCSS('font-size','15px');
   }
  }
 });
@@ -1048,12 +1045,12 @@ test('retro home gradient, violet announcement, footer navy links and grouped co
    const b=await part.boundingBox();expect(b!.x).toBeGreaterThanOrEqual(box!.x-1);expect(b!.x+b!.width).toBeLessThanOrEqual(box!.x+box!.width+1);
    expect(b!.y).toBeGreaterThanOrEqual(box!.y-1);expect(b!.y+b!.height).toBeLessThanOrEqual(box!.y+box!.height+1);
   }
-  const card=page.locator('.course-card-link').filter({has:page.locator('.course-card-site')}).first();
+  const card=page.locator('.course-card-link').filter({has:page.locator('.course-card-institution')}).first();
   await expect(card).toHaveCSS('gap','12px');
   const groups=await Promise.all(['.course-card-heading','.course-card-institution','.course-attributes','.course-link'].map(s=>card.locator(s).boundingBox()));
   for(let i=1;i<groups.length;i++)expect(groups[i]!.y-groups[i-1]!.y-groups[i-1]!.height).toBeGreaterThanOrEqual(11);
   await expect(card.locator('.institution')).toHaveCSS('color','rgb(86, 97, 112)');
-  await expect(card.locator('.course-card-site')).toHaveCSS('color','rgb(86, 97, 112)');
+  await expect(card.locator('.course-card-site')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });
@@ -1246,14 +1243,14 @@ test('Design 2 shared editorial card spacing, typography and CTA across all widt
   }
   const subsede=page.locator('.course-card').filter({has:page.getByRole('heading',{name:'Manicuría',exact:true})}).first();
   await expect(subsede.locator('.course-card-locality')).toHaveText('— San José');
-  await expect(subsede.locator('.course-card-site')).toHaveText('Subsede San José');
+  await expect(subsede.locator('.course-card-site')).toHaveCount(0);
   const institution=page.locator('.home-institutions .institution-card-address').first();
   await expect(institution).not.toBeEmpty();await expect(institution.locator('[data-icon=location_on]')).toHaveCount(0);
  }
- // Every rendered course uses the locality and the actual site, not an address pin.
+ // Every rendered course uses the locality, without a separate institutional site row.
  await page.goto('/#/cursos?anio=todos');
  await expect(page.locator('.course-card-locality').first()).toBeVisible();
- await expect(page.locator('.course-card-site [data-icon=location_on]')).toHaveCount(0);
+ await expect(page.locator('.course-card-site')).toHaveCount(0);
 });
 
 test('Design 2 inputs use one continuous active stroke, neutral search glyphs and no map zoom underline',async({page,context})=>{

@@ -373,3 +373,7 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .card-address.has-distance{display:block}
 .card-address .institution-distance{display:inline-block;white-space:nowrap;overflow-wrap:normal;color:var(--retro-action);font-weight:600}
 .card-address.has-distance>span+span{margin-inline-start:6px}
+
+/* Site is institutional metadata, never part of the name or a course-card row. */
+.card-title-meta>.institution-site,.page-intro .institution-site{font-size:18px;line-height:24px;font-weight:400;color:var(--site-muted);overflow-wrap:anywhere;text-transform:none}
+.page-intro .institution-site{margin-top:var(--space-12)}
