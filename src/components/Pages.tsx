@@ -10,6 +10,7 @@ import youtubeLogo from "../assets/social-youtube.svg";
 import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
 import {NearControls,CourseNearFilter,useNear,useNearState} from "./Nearby";
+import {useDropdownGeometry} from "./useDropdownGeometry";
 import {Autocomplete} from "./Autocomplete";
 import {courseEntries,directoryEntries,courseSearch,courseAlternatives,directoryMatches} from "../data/searchIndex";
 import InstitutionMap from "./InstitutionMap";
@@ -210,6 +211,7 @@ function ContactList({contacts,compact=false}:{contacts:Contact[];compact?:boole
 function ContactSelector({contacts,secondary=false}:{contacts:Contact[];secondary?:boolean}){
  const compact=useCompactFilters(),[open,setOpen]=useState(false),id=useId();
  const anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);
+ const geometry=useDropdownGeometry(trigger,open&&!compact,6);
  const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
  useEffect(()=>{
   if(!open||compact)return;
@@ -221,7 +223,7 @@ function ContactSelector({contacts,secondary=false}:{contacts:Contact[];secondar
  const content=contacts.length?<ContactList contacts={contacts}/>:<p className="contact-empty">No hay canales de contacto publicados para esta institución.</p>;
  return <div ref={anchor} className="enrollment-contact-anchor" onBlur={e=>{if(!compact&&open&&e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close()}}>
   <button ref={trigger} className={"button enrollment-contact-button "+(secondary?"tertiary":"primary")+(open?" is-open":"")} type="button" aria-expanded={open} aria-controls={open&&!compact?id:undefined} aria-haspopup={compact?"dialog":undefined} onClick={()=>setOpen(v=>!v)} onKeyDown={e=>{if(!compact&&e.key==="ArrowDown"){e.preventDefault();if(!open)setOpen(true);requestAnimationFrame(()=>menu.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus())}}}><span>Contactar a la institución</span></button>
-  {open&&(compact?<FilterSheet title="Contactar a la institución" onClose={()=>close()} onApply={()=>close()} onClear={()=>{}} hideFooter><div className="enrollment-drawer-options">{content}</div></FilterSheet>:<div ref={menu} id={id} className="filter-menu contact-popover" role="region" aria-label="Contactar a la institución">{content}</div>)}
+  {open&&(compact?<FilterSheet title="Contactar a la institución" onClose={()=>close()} onApply={()=>close()} onClear={()=>{}} hideFooter><div className="enrollment-drawer-options">{content}</div></FilterSheet>:<div ref={menu} id={id} className={"filter-menu contact-popover viewport-dropdown"+(geometry.above?" opens-up":"")} style={{maxHeight:geometry.height}} role="region" aria-label="Contactar a la institución">{content}</div>)}
  </div>;
 }
 export function CoursePage({id}:{id:string}){

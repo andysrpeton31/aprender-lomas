@@ -1,7 +1,8 @@
-import {useEffect,useId,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {createPortal} from "react-dom";
 import {Button} from "./UI";
 import {iconMask,type MaterialIconName} from "./materialIcons";
+import {useDropdownGeometry} from "./useDropdownGeometry";
 import {normalizeSearch} from "../data/search";
 const ChoiceMark=({multi,checked}:{multi:boolean;checked:boolean})=>{
  const name:MaterialIconName=multi?(checked?"check_box":"check_box_outline_blank"):(checked?"radio_button_checked":"radio_button_unchecked");
@@ -33,15 +34,10 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,allow
 export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:boolean}){
  const {label,values,placeholder,inline=false,multi=false,compact=false}=props,[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]);
  const mobile=useCompactFilters(),id=useId(),anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
- const [geometry,setGeometry]=useState({above:false,height:360});
+ const geometry=useDropdownGeometry(trigger,open&&!mobile&&!inline,6);
  const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
  const previousMobile=useRef(mobile);
  useEffect(()=>{if(previousMobile.current!==mobile){setOpen(false);previousMobile.current=mobile}},[mobile]);
- useLayoutEffect(()=>{
-  if(!open||mobile||inline)return;
-  const measure=()=>{const r=trigger.current?.getBoundingClientRect();if(!r)return;const below=innerHeight-r.bottom-14,above=r.top-14;const flip=below<Math.min(360,above);setGeometry({above:flip,height:Math.max(140,Math.min(360,flip?above:below))})};
-  measure();window.addEventListener("resize",measure);return()=>window.removeEventListener("resize",measure);
- },[open,mobile,inline]);
  useEffect(()=>{
   if(!open||mobile||inline)return;
   const outside=(e:PointerEvent)=>{if(!anchor.current?.contains(e.target as Node))setOpen(false)};
@@ -59,7 +55,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
     <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} aria-expanded={open} onClick={begin}>
      <span>{triggerText}</span><FilterIcon name="chevron"/>
     </button>
-    {open&&!mobile&&<div id={id} className={"filter-menu"+(geometry.above?" opens-up":"")} style={{maxHeight:geometry.height}}>
+    {open&&!mobile&&<div id={id} className={"filter-menu viewport-dropdown"+(geometry.above?" opens-up":"")+(geometry.height<180?" compact-menu":"")} style={{maxHeight:geometry.height}}>
      <ChoiceList {...props} values={multi?draft:values} onChange={multi?setDraft:props.onChange} onDone={()=>close(true)}/>
      {multi&&<div className="filter-menu-actions"><Button onClick={apply}>Confirmar ({draft.length})</Button><Button variant="tertiary" onClick={()=>setDraft([])}>Limpiar</Button></div>}
     </div>}

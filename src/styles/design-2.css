@@ -356,3 +356,13 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .course-announcement::before{opacity:.0425;mask-image:none;mix-blend-mode:normal}
 :is(.course-section,.page-intro,.course-announcement,.hero,.help-hero)>:is(.container,.hero-content,.help-hero-inner){position:relative}
 @media(forced-colors:active){:is(.course-section,.page-intro,.course-announcement,.hero,.help-hero)::before{display:none}}
+
+/* Dropdowns grow into the available visual viewport, not a fixed maximum. */
+.viewport-dropdown{box-sizing:border-box;overscroll-behavior:contain}
+.autocomplete-panel.viewport-dropdown{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+.autocomplete-panel.viewport-dropdown.opens-up{top:auto;bottom:calc(100% + 8px)}
+.autocomplete-panel.viewport-dropdown .autocomplete-options{max-height:none;overflow:visible}
+.filter-menu.viewport-dropdown .choice-options{max-height:none}
+.filter-menu.viewport-dropdown.compact-menu{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+.filter-menu.viewport-dropdown.compact-menu .filter-choices{flex:none}
+.filter-menu.viewport-dropdown.compact-menu .choice-options{overflow:visible}
