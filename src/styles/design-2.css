@@ -366,3 +366,10 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .filter-menu.viewport-dropdown.compact-menu{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
 .filter-menu.viewport-dropdown.compact-menu .filter-choices{flex:none}
 .filter-menu.viewport-dropdown.compact-menu .choice-options{overflow:visible}
+
+/* Active filter values stay dark but have a visibly stronger type weight. */
+.filter-trigger.has-value>span:first-child,.mobile-more-filters.filter-mobile-active>span:first-child{font-weight:700}
+/* Address + distance share the same line when possible and wrap naturally on narrow cards. */
+.card-address.has-distance{display:block}
+.card-address .institution-distance{display:inline-block;white-space:nowrap;overflow-wrap:normal;color:var(--retro-action);font-weight:600}
+.card-address.has-distance>span+span{margin-inline-start:6px}

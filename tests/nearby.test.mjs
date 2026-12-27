@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
-import {distanceKm,nearbyLocations,siteDistances,courseDistances,radiusOptions} from "../src/data/nearby.ts";
+import {distanceKm,formatDistance,nearbyLocations,siteDistances,courseDistances,radiusOptions} from "../src/data/nearby.ts";
 import {normalizeModality} from "../src/data/courseFacts.ts";
 const root=new URL("../src/data/",import.meta.url);
 const data=JSON.parse(readFileSync(new URL("catalog.json",root),"utf8"));
@@ -26,4 +26,14 @@ test("nearby course sets grow with radius; only source-linked nonvirtual courses
   previous=courses;
  }
  assert.ok(previous.size>0&&previous.size<=414);
+});
+
+test("proximity distance uses metres below one kilometre and local decimal kilometres",()=>{
+ assert.equal(formatDistance(0),"a 0 m");
+ assert.equal(formatDistance(.004),"a menos de 10 m");
+ assert.equal(formatDistance(.598),"a 600 m");
+ assert.equal(formatDistance(.996),"a 1 km");
+ assert.equal(formatDistance(1),"a 1 km");
+ assert.equal(formatDistance(2.23),"a 2,2 km");
+ assert.equal(formatDistance(5),"a 5 km");
 });

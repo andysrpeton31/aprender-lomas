@@ -147,18 +147,18 @@ test('course detail collapses long description, structures requirements and keep
 test('desktop custom multi-select combines filters and exposes removable active chips',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/#/cursos?anio=todos');
- const area=page.getByRole('button',{name:'Área temática',exact:true});await area.click();
+ const area=page.getByRole('button',{name:'Área temática',exact:true});await expect(area.locator('span').first()).toHaveCSS('font-weight','400');await area.click();
  await expect(page.locator('.filter-menu')).toBeVisible();await expect(page.locator('.filter-sheet-layer')).toHaveCount(0);
  const tb=await area.boundingBox(),mb=await page.locator('.filter-menu').boundingBox();expect(mb!.x).toBeCloseTo(tb!.x,0);expect(mb!.width).toBeCloseTo(tb!.width,0);
  await page.keyboard.press('Escape');await expect(page.locator('.filter-menu')).toHaveCount(0);await expect(area).toBeFocused();await area.click();
  await page.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
  await page.getByRole('checkbox',{name:'Informática',exact:true}).check();
- await page.getByRole('button',{name:'Confirmar (2)',exact:true}).click();await expect(area).toContainText('2 seleccionadas');
+ await page.getByRole('button',{name:'Confirmar (2)',exact:true}).click();await expect(area).toContainText('2 seleccionadas');await expect(area.locator('span').first()).toHaveCSS('font-weight','700');
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toBeVisible();
  await page.getByRole('button',{name:'Localidad',exact:true}).click();
  await page.getByRole('radio',{name:'Banfield',exact:true}).click();
- await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
+ await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');await expect(page.getByRole('button',{name:'Localidad',exact:true}).locator('span').first()).toHaveCSS('font-weight','700');
  await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
  await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
@@ -963,10 +963,11 @@ for(const width of [320,390,768]){
   await locality.click();const single=page.getByRole('dialog',{name:'Localidad'});
   await single.getByRole('radio',{name:'Banfield',exact:true}).check();
   await single.getByRole('button',{name:'Confirmar',exact:true}).click();await expect(single).toHaveCount(0);
-  await expect(locality).toHaveText('Banfield');await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
+  await expect(locality).toHaveText('Banfield');await expect(locality.locator('span').first()).toHaveCSS('font-weight','700');await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
   await more.click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
   for(const name of ['Área temática','Localidad','Modalidad','Institución','Tipo de formación','Año','Carga horaria'])await expect(drawer.getByRole('button',{name,exact:true})).toBeVisible();
   await expect(drawer.getByRole('switch',{name:'Cerca mío'})).toBeVisible();
+  await expect(drawer.getByRole('button',{name:'Localidad',exact:true}).locator('span').first()).toHaveCSS('font-weight','700');
   await drawer.getByRole('button',{name:'Localidad',exact:true}).click();
   await expect(drawer.getByRole('radio',{name:'Banfield',exact:true})).toBeChecked();
   await drawer.getByRole('radio',{name:'Temperley',exact:true}).check();

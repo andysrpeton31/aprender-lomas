@@ -9,6 +9,7 @@ import facebookLogo from "../assets/social-facebook.svg";
 import youtubeLogo from "../assets/social-youtube.svg";
 import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
+import {formatDistance} from "../data/nearby";
 import {NearControls,CourseNearFilter,useNear,useNearState} from "./Nearby";
 import {useDropdownGeometry} from "./useDropdownGeometry";
 import {Autocomplete} from "./Autocomplete";
@@ -28,8 +29,8 @@ import {emptyFilters,filterCount,matchesFilters,durationRanges,type CourseFilter
 
 const editionGroups=groupCourseEditions(data.courses);
 const courseCount=(n:number)=>n+" "+(n===1?"curso":"cursos");
-function CardAddress({address,className=""}:{address:string;className?:string}){
- return <p className={"card-address "+className}><span>{address}</span></p>;
+function CardAddress({address,className="",distance}:{address?:string;className?:string;distance?:number}){
+ return <p className={"card-address "+className+(distance!==undefined?" has-distance":"")}>{address&&<span>{address}</span>}{distance!==undefined&&<>{address&&" "}<span className="institution-distance" title="Distancia aproximada en línea recta desde tu ubicación" aria-label={formatDistance(distance)+" de tu ubicación, en línea recta"}>{formatDistance(distance)}</span></>}</p>;
 }
 function institutionCardInfo(i:Institution){
  const detail=details.institutions[i.url],locations=data.locations.filter(l=>l.url===i.url);
@@ -41,9 +42,9 @@ function institutionCardInfo(i:Institution){
  const chips=[locality&&(!address||!norm(address).includes(norm(locality)))?locality:null,courses.length?courseCount(courses.length):null,areas?areas+" "+(areas===1?"área temática":"áreas temáticas"):null].filter((v):v is string=>!!v);
  return {address,chips};
 }
-function InstitutionCardMeta({institution,title}:{institution:Institution;title:ReactNode}){
+function InstitutionCardMeta({institution,title,distance}:{institution:Institution;title:ReactNode;distance?:number}){
  const {address,chips}=institutionCardInfo(institution);
- return <><div className="card-title-meta">{title}{address&&<CardAddress address={address} className="institution-card-address"/>}</div>{chips.length>0&&<div className="institution-card-chips">{chips.map(chip=><span className="course-attribute-chip" key={chip}>{chip}</span>)}</div>}</>;
+ return <><div className="card-title-meta">{title}{(address||distance!==undefined)&&<CardAddress address={address} className="institution-card-address" distance={distance}/>}</div>{chips.length>0&&<div className="institution-card-chips">{chips.map(chip=><span className="course-attribute-chip" key={chip}>{chip}</span>)}</div>}</>;
 }
 export function CourseCard({course}:{course:Course}){
  const detail=details.courses[course.url],facts=courseFacts(detail);
@@ -77,9 +78,9 @@ export function InstitutionCard({institution:i,compact=false}:{institution:Insti
 export function SectionHeading({title,description,href,action}:{title:string;description?:string;href:string;action:string}){
  return <div className="section-head section-head-with-action"><div className="section-heading-row"><h2>{title}</h2><a className="section-link" href={href}>{action}</a></div>{description&&<p>{description}</p>}</div>;
 }
-function DirectoryInstitutionCard({institution:i,selected,onMap}:{institution:Institution;selected:boolean;onMap?:()=>void}){
+function DirectoryInstitutionCard({institution:i,selected,onMap,distance}:{institution:Institution;selected:boolean;onMap?:()=>void;distance?:number}){
  const name=editorialName(i.name);
- return <div className="directory-entry-surface"><InstitutionPhoto institutionUrl={i.url}/><div className="directory-card-copy"><InstitutionCardMeta institution={i} title={<h3>{name}</h3>}/><div className="directory-card-actions"><a className="institution-card-link text-link" href={institutionRoute(i)} aria-label={"Ver institución: "+name}>Ver institución</a>{onMap&&<button type="button" className="directory-map-button" aria-pressed={selected} onClick={onMap}>Ver en el mapa</button>}</div></div></div>;
+ return <div className="directory-entry-surface"><InstitutionPhoto institutionUrl={i.url}/><div className="directory-card-copy"><InstitutionCardMeta institution={i} title={<h3>{name}</h3>} distance={distance}/><div className="directory-card-actions"><a className="institution-card-link text-link" href={institutionRoute(i)} aria-label={"Ver institución: "+name}>Ver institución</a>{onMap&&<button type="button" className="directory-map-button" aria-pressed={selected} onClick={onMap}>Ver en el mapa</button>}</div></div></div>;
 }
 export function PageTitle({crumbs,title,description,eyebrow}:{crumbs?:{label:string;href:string}[];title:string;description?:string;eyebrow?:string}){
  return <section className="page-intro"><div className="container"><nav className="breadcrumbs" aria-label="Ruta de navegación"><a href="#/">Inicio</a>{crumbs?.map(c=><span key={c.href}><Icon name="chevron_right"/><a href={c.href} title={c.label}>{c.label}</a></span>)}<span><Icon name="chevron_right"/><span aria-current="page" title={title}>{title}</span></span></nav><h1>{title}</h1>{eyebrow&&<p className="category-label">{eyebrow}</p>}{description&&<p className="intro-description">{description}</p>}</div></section>;
@@ -275,7 +276,7 @@ export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
  <p className="directory-count" aria-live="polite">{filtered.length} {filtered.length===1?"registro encontrado":"registros encontrados"}</p>
  <div className="directory-split">
  <div className="directory-results" ref={list} aria-label="Listado de instituciones" tabIndex={0}>
- {shown.map(i=><div key={i.url} data-institution={i.url} className={"directory-entry"+(selected===i.url?" is-selected":"")}><DirectoryInstitutionCard institution={i} selected={selected===i.url} onMap={locations.some(l=>l.url===i.url)?()=>{selectLocation(i.url);if(compact)document.getElementById("directory-map")?.scrollIntoView({block:"center"})}:undefined}/></div>)}
+ {shown.map(i=><div key={i.url} data-institution={i.url} className={"directory-entry"+(selected===i.url?" is-selected":"")}><DirectoryInstitutionCard institution={i} distance={near.area?near.siteDistances.get(i.url):undefined} selected={selected===i.url} onMap={locations.some(l=>l.url===i.url)?()=>{selectLocation(i.url);if(compact)document.getElementById("directory-map")?.scrollIntoView({block:"center"})}:undefined}/></div>)}
  {!filtered.length&&<Empty title="No encontramos instituciones" description="Probá otro nombre o localidad."/>}
  </div>
  <div className="directory-map" id="directory-map"><InstitutionMap locations={locations} selectedUrl={selected} selectionVersion={selectionVersion} onSelect={selectLocation} nearArea={near.area}/></div>

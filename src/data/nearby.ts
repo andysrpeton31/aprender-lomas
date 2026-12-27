@@ -10,6 +10,13 @@ export function distanceKm(a:GeoPoint,b:GeoPoint){
  const h=Math.sin(lat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(lng/2)**2;
  return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
 }
+/** Compact localised label for the same straight-line distance used by the proximity filter. */
+export function formatDistance(km:number){
+ const metres=Math.round(km*100)*10;
+ if(km>0&&km<.01)return "a menos de 10 m";
+ if(metres<1000)return "a "+metres.toLocaleString("es-AR")+" m";
+ return "a "+km.toLocaleString("es-AR",{maximumFractionDigits:1})+" km";
+}
 export function nearbyLocations(locations:Location[],area:NearArea){
  return validPoint(area)?locations.filter(l=>!!l.url&&validPoint(l)&&distanceKm(area,l)<=area.radiusKm).sort((a,b)=>distanceKm(area,a)-distanceKm(area,b)):[];
 }
