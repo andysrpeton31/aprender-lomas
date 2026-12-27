@@ -34,7 +34,7 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,allow
 export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:boolean}){
  const {label,values,placeholder,inline=false,multi=false,compact=false}=props,[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]);
  const mobile=useCompactFilters(),id=useId(),anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
- const geometry=useDropdownGeometry(trigger,open&&!mobile&&!inline,6);
+ const geometry=useDropdownGeometry(trigger,open&&!mobile&&!inline,6,360);
  const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
  const previousMobile=useRef(mobile);
  useEffect(()=>{if(previousMobile.current!==mobile){setOpen(false);previousMobile.current=mobile}},[mobile]);

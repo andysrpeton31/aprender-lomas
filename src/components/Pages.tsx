@@ -210,7 +210,7 @@ function ContactList({contacts,compact=false}:{contacts:Contact[];compact?:boole
 function ContactSelector({contacts,secondary=false}:{contacts:Contact[];secondary?:boolean}){
  const compact=useCompactFilters(),[open,setOpen]=useState(false),id=useId();
  const anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);
- const geometry=useDropdownGeometry(trigger,open&&!compact,6);
+ const geometry=useDropdownGeometry(trigger,open&&!compact,6,340);
  const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
  useEffect(()=>{
   if(!open||compact)return;
