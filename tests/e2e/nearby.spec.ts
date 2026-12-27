@@ -133,11 +133,12 @@ for(const width of [1440,390,320]){
   await expect(page.locator('.institution-distance')).toHaveCount(0);
   const [searchBox,localityBox,nearBox]=await Promise.all([directory.getByRole('combobox',{name:'Buscar institución'}).boundingBox(),directory.getByRole('button',{name:'Localidad',exact:true}).boundingBox(),directoryToggle.boundingBox()]);
   if(width>850){expect(nearBox!.x).toBeGreaterThan(localityBox!.x);expect(localityBox!.x).toBeGreaterThan(searchBox!.x)}
-  else{expect(nearBox!.y).toBeGreaterThan(localityBox!.y);expect(localityBox!.y).toBeGreaterThan(searchBox!.y)}
+  else{expect(nearBox!.y).toBeCloseTo(localityBox!.y,0);expect(nearBox!.x).toBeGreaterThan(localityBox!.x);expect(localityBox!.y).toBeGreaterThan(searchBox!.y);expect((await directory.locator('.search-control').boundingBox())!.width).toBeCloseTo(nearBox!.x+nearBox!.width-localityBox!.x,0)}
   await directoryToggle.click();
   await expect(page.locator('.directory-count')).toHaveText(expected(5).sites.size+' registros encontrados');
   await expect(directory.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
   await expect(directoryToggle).toHaveText('Cerca mío · 5 km');
+  expect(await directoryToggle.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
   const directoryRows=page.locator('.directory-entry');
   const expectedSites=expected(5).sites;
   const displayed=await directoryRows.evaluateAll(rows=>rows.map(row=>({url:(row as HTMLElement).dataset.institution,text:row.querySelector('.institution-distance')?.textContent})));

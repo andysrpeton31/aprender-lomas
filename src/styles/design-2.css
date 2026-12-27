@@ -3,7 +3,7 @@
    datos y navegación de Aprender Lomas. Tokens propios de esta variante. */
 :root {
   /* Identidad: azul marino institucional, azul de acción, celeste secundario
-     y superficies crema. El color auxiliar no clasifica tarjetas. */
+     y superficies crema. Las entidades solo tiñen el papel de fondo. */
   --retro-primary:#0b2850; --retro-action:#1768d4; --retro-secondary:#96cced;
   --blue-50:#f0f8ff;--blue-100:#e0f0fc;--blue-200:#c2e2f7;--blue-300:#96cced;--blue-400:#60b0e0;--blue-500:#3292ce;--blue-600:#1976b4;--blue-700:#155c91;--blue-800:#17486e;--blue-900:#123450;--blue-950:#0b2238;
   --retro-paper:#ffffff; --retro-white:#ffffff; --retro-card:#fffcf1;
@@ -366,6 +366,31 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .filter-menu.viewport-dropdown.compact-menu{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
 .filter-menu.viewport-dropdown.compact-menu .filter-choices{flex:none}
 .filter-menu.viewport-dropdown.compact-menu .choice-options{overflow:visible}
+
+/* Entity paper colors: preserve neutral cards, text, actions, grid size and grain. */
+:is(.page-intro,.course-section)[data-entity="courses"]{--entity-paper-start:var(--blue-50);--entity-paper-end:var(--blue-100);--entity-grid:var(--paper-grid-light)}
+:is(.page-intro,.course-section)[data-entity="institutions"]{--entity-paper-start:#f5f0ff;--entity-paper-end:#eae0fa;--entity-grid:rgb(118 93 204 / .11)}
+:is(.page-intro,.course-section)[data-entity="localities"]{--entity-paper-start:#edf8f2;--entity-paper-end:#dcefe4;--entity-grid:rgb(67 142 109 / .11)}
+:is(.page-intro,.course-section)[data-entity="areas"]{--entity-paper-start:#fff1f5;--entity-paper-end:#f6dde8;--entity-grid:rgb(175 91 132 / .11)}
+:is(.page-intro,.course-section)[data-entity]{--gradient-surface:linear-gradient(135deg,var(--entity-paper-start),var(--entity-paper-end));--paper-grid-ink:var(--entity-grid);background-color:var(--entity-paper-start)}
+
+/* Compact directory: search on row one, locality and proximity on row two. */
+@media(max-width:850px){
+ .directory-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 12px;align-items:start}
+ .directory-filters>.field{grid-column:1/-1;min-width:0}
+ .directory-filters>.directory-near-control{margin-top:24px}
+}
+@media(max-width:480px){
+ .directory-filters{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:8px}
+ .directory-filters .filter-trigger:not(.filter-control.inline .filter-trigger){padding-inline:8px;font-size:14px;gap:4px}
+ .directory-filters .near-toggle{padding-inline:8px;gap:4px;font-size:14px}
+ .directory-filters .near-toggle>.svg-icon{display:none}
+}
+@media(max-width:360px){
+ .directory-filters .near-toggle{font-size:12px;padding-inline:6px}
+ .directory-filters .near-switch-track{width:32px}
+ .directory-filters .near-toggle[aria-checked=true] .near-switch-track>span{transform:translateX(12px)}
+}
 
 /* Active filter values stay dark but have a visibly stronger type weight. */
 .filter-trigger.has-value>span:first-child,.mobile-more-filters.filter-mobile-active>span:first-child{font-weight:700}
