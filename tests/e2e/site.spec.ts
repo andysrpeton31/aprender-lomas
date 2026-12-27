@@ -273,7 +273,7 @@ test('directory split, selection, popup and single locality filter',async({page}
  await expect(page.locator('.directory-results .directory-entry')).toHaveCount(70);
  const left=await page.locator('.directory-results').boundingBox(),right=await page.locator('.directory-map').boundingBox();expect(Math.abs(left!.width-right!.width)).toBeLessThan(2);expect(Math.abs(right!.x-left!.x-left!.width-24)).toBeLessThanOrEqual(1);
  await expect(page.locator('.directory-split')).toHaveCSS('border-top-width','0px');
- await expect(page.locator('.directory-map')).toHaveCSS('border-radius','22px');
+ await expect(page.locator('.directory-map')).toHaveCSS('border-radius','16px');
  await expect(page.locator('.directory-map-heading')).toHaveCount(0);
  expect(await page.locator('.directory-results').evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
  await expect(page.locator('.directory-filters .search-control [data-icon=search]')).toBeVisible();
@@ -456,7 +456,7 @@ test('catalogue A places search and chips above filters and results',async({page
   await expect(search.getByRole('button',{name:'Buscar',exact:true})).toHaveCount(0);
   await expect(search).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(search.locator('.search-control')).toHaveCSS('height','52px');
-  await expect(search.locator('.search-control')).toHaveCSS('border-radius','10px');
+  await expect(search.locator('.search-control')).toHaveCSS('border-radius','8px');
   await expect(search.getByRole('button',{name:'Limpiar búsqueda'})).toBeVisible();
   await expect(chipRow.getByRole('button',{name:'Quitar búsqueda FRJ'})).toHaveText('"FRJ"');
   const [a,b,c,d]=await Promise.all([page.locator('.catalogue-search-row').boundingBox(),chipRow.boundingBox(),layout.boundingBox(),count.boundingBox()]);
@@ -566,7 +566,7 @@ test('shared card hover, spacing and links across home, courses, areas and resou
   await expect(action).toHaveCSS('border-top-width','0px');
   await link.hover();
   await expect(link).toHaveCSS('background-color','rgb(250, 243, 218)');
-  await expect(link).toHaveCSS('border-radius','24px');
+  await expect(link).toHaveCSS('border-radius','16px');
   await expect(link).toHaveCSS('text-align','left');
   const heading=link.locator('h3'),cta=link.locator('.course-link,.text-link');
   await expect(heading).toHaveCSS('text-align','left');
@@ -640,7 +640,7 @@ test('section links follow the heading and home institutions slide without a map
  for(const name of ['Ver instituciones','Mapa de instituciones']){
   const link=actions.getByRole('link',{name,exact:true});
   await expect(link).toHaveCSS('height','32px');
-  await expect(link).toHaveCSS('border-radius','12px');
+  await expect(link).toHaveCSS('border-radius','8px');
   await expect(link.locator('.material-symbols-outlined')).toBeVisible();
  }
  expect(await track.evaluate(el=>el.scrollWidth>el.clientWidth)).toBeTruthy();
@@ -846,7 +846,7 @@ test('home hero, stats, sede metadata and photo banner adapt to desktop and mobi
 test('institution contact chips have neutral labels and uncolored non-social icons',async({page})=>{
  await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
  const side=page.locator('.side-card');
- await expect(side).toHaveCSS('border-radius','36px');
+ await expect(side).toHaveCSS('border-radius','16px');
  await expect(side.locator('.category-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.address-label')).toHaveCSS('text-transform','uppercase');
  await expect(side.locator('.contact-action').first()).toHaveCSS('box-shadow','none');
@@ -1165,7 +1165,7 @@ test('design 2: blue actions, cream editorial cards and concentric segment at de
   expect(radii[0]).toBe(radii[1]);
   const card=page.locator('.course-card .card-surface').first();
   await expect(card).toHaveCSS('background-color','rgb(255, 252, 241)');
-  await expect(card).toHaveCSS('border-radius','24px');
+  await expect(card).toHaveCSS('border-radius','16px');
   await expect(card).toHaveCSS('padding-top','24px');await expect(card).toHaveCSS('padding-bottom','24px');
   await expect(card).toHaveCSS('padding-inline-start',width<=720?'16px':'24px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
@@ -1208,17 +1208,20 @@ test('Design 2 cards keep 24px vertical clearance and consistent corners across 
   const side=width<=720?16:24;
   for(const selector of ['.stat','.course-card .card-surface','.area-card .card-surface','.institution-card .card-surface']){
    const card=page.locator(selector).first();
-   await expect(card).toHaveCSS('border-radius','24px');
+   await expect(card).toHaveCSS('border-radius','16px');
    await expect(card).toHaveCSS('padding-top','24px');await expect(card).toHaveCSS('padding-bottom','24px');
    await expect(card).toHaveCSS('padding-left',side+'px');await expect(card).toHaveCSS('padding-right',side+'px');
    const cta=card.locator('.course-link,.text-link,a').last();
    const [a,b]=await Promise.all([cta.boundingBox(),card.boundingBox()]);
    expect(b!.y+b!.height-(a!.y+a!.height)).toBeGreaterThanOrEqual(23);
   }
-  await expect(page.locator('.hero')).toHaveCSS('border-radius','24px');
+  await expect(page.locator('.hero')).toHaveCSS('border-radius','16px');
+  await expect(page.locator('.hero-search')).toHaveCSS('border-radius','8px');
+  await expect(page.locator('.area-card-icon').first()).toHaveCSS('border-radius','8px');
+  await expect(page.locator('.institution-photo img').first()).toHaveCSS('border-radius','8px');
   await page.goto('/#/instituciones');
   const directory=page.locator('.directory-entry-surface').first();
-  await expect(directory).toHaveCSS('border-radius','24px');
+  await expect(directory).toHaveCSS('border-radius','16px');
   await expect(directory).toHaveCSS('padding-top','24px');await expect(directory).toHaveCSS('padding-bottom','24px');
   await expect(directory).toHaveCSS('padding-left',side+'px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
@@ -1320,7 +1323,12 @@ test('Design 2 dropdown footer, navigation hover and independent map text action
  }
  await page.setViewportSize({width:1440,height:1000});await page.goto('/#/cursos');
  await page.locator('.filter-sidebar').getByRole('button',{name:'Área temática',exact:true}).click();
+ const menu=page.locator('.filter-menu');
+ await expect(menu).toHaveCSS('border-radius','16px');
+ await expect(menu.getByRole('searchbox')).toHaveCSS('border-radius','8px');
+ expect(await menu.evaluate(el=>{const outer=getComputedStyle(el),inner=getComputedStyle(el.querySelector('.filter-option-search')!);return parseFloat(outer.borderTopLeftRadius)===parseFloat(inner.borderTopLeftRadius)+parseFloat(outer.paddingTop)+parseFloat(outer.borderTopWidth)})).toBe(true);
  const footer=page.locator('.filter-menu-actions');
+ await expect(footer.getByRole('button',{name:'Confirmar (0)'})).toHaveCSS('border-radius','8px');
  for(const side of ['left','right','bottom'])await expect(footer).toHaveCSS('padding-'+side,'6px');
  await expect(footer).toHaveCSS('padding-top','12px');
  await expect(footer.getByRole('button',{name:'Confirmar (0)'})).toBeVisible();
