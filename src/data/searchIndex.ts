@@ -2,6 +2,7 @@ import {data,details,localityCourses} from "./content";
 import {catalog,courseRoute,institutionRoute} from "../routes";
 import {isSearchReady,normalizeSearch,searchScore,suggest,type SearchEntry} from "./search";
 import {displayCourseName} from "./courseEditions";
+import {institutionIdentity} from "./institutionIdentity";
 import type {Course} from "./types";
 
 const categoryEntries:SearchEntry[]=data.categories.map(c=>({id:"category:"+c.name,kind:"category",title:c.name,href:catalog({area:c.name,anio:"todos"})}));
@@ -9,7 +10,8 @@ const localityEntries:SearchEntry[]=Object.keys(localityCourses).map(name=>({id:
 const institutionEntries:SearchEntry[]=data.institutions.map(i=>{
  const loc=data.locations.find(l=>l.url===i.url);
  const d=details.institutions[i.url];
- return {id:"institution:"+i.url,kind:"institution",title:i.name,subtitle:loc?.locality||d?.subtitle,href:institutionRoute(i),aliases:[d?.name||"",loc?.name||"",loc?.address||""]};
+ const identity=institutionIdentity(i,d,data.locations);
+ return {id:"institution:"+i.url,kind:"institution",title:identity.name+(identity.site?" — "+identity.site.toLocaleUpperCase("es-AR"):""),subtitle:loc?.locality||d?.subtitle,href:institutionRoute(i),aliases:[i.name,d?.name||"",loc?.name||"",loc?.address||""]};
 });
 export const courseEntries:SearchEntry[]=data.courses.map(c=>({id:"course:"+c.id,kind:"course",title:displayCourseName(c.name),subtitle:c.institution,aliases:[c.name],href:courseRoute(c)}));
 export const directoryEntries=[...localityEntries,...institutionEntries];
