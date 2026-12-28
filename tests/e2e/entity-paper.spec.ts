@@ -16,7 +16,7 @@ test('entity paper colors preserve the same texture and cream cards across respo
    await expect(intro).toHaveCSS('background-color',start);
    await expect(intro).toHaveCSS('background-image',new RegExp(end.replace(/[()]/g,'\\$&')));
    await expect(intro).toHaveCSS('background-size','24px 24px, 24px 24px, 100% 100%');
-   expect(await intro.evaluate(el=>getComputedStyle(el,'::before').opacity)).toBe('0.085');
+   expect(await intro.evaluate(el=>getComputedStyle(el,'::before').filter)).toBe('none');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
   await page.goto('/#/instituciones');
@@ -32,5 +32,23 @@ test('entity paper colors preserve the same texture and cream cards across respo
   await page.goto('/#/cursos?localidad=Banfield&anio=todos');
   await expect(page.locator('.page-intro')).toHaveAttribute('data-entity','localities');
   await expect(page.locator('.site-footer')).toHaveCSS('background-image','none');
+ }
+});
+
+test('internal breadcrumbs and title baselines align across sections with no paper grain',async({page})=>{
+ for(const width of [1440,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  let reference:number[]|undefined;
+  for(const route of ['cursos','instituciones','areas','localidades','preguntas']){
+   await page.goto('/#/'+route);
+   const intro=page.locator('.page-intro,.help-hero');
+   const crumb=intro.locator('.breadcrumbs'),title=intro.getByRole('heading',{level:1});
+   await expect(crumb).toHaveCSS('font-size','16px');
+   await expect(crumb).toHaveCSS('line-height','24px');
+   const geometry=await intro.evaluate(el=>{const c=el.querySelector('.breadcrumbs')!.getBoundingClientRect(),h=el.querySelector('h1')!.getBoundingClientRect();return [c.x,c.y,c.height,h.x,h.y,parseFloat(getComputedStyle(el.querySelector('h1')!).fontSize)]});
+   if(reference)for(let i=0;i<geometry.length;i++)expect(geometry[i]).toBeCloseTo(reference[i],0);else reference=geometry;
+   expect(await intro.evaluate(el=>getComputedStyle(el,'::before').filter)).toBe('none');
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
  }
 });

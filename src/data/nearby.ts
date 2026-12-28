@@ -20,6 +20,13 @@ export function formatDistance(km:number){
 export function nearbyLocations(locations:Location[],area:NearArea){
  return validPoint(area)?locations.filter(l=>!!l.url&&validPoint(l)&&distanceKm(area,l)<=area.radiusKm).sort((a,b)=>distanceKm(area,a)-distanceKm(area,b)):[];
 }
+/** All known site distances, without imposing a radius or discarding distant institutions. */
+export function allSiteDistances(locations:Location[],point:GeoPoint){
+ const distances=new Map<string,number>();
+ if(!validPoint(point))return distances;
+ for(const l of locations){if(!l.url||!validPoint(l))continue;const d=distanceKm(point,l);distances.set(l.url,Math.min(distances.get(l.url)??Infinity,d))}
+ return distances;
+}
 export function siteDistances(locations:Location[],area:NearArea){
  const distances=new Map<string,number>();
  for(const l of nearbyLocations(locations,area)){const d=distanceKm(area,l);distances.set(l.url!,Math.min(distances.get(l.url!)??Infinity,d))}

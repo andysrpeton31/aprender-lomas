@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
-import {distanceKm,formatDistance,nearbyLocations,siteDistances,courseDistances,radiusOptions} from "../src/data/nearby.ts";
+import {distanceKm,formatDistance,nearbyLocations,siteDistances,allSiteDistances,courseDistances,radiusOptions} from "../src/data/nearby.ts";
 import {normalizeModality} from "../src/data/courseFacts.ts";
 const root=new URL("../src/data/",import.meta.url);
 const data=JSON.parse(readFileSync(new URL("catalog.json",root),"utf8"));
@@ -36,4 +36,12 @@ test("proximity distance uses metres below one kilometre and local decimal kilom
  assert.equal(formatDistance(1),"a 1 km");
  assert.equal(formatDistance(2.23),"a 2,2 km");
  assert.equal(formatDistance(5),"a 5 km");
+});
+
+test("institution proximity uses every valid site without a radius",()=>{
+ const all=allSiteDistances(data.locations,point),within=siteDistances(data.locations,{...point,radiusKm:5});
+ assert.ok(all.size>within.size);
+ for(const [url,km] of within)assert.equal(all.get(url),km);
+ assert.equal(allSiteDistances(data.locations,{lat:NaN,lng:0}).size,0);
+ assert.equal(allSiteDistances([{...point,url:undefined}],point).size,0);
 });

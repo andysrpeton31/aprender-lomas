@@ -17,10 +17,10 @@ export function FAQPage(){
  return <>
   <section className="help-hero"><div className="container help-hero-inner">
    <nav className="breadcrumbs" aria-label="Ruta de navegación"><a href="#/">Inicio</a><span><Icon name="chevron_right"/><span aria-current="page">Preguntas frecuentes</span></span></nav>
-   <h1>¿En qué podemos ayudarte?</h1><p>Encontrá respuestas para empezar a aprender, inscribirte y conocer las propuestas de formación.</p>
-   <div className="help-search" role="search" aria-label="Buscar preguntas frecuentes"><Icon name="search"/><input ref={input} type="search" aria-label="¿Qué necesitás saber?" placeholder="¿Qué necesitás saber?" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button type="button" className="help-clear" aria-label="Limpiar búsqueda" onClick={()=>{setQuery("");input.current?.focus()}}><Icon name="close"/></button>}</div>
+   <h1>¿En qué podemos ayudarte?</h1><p className="intro-description">Encontrá respuestas para empezar a aprender, inscribirte y conocer las propuestas de formación.</p>
   </div></section>
   <div className="container section help-page">
+   <div className="help-search" role="search" aria-label="Buscar preguntas frecuentes"><Icon name="search"/><input ref={input} type="search" aria-label="¿Qué necesitás saber?" placeholder="¿Qué necesitás saber?" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button type="button" className="help-clear" aria-label="Limpiar búsqueda" onClick={()=>{setQuery("");input.current?.focus()}}><Icon name="close"/></button>}</div>
    <div className="help-categories" role="group" aria-label="Temas de ayuda">{faqGroups.map(g=><button type="button" key={g.id} className="help-category" data-tone={g.tone} aria-pressed={group===g.id} onClick={()=>setGroup(group===g.id?"all":g.id)}><span className="help-category-icon"><Icon name={g.icon}/></span><strong>{g.label}</strong><span className="help-category-description">{g.description}</span></button>)}</div>
    <section className="help-results" aria-labelledby="help-results-heading">
     <div className="help-results-heading"><h2 id="help-results-heading">{selected?.label||"Preguntas frecuentes"}</h2>{group!=="all"&&<Button variant="tertiary" onClick={()=>setGroup("all")}>Ver todas</Button>}</div>

@@ -10,9 +10,9 @@ import {iconMask,materialIcons} from "./materialIcons";
 import type {Location,Course} from "../data/types";
 import {fromSource,courseRoute} from "../routes";
 
-import type {NearArea} from "../data/nearby";
-type Props={nearArea?:NearArea|null;locations:Location[];preview?:boolean;selectedUrl?:string;selectionVersion?:number;onSelect?:(url:string)=>void;coursesByLocation?:ReadonlyMap<string,readonly Course[]>};
-export default function InstitutionMap({locations,preview=false,selectedUrl,selectionVersion,onSelect,coursesByLocation,nearArea}:Props){
+import type {NearArea,GeoPoint} from "../data/nearby";
+type Props={nearArea?:NearArea|null;nearPoint?:GeoPoint|null;locations:Location[];preview?:boolean;selectedUrl?:string;selectionVersion?:number;onSelect?:(url:string)=>void;coursesByLocation?:ReadonlyMap<string,readonly Course[]>};
+export default function InstitutionMap({locations,preview=false,selectedUrl,selectionVersion,onSelect,coursesByLocation,nearArea,nearPoint}:Props){
  const ref=useRef<HTMLDivElement>(null);
  const live=useRef<{map:L.Map;markers:Map<string,L.Marker>;cluster:L.MarkerClusterGroup|null}|null>(null);
  const nearView=useRef<{lat:number;lng:number}|null>(null);
@@ -138,6 +138,12 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    map.on("moveend zoomend",rememberMap);
    return ()=>{map.off("moveend zoomend",rememberMap);group.remove()};
  },[locations,preview,coursesByLocation,nearArea]);
+ // The institutional directory ranks the full list and shows the reference point, not a radius.
+ useEffect(()=>{
+  if(!live.current||!nearPoint||preview)return;
+  const point=L.circleMarker([nearPoint.lat,nearPoint.lng],{radius:7,color:"#fff",weight:2,fillColor:"#1768d4",fillOpacity:1,className:"near-reference-point",interactive:false}).addTo(live.current.map);
+  return ()=>{point.remove()};
+ },[nearPoint,preview]);
  // Radius changes only resize the existing SVG circle, never the viewport.
  useEffect(()=>{
    if(!live.current)return;

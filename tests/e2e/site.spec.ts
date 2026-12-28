@@ -1358,11 +1358,10 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
     await expect(surface).toHaveCSS('background-repeat','repeat, repeat, no-repeat');
    }
    const noise=await surface.evaluate(el=>{const style=getComputedStyle(el,'::before');return {filter:style.filter,opacity:Number(style.opacity),pointerEvents:style.pointerEvents}});
-   expect(noise.filter).toContain('#paper-noise');expect(noise.opacity).toBeGreaterThan(0);expect(noise.pointerEvents).toBe('none');
-   if(selector!=='.course-announcement'){
+   if(selector==='.hero'){
+    expect(noise.filter).toContain('#paper-noise');expect(noise.opacity).toBeCloseTo(.19,3);expect(noise.pointerEvents).toBe('none');
     expect(await surface.evaluate(el=>getComputedStyle(el,'::before').maskImage)).toContain('gradient');
-    expect(noise.opacity).toBeCloseTo(selector==='.hero'?.19:.085,3);
-   }else{expect(noise.opacity).toBeCloseTo(.0425,4)}
+   }else expect(noise.filter).toBe('none');
   }
   await expect(page.locator('filter#paper-noise feTurbulence')).toHaveAttribute('type','fractalNoise');
   await expect(page.locator('.site-footer')).toHaveCSS('background-image','none');
@@ -1371,7 +1370,7 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
   await page.goto('/#/cursos?anio=todos');
   await expect(page.locator('.page-intro')).toHaveCSS('background-image',/^linear-gradient.*linear-gradient.*linear-gradient/);
   await expect(page.locator('.page-intro')).toHaveCSS('background-size','24px 24px, 24px 24px, 100% 100%');
-  expect(await page.locator('.page-intro').evaluate(el=>getComputedStyle(el,'::before').filter)).toContain('#paper-noise');
+  expect(await page.locator('.page-intro').evaluate(el=>getComputedStyle(el,'::before').filter)).toBe('none');
  }
 });
 

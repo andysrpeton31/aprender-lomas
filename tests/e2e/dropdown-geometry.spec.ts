@@ -20,7 +20,7 @@ test('desktop dropdown has a normal cap, snapshots available room, and only reme
  await page.setViewportSize({width:1440,height:1200});
  await page.goto('/#/cursos?anio=todos');
  const area=page.getByRole('button',{name:'Área temática',exact:true});
- await area.scrollIntoViewIfNeeded();await area.click();
+ await area.scrollIntoViewIfNeeded();await fitBelow(page,area,400,6);await area.click();
  const panel=page.locator('.filter-menu');
  await checkDown(page,area,panel,6);
  await expect(panel).toHaveCSS('max-height','360px');

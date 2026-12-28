@@ -1,10 +1,10 @@
 import {createContext,useContext,useId,useMemo,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {data,details} from "../data/content";
-import {nearbyLocations,siteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
+import {nearbyLocations,siteDistances,allSiteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
 import type {SearchEntry} from "../data/search";
 import {normalizeSearch} from "../data/search";
 import {Icon} from "./UI";
-export function useNearState(draft=false){
+export function useNearState(draft=false,scope:"courses"|"institutions"="courses"){
  const [position,setPosition]=useState<GeoPoint|null>(null),[radius,setRadius]=useState<Radius>(5),[pending,setPending]=useState(false),[error,setError]=useState("");
  const request=useRef(0);
  const disable=()=>{request.current++;setPosition(null);setRadius(5);setPending(false);setError("")};
@@ -26,9 +26,9 @@ export function useNearState(draft=false){
   },err=>fail(err.code===1?"No tenemos permiso para acceder a tu ubicación. Habilitalo en el navegador si querés usar Cerca mío.":"No pudimos obtener tu ubicación. Podés reintentar o seguir buscando."),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
   catch{fail("No pudimos acceder a tu ubicación. Podés seguir buscando sin este filtro.")}
  };
- const area=useMemo<NearArea|null>(()=>position?{...position,radiusKm:radius}:null,[position,radius]);
+ const area=useMemo<NearArea|null>(()=>position&&scope==="courses"?{...position,radiusKm:radius}:null,[position,radius,scope]);
  const locations=useMemo(()=>area?nearbyLocations(data.locations,area):data.locations,[area]);
- const sites=useMemo(()=>area?siteDistances(locations,area):new Map<string,number>(),[area,locations]);
+ const sites=useMemo(()=>area?siteDistances(locations,area):position&&scope==="institutions"?allSiteDistances(locations,position):new Map<string,number>(),[area,locations,position,scope]);
  const courses=useMemo(()=>courseDistances(data.courses,details.courses,sites),[sites]);
  const allowed=useMemo(()=>{
   const keys=new Set<string>();
@@ -39,19 +39,19 @@ export function useNearState(draft=false){
   return keys
  },[area,courses,locations]);
  const entries=(all:SearchEntry[])=>area?all.filter(e=>allowed.has(e.kind==="category"||e.kind==="locality"?e.kind+":"+normalizeSearch(e.title):e.id)):all;
- return {area,locations,siteDistances:sites,courseDistances:courses,pending,error,radius,setRadius,disable,enable,adopt,entries};
+ return {area,position,locations,siteDistances:sites,courseDistances:courses,pending,error,radius,setRadius,disable,enable,adopt,entries};
 }
 type NearState=ReturnType<typeof useNearState>;
 const NearContext=createContext<{courses:NearState;institutions:NearState}|null>(null);
 export function NearProvider({children}:{children:ReactNode}){
- const courses=useNearState(),institutions=useNearState();
+ const courses=useNearState(),institutions=useNearState(false,"institutions");
  return <NearContext.Provider value={{courses,institutions}}>{children}</NearContext.Provider>
 }
 export function useNear(scope:"courses"|"institutions"="courses"){const value=useContext(NearContext);if(!value)throw new Error("NearProvider requerido");return value[scope]}
 export function NearControls(){
- const near=useNear("institutions"),checked=!!near.area||near.pending;
+ const near=useNear("institutions"),checked=!!near.position||near.pending;
  return <div className="near-controls directory-near-control"><div className="near-control-row">
- <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-description={near.area?"Radio de 5 kilómetros":undefined} className="near-toggle" onClick={checked?near.disable:near.enable}><Icon name="location_on"/><span>{near.area?"Cerca mío · 5 km":"Cerca mío"}</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
+ <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-description="Ordenar instituciones por cercanía a tu ubicación" className="near-toggle" onClick={checked?near.disable:near.enable}><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></button>
  </div>
  <span className="sr-only" role="status">{near.pending?"Buscando tu ubicación…":""}</span>
  {near.error&&<p className="near-status near-error" role="status">{near.error}</p>}
