@@ -758,7 +758,18 @@ test('enrollment is before description, and contact selection adapts to viewport
   if(width>850){
    const b=(await trigger.boundingBox())!,p=(await popup.boundingBox())!;
    expect(Math.abs(p.x-b.x)).toBeLessThanOrEqual(1);
-   expect(p.y).toBeGreaterThanOrEqual(b.y+b.height);
+   // The contact selector follows the same minimum-height opening rule.
+   const below=Math.max(0,Math.floor(900-50-b.y-b.height-6));
+   const above=Math.max(0,Math.floor(b.y-6-50));
+   if(below<240&&above>below){
+    await expect(popup).toHaveClass(/opens-up/);
+    expect(Math.abs(p.y+p.height+6-b.y)).toBeLessThanOrEqual(2);
+    expect(p.y).toBeGreaterThanOrEqual(49);
+   }else{
+    await expect(popup).not.toHaveClass(/opens-up/);
+    expect(Math.abs(p.y-b.y-b.height-6)).toBeLessThanOrEqual(2);
+    expect(900-p.y-p.height).toBeGreaterThanOrEqual(49);
+   }
    await expect(trigger).toHaveAttribute('aria-expanded','true');
    await expect(trigger).toHaveCSS('outline-color','rgb(23, 104, 212)');
    await expect(page.locator('.filter-sheet-layer')).toHaveCount(0);
@@ -766,7 +777,7 @@ test('enrollment is before description, and contact selection adapts to viewport
    await expect(trigger).toBeFocused();
    await expect(trigger).toHaveAttribute('aria-expanded','false');
    await trigger.click();await expect(popup).toBeVisible();
-   await enrollment.getByRole('heading',{name:'Inscripción'}).click();
+   await description.click();
   }else await page.getByRole('button',{name:'Cerrar',exact:true}).click();
   await expect(popup).toHaveCount(0);
  }
