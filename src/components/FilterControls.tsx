@@ -33,8 +33,8 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,allow
 }
 export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:boolean}){
  const {label,values,placeholder,inline=false,multi=false,compact=false}=props,[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]);
- const mobile=useCompactFilters(),id=useId(),anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null);
- const geometry=useDropdownGeometry(trigger,open&&!mobile&&!inline,6,360);
+ const mobile=useCompactFilters(),id=useId(),anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),panel=useRef<HTMLDivElement>(null);
+ const geometry=useDropdownGeometry(trigger,panel,".choice-option",open&&!mobile&&!inline,6,360);
  const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
  const previousMobile=useRef(mobile);
  useEffect(()=>{if(previousMobile.current!==mobile){setOpen(false);previousMobile.current=mobile}},[mobile]);
@@ -55,7 +55,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
     <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} aria-expanded={open} onClick={begin}>
      <span>{triggerText}</span><FilterIcon name="chevron"/>
     </button>
-    {open&&!mobile&&<div id={id} className={"filter-menu viewport-dropdown"+(geometry.above?" opens-up":"")+(geometry.height<180?" compact-menu":"")} style={{maxHeight:geometry.height}}>
+    {open&&!mobile&&<div ref={panel} id={id} className={"filter-menu viewport-dropdown"+(geometry.above?" opens-up":"")+(geometry.height<geometry.minimum?" compact-menu":"")} style={{maxHeight:geometry.height}}>
      <ChoiceList {...props} values={multi?draft:values} onChange={multi?setDraft:props.onChange} onDone={()=>close(true)}/>
      {multi&&<div className="filter-menu-actions"><Button onClick={apply}>Confirmar ({draft.length})</Button><Button variant="tertiary" onClick={()=>setDraft([])}>Limpiar</Button></div>}
     </div>}

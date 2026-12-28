@@ -21,8 +21,8 @@ export function Autocomplete({value,onChange,entries,onSelect,onSubmit,hero=fals
  const id=useId();
  const results=useMemo(()=>suggest(value,entries),[value,entries]);
  const visible=open&&isSearchReady(value)&&(!hideEmpty||results.length>0);
- const geometry=useDropdownGeometry(root,visible,8,356,296);
  const panel=useRef<HTMLDivElement>(null);
+ const geometry=useDropdownGeometry(root,panel,".autocomplete-option",visible,8,356,296);
  const close=()=>{setOpen(false);setActive(-1)};
  const select=(item:SearchEntry)=>{close();if(onSelect)onSelect(item);else location.hash=item.href};
  useEffect(()=>{
