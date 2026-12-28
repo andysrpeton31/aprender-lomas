@@ -4,6 +4,14 @@ async function fitBelow(page:Page,anchor:Locator,room:number,gap:number){
  const box=(await anchor.boundingBox())!;
  await page.setViewportSize({width:page.viewportSize()!.width,height:Math.ceil(box.y+box.height+gap+50+room)});
 }
+async function checkUp(page:Page,anchor:Locator,panel:Locator,gap:number){
+ await expect(panel).toHaveClass(/opens-up/);
+ await expect.poll(async()=>{
+  const a=(await anchor.boundingBox())!,p=(await panel.boundingBox())!;
+  return Math.abs(a.y-p.y-p.height-gap);
+ }).toBeLessThanOrEqual(2);
+ expect((await panel.boundingBox())!.y).toBeGreaterThanOrEqual(49);
+}
 async function checkDown(page:Page,anchor:Locator,panel:Locator,gap:number){
  await expect(panel).toBeVisible();
  await expect.poll(async()=>{
@@ -26,10 +34,10 @@ test('desktop dropdown has a normal cap, snapshots available room, and only reme
  await expect(panel).toHaveCSS('max-height','360px');
  expect((await panel.boundingBox())!.height).toBeCloseTo(360,0);
  await page.keyboard.press('Escape');
- await fitBelow(page,area,220,6);
+ await fitBelow(page,area,250,6);
  await area.click();await checkDown(page,area,panel,6);
  const initial=(await panel.boundingBox())!;
- expect(Math.abs(initial.height-220)).toBeLessThanOrEqual(2);
+ expect(Math.abs(initial.height-250)).toBeLessThanOrEqual(2);
  expect(await panel.locator('.choice-options').evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
  await expect(panel.getByRole('button',{name:'Confirmar (0)'})).toBeInViewport();
  await page.evaluate(()=>window.scrollBy(0,100));
@@ -40,18 +48,19 @@ test('desktop dropdown has a normal cap, snapshots available room, and only reme
  await checkDown(page,area,panel,6);
  expect((await panel.boundingBox())!.height).toBeGreaterThan(initial.height+95);
  await page.keyboard.press('Escape');
- await fitBelow(page,area,100,6);await area.click();
- await checkDown(page,area,panel,6);
- await expect(panel).toHaveClass(/compact-menu/);
- expect(await panel.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
- await panel.getByRole('button',{name:'Limpiar',exact:true}).click();
- await page.keyboard.press('Escape');
- await fitBelow(page,area,12,6);await area.click();
+ await page.evaluate(()=>window.scrollTo(0,0));
+ // Leave just less than 240px below; the larger upper space wins.
+ await fitBelow(page,area,230,6);await area.click();
+ await checkUp(page,area,panel,6);
+ await expect(panel.getByRole('button',{name:'Confirmar (0)'})).toBeInViewport();
+ const flippedHeight=(await panel.boundingBox())!.height;
+ await page.evaluate(()=>window.scrollBy(0,30));
  await expect(panel).toHaveClass(/opens-up/);
- await expect.poll(async()=>{
-  const a=(await area.boundingBox())!,p=(await panel.boundingBox())!;
-  return Math.abs(a.y-(p.y+p.height)-6);
- }).toBeLessThanOrEqual(2);
+ expect((await panel.boundingBox())!.height).toBeCloseTo(flippedHeight,0);
+ await page.keyboard.press('Escape');
+ await fitBelow(page,area,100,6);await area.click();
+ await checkUp(page,area,panel,6);
+ await panel.getByRole('button',{name:'Limpiar',exact:true}).click();
  await page.keyboard.press('Escape');
  await expect(panel).toHaveCount(0);
 });
@@ -66,7 +75,7 @@ for(const width of [1440,768,390]){
   await expect(panel.getByRole('option').nth(2)).toBeAttached();
   await expect(panel).toHaveCSS('max-height',width<=720?'296px':'356px');
   await input.press('Escape');
-  await fitBelow(page,anchor,130,8);await input.click();
+  await fitBelow(page,anchor,250,8);await input.click();
   await checkDown(page,anchor,panel,8);
   expect(await panel.evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
   const top=await anchor.evaluate(el=>el.getBoundingClientRect().top);
@@ -81,6 +90,9 @@ for(const width of [1440,768,390]){
   await input.press('Escape');await expect(panel).toHaveCount(0);
   await input.click();
   await checkDown(page,anchor,panel,8);
-  expect((await panel.boundingBox())!.height).toBeGreaterThan(height+55);
+  expect(Math.abs((await panel.boundingBox())!.height-Math.min(height+60,width<=720?296:356))).toBeLessThanOrEqual(2);
+  await input.press('Escape');
+  await fitBelow(page,anchor,80,8);await input.click();
+  await checkUp(page,anchor,panel,8);
  });
 }
