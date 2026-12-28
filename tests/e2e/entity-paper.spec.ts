@@ -38,15 +38,16 @@ test('entity paper colors preserve the same texture and cream cards across respo
 test('internal breadcrumbs and title baselines align across sections with no paper grain',async({page})=>{
  for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900});
-  let reference:number[]|undefined;
+  let reference:number[]|undefined;let referenceHeight:number|undefined;
   for(const route of ['cursos','instituciones','areas','localidades','preguntas']){
    await page.goto('/#/'+route);
-   const intro=page.locator('.page-intro,.help-hero');
+   const intro=page.locator('main > .page-intro');
    const crumb=intro.locator('.breadcrumbs'),title=intro.getByRole('heading',{level:1});
    await expect(crumb).toHaveCSS('font-size','16px');
    await expect(crumb).toHaveCSS('line-height','24px');
-   const geometry=await intro.evaluate(el=>{const c=el.querySelector('.breadcrumbs')!.getBoundingClientRect(),h=el.querySelector('h1')!.getBoundingClientRect();return [c.x,c.y,c.height,h.x,h.y,parseFloat(getComputedStyle(el.querySelector('h1')!).fontSize)]});
+   const geometry=await intro.evaluate(el=>{const c=el.querySelector('.breadcrumbs')!.getBoundingClientRect(),h=el.querySelector('h1')!.getBoundingClientRect(),d=el.querySelector('.intro-description')!.getBoundingClientRect(),b=el.getBoundingClientRect();return [b.x,b.y,b.width,c.x,c.y,c.width,c.height,h.x,h.y,h.width,parseFloat(getComputedStyle(el.querySelector('h1')!).fontSize),d.x,d.y-h.bottom,d.width,parseFloat(getComputedStyle(el.querySelector('.intro-description')!).fontSize)]});
    if(reference)for(let i=0;i<geometry.length;i++)expect(geometry[i]).toBeCloseTo(reference[i],0);else reference=geometry;
+   if(route!=='preguntas'||width===1440){const height=(await intro.boundingBox())!.height;if(referenceHeight===undefined)referenceHeight=height;else expect(height).toBeCloseTo(referenceHeight,0);}
    expect(await intro.evaluate(el=>getComputedStyle(el,'::before').filter)).toBe('none');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }

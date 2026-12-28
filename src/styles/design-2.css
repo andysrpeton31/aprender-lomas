@@ -167,7 +167,6 @@ h3{letter-spacing:-.024em}
 .page-intro h1{font-size:clamp(32px,4.4vw,56px)}
 .breadcrumbs{color:var(--retro-ink)}
 .breadcrumbs a{color:var(--site-action)}
-.catalogue-page .page-intro{padding-block:32px}
 .catalogue-layout{gap:32px}
 .filter-sidebar{background:var(--retro-white);border:1px solid var(--retro-line);border-radius:var(--radius-surface);padding:16px}
 .enrollment-card{background:var(--retro-card);border-radius:var(--radius-surface);box-shadow:inset 0 0 0 1px var(--retro-line)}
@@ -197,7 +196,7 @@ h3{letter-spacing:-.024em}
 .leaflet-popup-content-wrapper{border:1px solid var(--retro-line);border-radius:var(--radius-surface)}
 .empty,.error-page,.course-map-note,.notice{background:var(--blue-50);border-radius:var(--radius-surface)}
 .help-hero{background:var(--retro-primary);background-image:var(--gradient-hero)}
-.help-hero-inner h1{color:var(--retro-secondary)}
+.help-hero h1{color:var(--retro-secondary)}
 .help-category{background:var(--retro-card);border-color:var(--retro-line)}
 .help-category:hover{background:var(--retro-card-hover);border-color:var(--retro-action)}
 .help-category[aria-pressed=true]{background:var(--action-soft);border-color:var(--retro-action)}
@@ -233,7 +232,7 @@ h3{letter-spacing:-.024em}
  .stat,.stat:first-child,.stat:last-child{gap:10px}
  .stat strong{font-size:38px;width:82px}
  .section{padding-block:32px}
- .page-intro,.catalogue-page .page-intro{padding-block:24px}
+ .page-intro{padding-block:24px}
  :is(.course-card,.area-card,.institution-card,.resource-link) h3,.directory-card-copy h3{font-size:21px}
  .section-heading-row .section-link{padding:7px 12px}
  .institution-carousel .home-institutions{grid-auto-columns:85%;gap:var(--card-grid-gap)}
@@ -357,16 +356,16 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 @media(forced-colors:active){.hero::before{display:none}}
 
 /* Shared internal header geometry. Home is intentionally separate. */
-:is(.page-intro,.catalogue-page .page-intro,.help-hero){padding-block:48px;border-bottom:1px solid var(--retro-line)}
-.help-hero-inner{padding-block:0;display:block;min-width:0}
-:is(.page-intro,.help-hero) .breadcrumbs{font-size:16px;line-height:24px;margin:0 0 16px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
-:is(.page-intro,.help-hero) h1{font-size:clamp(32px,4.4vw,56px);line-height:1.13;overflow-wrap:anywhere}
-:is(.page-intro,.help-hero) .intro-description{margin-top:12px;font-size:18px;line-height:26px}
+.page-intro{padding-block:48px;border-bottom:1px solid var(--retro-line)}
+.page-intro .breadcrumbs{font-size:16px;line-height:24px;margin:0 0 16px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.page-intro h1{font-size:clamp(32px,4.4vw,56px);line-height:1.13;overflow-wrap:anywhere}
+.page-intro .intro-description{margin-top:12px;font-size:18px;line-height:26px}
 .help-hero .intro-description{max-width:none;color:#d6e1e8}
 .help-page>.help-search{margin:0}
 @media(max-width:720px){
- :is(.page-intro,.catalogue-page .page-intro,.help-hero){padding-block:24px}
- :is(.page-intro,.help-hero) .intro-description{font-size:16px;line-height:24px}
+ .page-intro{padding-block:24px}
+ .page-intro .intro-description{font-size:16px;line-height:24px}
+ .page-intro .intro-description:not(.institution-site){min-height:48px}
 }
 
 /* Dropdowns snapshot a viewport-clamped maximum height on each opening. */
@@ -414,5 +413,5 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .course-card-institution .distance-chip{margin-block-start:2px}
 
 /* Site is institutional metadata, never part of the name or a course-card row. */
-.card-title-meta>.institution-site,.page-intro .institution-site{font-size:18px;line-height:24px;font-weight:400;color:var(--site-muted);overflow-wrap:anywhere;text-transform:none}
-.page-intro .institution-site{margin-top:var(--space-12)}
+.card-title-meta>.institution-site{font-size:18px;line-height:24px;font-weight:400;color:var(--site-muted);overflow-wrap:anywhere;text-transform:uppercase}
+.page-intro .institution-site{margin-top:var(--space-12);font-size:clamp(20px,2.2vw,32px);line-height:1.3;font-weight:500;color:var(--site-muted);overflow-wrap:anywhere;text-transform:uppercase}
