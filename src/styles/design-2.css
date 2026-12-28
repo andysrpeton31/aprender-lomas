@@ -172,6 +172,8 @@ h3{letter-spacing:-.024em}
 .catalogue-layout{gap:32px}
 .filter-sidebar{background:var(--retro-white);border:1px solid var(--retro-line);border-radius:var(--radius-surface);padding:16px}
 .enrollment-card{background:var(--retro-card);border-radius:var(--radius-surface);box-shadow:inset 0 0 0 1px var(--retro-line)}
+.enrollment-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.enrollment-heading .featured-ribbon{align-self:center;font-size:15px;line-height:20px;padding:6px 16px 6px 24px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,12px 50%)}
 .enrollment-facts{border-color:var(--site-divider)}
 .side-card{background:var(--retro-card);border-radius:var(--radius-surface);box-shadow:inset 0 0 0 1px var(--retro-line)}
 .side-card>.category-label{color:var(--retro-ink)}

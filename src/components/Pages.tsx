@@ -10,7 +10,7 @@ import youtubeLogo from "../assets/social-youtube.svg";
 import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
 import {PageTitle} from "./PageTitle";
-import {CourseCard,AreaLink,LocalityLink,InstitutionCard,InstitutionPhoto,addressWithLocality,courseCount,editionGroups} from "./Cards";
+import {CourseCard,FeaturedRibbon,AreaLink,LocalityLink,InstitutionCard,InstitutionPhoto,addressWithLocality,courseCount,editionGroups} from "./Cards";
 import {institutionIdentity} from "../data/institutionIdentity";
 import {NearControls,CourseNearFilter,useNear,useNearState} from "./Nearby";
 import {useDropdownGeometry} from "./useDropdownGeometry";
@@ -180,7 +180,7 @@ export function CoursePage({id}:{id:string}){
  const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category&&courseGroupKey(o)!==courseGroupKey(c)).slice(0,3);
  return <><PageTitle entity="courses" title={displayCourseName(c.name)} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category,anio:"todos"})}]}/>
  <section className="container section detail-layout"><div className="detail-main">
- <section className="enrollment-card" aria-label="Inscripción"><h2>Inscripción</h2><p>{enrollment.historical?"Este curso corresponde a una publicación anterior. Su disponibilidad actual no está confirmada.":d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>
+ <section className="enrollment-card" aria-label="Inscripción"><div className="enrollment-heading"><h2>Inscripción</h2>{data.featured.includes(c.url)&&<FeaturedRibbon/>}</div><p>{enrollment.historical?"Este curso corresponde a una publicación anterior. Su disponibilidad actual no está confirmada.":d?.enrollment||"Consultá con la institución para conocer las condiciones de inscripción."}</p>
  <div className="enrollment-actions">{enrollment.direct.map(l=><Action key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">Ir a la inscripción</Action>)}<ContactSelector contacts={contacts} secondary={enrollment.direct.length>0}/>{enrollment.information.map(l=><Action key={l.url} href={l.url} variant="tertiary" target="_blank" rel="noopener noreferrer">Información de inscripción</Action>)}</div>
  <dl className="enrollment-facts"><div><Icon name="payments"/><div><dt>Costo</dt><dd className={facts.costSource?"":"cost-not-published"} title={facts.costSource||undefined}>{facts.costSource?"No arancelado (programa UniTE)":"No informado. Consultá con la institución."}</dd></div></div><div><Icon name="schedule"/><div><dt>Fecha y horario</dt><dd>Consultá con la institución</dd></div></div><div className="enrollment-location"><Icon name="location_on"/><div><dt>Ubicación</dt><dd>{facts.modality==="Virtual"?"Virtual":address||"Consultá con la institución"}</dd></div></div></dl></section>
  {!!d?.notices?.length&&<div className="notice"><Icon name="info"/><div>{d.notices.map((notice,i)=><p key={i}>{notice}</p>)}</div></div>}
