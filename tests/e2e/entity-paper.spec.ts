@@ -53,3 +53,20 @@ test('internal breadcrumbs and title baselines align across sections with no pap
   }
  }
 });
+
+test('course detail category uses the institution subtitle scale and heading color',async({page})=>{
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/#/instituciones/centrodeeducacionagrariaceandeg4-principal');
+  const site=page.locator('.page-intro .institution-site');
+  const scale=await site.evaluate(e=>{const s=getComputedStyle(e);return [s.fontSize,s.fontWeight,s.lineHeight,s.marginTop]});
+  await page.goto('/#/cursos/huerta-agroecologica-actividades-agropecu');
+  const hero=page.locator('.page-intro'),heading=hero.locator('h1'),subtitle=hero.locator('.course-category-subtitle');
+  await expect(heading).toHaveText('Huerta Agroecológica');
+  await expect(subtitle).toHaveText('Actividades Agropecuarias');
+  const actual=await subtitle.evaluate(e=>{const s=getComputedStyle(e);return [s.fontSize,s.fontWeight,s.lineHeight,s.marginTop]});
+  expect(actual).toEqual(scale);
+  await expect(subtitle).toHaveCSS('color',await heading.evaluate(e=>getComputedStyle(e).color));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ }
+});
