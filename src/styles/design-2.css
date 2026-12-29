@@ -512,12 +512,7 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
  .catalogue-shell[data-view="map"]:has(.course-results-map) .filter-sidebar{
   position:relative;top:auto;max-height:none;
  }
- .catalogue-shell[data-view="map"]:has(.course-results-map) .results{
-  position:sticky;top:calc(var(--catalogue-search-height) + var(--space-12));align-self:start;
- }
- .catalogue-shell[data-view="map"]:has(.course-results-map) .results-heading{
-  position:static;top:auto;
- }
+
 }
 
 /* Hover palette: RGB midpoints between the previous hover and resting tone.
@@ -680,3 +675,42 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
  .catalogue-horizontal .catalogue-toolbar-controls .filter-trigger .filter-symbol{width:16px;height:16px}
 }
 @media(max-width:360px){.catalogue-advanced .filter-control.inline .choice-options{grid-template-columns:minmax(0,1fr)}}
+
+/* Shared catalogue layout: stable count badges and independent map/list results. */
+.catalogue-toolbar-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content}
+.catalogue-toolbar-controls .catalogue-more-control{width:max-content;max-width:100%}
+.catalogue-toolbar-controls .catalogue-more-trigger{width:auto;gap:6px;justify-content:flex-start}
+.catalogue-toolbar-controls .catalogue-more-trigger>.filter-trigger-text{overflow:visible;text-overflow:clip;white-space:nowrap}
+.filter-count-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:22px;height:22px;padding-inline:4px;border-radius:999px;background:var(--retro-action);color:white;font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
+.filter-count-badge.is-empty{visibility:hidden}
+.catalogue-toolbar-controls .filter-trigger:has(.filter-count-badge){gap:6px}
+.catalogue-toolbar-controls .filter-trigger:has(.filter-count-badge)>.filter-trigger-text{flex:1 1 auto;text-align:left}
+.institution-catalogue .catalogue-search-row{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.institution-catalogue .catalogue-toolbar-controls{grid-template-columns:minmax(0,1fr) max-content}
+.institution-catalogue .directory-count{margin:0;color:inherit;font-size:inherit}
+.institution-catalogue .directory-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--card-grid-gap);padding:0;overflow:visible;overscroll-behavior:auto}
+.institution-catalogue .directory-entry{padding:0;border:0}
+.institution-catalogue .directory-entry-surface{height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+.institution-catalogue .directory-entry-surface .institution-photo img{width:100%;height:var(--card-photo-height)}
+.institution-catalogue .directory-entry-surface:has(.directory-map-button) .institution-card-link{position:static;z-index:auto}
+.institution-catalogue .directory-entry-surface:has(.directory-map-button) .institution-card-link::after{content:""}
+.institution-catalogue .directory-entry-surface:hover:not(:has(.directory-map-button:hover)) .institution-card-link{text-decoration:underline;text-underline-offset:3px}
+.institution-catalogue .directory-card-actions .directory-map-button{position:relative;z-index:2}
+.institution-catalogue .directory-card-actions .directory-map-button::after{content:none}
+.institution-catalogue .institution-results-map>.map{height:100%;min-height:0}
+@media(max-width:1020px){.institution-catalogue .directory-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.institution-catalogue .catalogue-search-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+ .institution-catalogue .directory-results{grid-template-columns:minmax(0,1fr)}
+ .catalogue-toolbar-controls .filter-count-badge{min-width:18px;height:18px;font-size:11px;padding-inline:3px}
+ .catalogue-toolbar-controls .filter-trigger:has(.filter-count-badge){gap:4px}
+}
+@media(max-width:380px){.catalogue-toolbar-controls .catalogue-more-trigger{padding-inline:6px}.catalogue-toolbar-controls .filter-trigger{padding-inline:5px}}
+
+@media(max-width:480px){
+ .catalogue-horizontal:not(.institution-catalogue) .catalogue-toolbar-controls{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) max-content}
+}
+@media(max-width:360px){
+ .catalogue-horizontal:not(.institution-catalogue) .catalogue-toolbar-controls{grid-template-columns:minmax(0,1fr) max-content}
+ .catalogue-horizontal:not(.institution-catalogue) .catalogue-toolbar-controls>.filter-control:first-child{grid-column:1/-1}
+}

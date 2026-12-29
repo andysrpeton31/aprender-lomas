@@ -8,8 +8,11 @@ const identities=catalog.institutions.map((i:any)=>({url:i.url,identity:institut
 test('all directory entries show the clean institution title without site subtitle',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
  const rows=page.locator('.directory-entry');
- await expect(rows).toHaveCount(70);
- const rendered=await rows.evaluateAll(nodes=>nodes.map(n=>({url:(n as HTMLElement).dataset.institution,name:n.querySelector('h3')?.textContent,site:n.querySelector('.institution-site')?.textContent})));
+ const rendered=[];for(let p=1;p<=6;p++){
+ if(p>1)await page.getByRole('button',{name:'Siguiente'}).click();
+ await expect(rows).toHaveCount(p===6?10:12);
+ rendered.push(...await rows.evaluateAll(nodes=>nodes.map(n=>({url:(n as HTMLElement).dataset.institution,name:n.querySelector('h3')?.textContent,site:n.querySelector('.institution-site')?.textContent}))));}
+ expect(rendered.length).toBe(70);
  for(const row of rendered){
   const match=identities.find((i:any)=>i.url===row.url)!;
   expect(row.name).toBe(match.identity.name);expect(row.site).toBeUndefined();

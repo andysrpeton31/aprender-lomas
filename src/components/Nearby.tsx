@@ -12,7 +12,7 @@ export function useNearState(draft=false,scope:"courses"|"institutions"="courses
   const state={...history.state};delete state.map;history.replaceState(state,"",location.href);
   try{const previous=JSON.parse(sessionStorage.getItem("aprender:results")||"null");if(previous?.map){delete previous.map;sessionStorage.setItem("aprender:results",JSON.stringify(previous))}}catch{}
  };
- const adopt=(area:NearArea|null,radius:Radius)=>{request.current++;setPending(false);setError("");setRadius(radius);setPosition(area?{lat:area.lat,lng:area.lng}:null);if(area&&!draft)forgetSavedMap()};
+ const adopt=(area:GeoPoint|null,radius:Radius)=>{request.current++;setPending(false);setError("");setRadius(radius);setPosition(area?{lat:area.lat,lng:area.lng}:null);if(area&&!draft)forgetSavedMap()};
  const enable=()=>{
   const id=++request.current;setRadius(5);setError("");setPending(true);
   const fail=(message:string)=>{if(id!==request.current)return;setPending(false);setPosition(null);setError(message)};
@@ -58,13 +58,13 @@ export function NearControls(){
  </div>
 }
 /** Course proximity uses the same card in the sidebar and mobile draft sheet. */
-export function CourseNearFilter({state}:{state:ReturnType<typeof useNearState>;inline?:boolean}){
- const checked=!!state.area||state.pending,descriptionId=useId();
+export function CourseNearFilter({state,institutions=false}:{state:ReturnType<typeof useNearState>;inline?:boolean;institutions?:boolean}){
+ const checked=!!(institutions?state.position:state.area)||state.pending,descriptionId=useId();
  return <section className="course-near-filter" aria-label="Filtrar por cercanía">
   <div className="course-near-card" data-active={checked}>
    <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle near-toggle-card" onClick={checked?state.disable:state.enable}>
     <span className="near-toggle-card-row"><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></span>
-    <span id={descriptionId} className="near-toggle-description">Encontrá cursos en un radio de <strong>{state.radius} km</strong> de tu ubicación.</span>
+    <span id={descriptionId} className="near-toggle-description">{institutions?"Ordená las instituciones según la distancia a tu ubicación.":<>Encontrá cursos en un radio de <strong>{state.radius} km</strong> de tu ubicación.</>}</span>
    </button>
    {state.area&&<div className="near-radius-slider">
     <span aria-hidden="true">1 km</span>

@@ -66,3 +66,19 @@ test('map footer stays beneath map and note; overlay never resizes the map',asyn
   }
  }
 });
+
+test('map results header is sticky in both catalogues and footer remains in flow',async({page})=>{
+ for(const width of [1440,768,390]){
+  await page.setViewportSize({width,height:900});
+  for(const route of ['cursos?anio=todos&vista=mapa','instituciones?vista=mapa']){
+   await page.goto('/#/'+route);
+   const heading=page.locator('.results-heading'),head=page.locator('.catalogue-search-head'),map=page.locator('.course-results-map');
+   await expect(map).toBeVisible();await expect(heading).toHaveCSS('position','sticky');
+   await expect(head).toHaveCSS('position','sticky');
+   const initial=(await map.boundingBox())!.height;
+   await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+   await expect(page.locator('.site-footer')).toBeInViewport();
+   expect((await map.boundingBox())!.height).toBeCloseTo(initial,0);
+  }
+ }
+});

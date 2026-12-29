@@ -55,7 +55,7 @@ function useCataloguePanel(trigger:RefObject<HTMLButtonElement|null>,open:boolea
  },[trigger,open,preferredWidth,endAligned]);
  return style;
 }
-export function AdvancedFilterPopover({open,onOpen,onClose,onApply,onClear,count,activeCount,applyDisabled,children,mobile}:{open:boolean;onOpen:()=>void;onClose:()=>void;onApply:()=>void;onClear:()=>void;count:number;activeCount:number;applyDisabled:boolean;children:ReactNode;mobile:boolean}){
+export function AdvancedFilterPopover({open,onOpen,onClose,onApply,onClear,count,activeCount,applyDisabled,children,mobile,title="Filtrar cursos"}:{title?:string;open:boolean;onOpen:()=>void;onClose:()=>void;onApply:()=>void;onClear:()=>void;count:number;activeCount:number;applyDisabled:boolean;children:ReactNode;mobile:boolean}){
  const anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
  const style=useCataloguePanel(trigger,open&&!mobile,728,true);
  const closeRef=useRef(onClose);closeRef.current=onClose;
@@ -67,8 +67,8 @@ export function AdvancedFilterPopover({open,onOpen,onClose,onApply,onClear,count
   return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape)};
  },[open,mobile]);
  return <div className="filter-control catalogue-more-control" ref={anchor}>
-  <button ref={trigger} type="button" className={"filter-trigger catalogue-more-trigger"+(activeCount?" has-value":"")+(open?" is-open":"")} aria-expanded={open} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} onClick={()=>open?onClose():onOpen()}><span>Más filtros{activeCount?" ("+activeCount+")":""}</span><FilterIcon name="chevron"/></button>
-  {open&&!mobile&&<div id={id} role="region" aria-label="Filtrar cursos" className="filter-menu catalogue-advanced-menu" style={style}>
+  <button ref={trigger} type="button" className={"filter-trigger catalogue-more-trigger"+(activeCount?" has-value":"")+(open?" is-open":"")} aria-label="Más filtros" aria-description={activeCount?activeCount+" filtros activos":undefined} aria-expanded={open} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} onClick={()=>open?onClose():onOpen()}><span className="filter-trigger-text">Más filtros</span><span className={"filter-count-badge"+(!activeCount?" is-empty":"")} aria-hidden={!activeCount}>{activeCount||0}</span><FilterIcon name="chevron"/></button>
+  {open&&!mobile&&<div id={id} role="region" aria-label={title} className="filter-menu catalogue-advanced-menu" style={style}>
    <FadingFilterScroll className="catalogue-advanced-scroll">{children}</FadingFilterScroll>
    <div className="filter-menu-actions catalogue-advanced-actions"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button disabled={applyDisabled} onClick={()=>{onApply();trigger.current?.focus({preventScroll:true})}}>Ver resultados ({count})</Button></div>
   </div>}
@@ -106,15 +106,15 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
   document.addEventListener("pointerdown",outside);document.addEventListener("keydown",escape);
   return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape)};
  },[open,mobile,inline]);
- const triggerText=compact?(values.length&&!multi?values[0]:label+(values.length?" ("+values.length+")":"")):values.length?(multi&&values.length>1?values.length+" seleccionadas":values[0]):placeholder;
+ const triggerText=multi?label:compact?(values.length&&!multi?values[0]:label+(values.length?" ("+values.length+")":"")):values.length?(multi&&values.length>1?values.length+" seleccionadas":values[0]):placeholder;
  const begin=()=>{if(open){close();return}setDraft([...values]);setOpen(true)};
  const apply=()=>{props.onChange(draft);close(true)};
  return <div className={"filter-control"+(inline?" inline":"")}>
   {inline?<><button type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-expanded={open||forceOpen} aria-label={label} onClick={()=>setOpen(v=>!v)}><span>{label}{values.length?" ("+values.length+")":""}</span><FilterIcon name="chevron"/></button>{(open||forceOpen)&&<ChoiceList {...props} externalQuery={externalQuery}/>}</>:<>
    {!compact&&!hideLabel&&<span className="filter-label">{label}</span>}
    <div ref={anchor} className="filter-anchor" onBlur={e=>{if(!mobile&&open&&e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close()}}>
-    <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} aria-expanded={open} onClick={begin}>
-     <span>{triggerText}</span><FilterIcon name="chevron"/>
+    <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-description={multi&&values.length?values.length+" seleccionadas":undefined} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} aria-expanded={open} onClick={begin}>
+     <span className="filter-trigger-text">{triggerText}</span>{multi&&<span className={"filter-count-badge"+(!values.length?" is-empty":"")} aria-hidden={!values.length}>{values.length||0}</span>}<FilterIcon name="chevron"/>
     </button>
     {open&&!mobile&&<div ref={panel} id={id} className={"filter-menu viewport-dropdown"+(catalogue?" catalogue-quick-menu":"")+(geometry.above&&!catalogue?" opens-up":"")+(!catalogue&&geometry.height<geometry.minimum?" compact-menu":"")} style={catalogue?catalogueStyle:{maxHeight:geometry.height,...floatingStyle}}>
      <ChoiceList {...props} values={multi?draft:values} onChange={multi?setDraft:props.onChange} onDone={()=>close(true)}/>

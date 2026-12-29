@@ -1,3 +1,4 @@
+import {googleMapsHref} from "../data/mapLinks";
 import {useEffect,useRef} from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -112,6 +113,7 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
       for(const course of courses){const link=document.createElement("a");link.href=courseRoute(course);link.textContent=displayCourseName(course.name)+(courseEdition(course)?" · "+courseEdition(course):"");link.addEventListener("click",rememberResults);links.append(link)}
       content.append(links);
      }else if(item.url){const link=document.createElement("a");link.href=fromSource(item.url);link.textContent="Ver institución";content.append(link);}
+     const mapsLink=document.createElement("a");mapsLink.href=googleMapsHref(item.address||item.name,item);mapsLink.target="_blank";mapsLink.rel="noopener noreferrer";mapsLink.textContent="Ver en el mapa";content.append(mapsLink);
      marker.bindPopup(content,{closeButton:false,className:"institution-map-popup",maxWidth:Math.min(280,Math.max(120,map.getSize().x-48)),minWidth:120,autoPan:true,autoPanPadding:[20,20]});
      marker.on("click",()=>{if(item.url)selectRef.current?.(item.url)});
    }

@@ -25,6 +25,7 @@ test('entity card families share title, surface, CTA, grid and semantics on all 
   const image=await home.locator('img').getAttribute('src'),name=await home.locator('h3').textContent();
   await expect(home.locator('.institution-site')).toHaveCount(0);
   await page.goto('/#/instituciones');
+  await page.getByRole('combobox',{name:'Buscar institución'}).fill(name!);await page.keyboard.press('Escape');
   const directory=page.locator('[data-card-variant="directory"]').filter({has:page.locator('h3',{hasText:name!})}).first();
   await check(directory);await expect(directory.locator('img')).toHaveAttribute('src',image!);await expect(directory.locator('.institution-site')).toHaveCount(0);
   await page.goto('/#/'+course);const side=page.locator('.institution-context');await check(side);

@@ -1,3 +1,4 @@
+import {googleMapsHref} from "../data/mapLinks";
 import {useId,type ReactNode} from "react";
 import {Icon} from "./UI";
 import {type MaterialIconName} from "./materialIcons";
@@ -72,12 +73,13 @@ export function InstitutionPhoto({institutionUrl}:{institutionUrl?:string}){
  return <figure className="institution-photo"><img loading="lazy" decoding="async" src={import.meta.env.BASE_URL+"instituciones/"+filename} alt=""/><figcaption title="Imagen generada con inteligencia artificial; no representa necesariamente el edificio real.">Imagen ilustrativa (IA)</figcaption></figure>;
 }
 // Same institution preview; only layout and hit targets depend on the context.
-type InstitutionCardProps={institution:Institution;distance?:number}&({variant?:"carousel";onMap?:never;selected?:never}|{variant:"directory";onMap?:()=>void;selected:boolean});
-export function InstitutionCard({institution:i,variant="carousel",selected,onMap,distance}:InstitutionCardProps){
+type InstitutionCardProps={institution:Institution;distance?:number;variant?:"carousel"|"directory"};
+export function InstitutionCard({institution:i,variant="carousel",distance}:InstitutionCardProps){
  const id=useId(),{name,site}=institutionIdentity(i,details.institutions[i.url],data.locations);
  const detailLabel="Ver institución: "+name+(site?" — "+site.toLocaleUpperCase("es-AR"):"");
  const directory=variant==="directory";
- const contents=<><InstitutionPhoto institutionUrl={i.url}/><div className={"institution-preview-copy "+(directory?"directory-card-copy":"institution-card-content")}><InstitutionCardMeta institution={i} title={<h3 id={id}>{name}</h3>} distance={distance}/><div className={"institution-preview-actions"+(directory?" directory-card-actions":"")}>{directory?<><a className="institution-card-link text-link card-action" href={institutionRoute(i)} aria-label={detailLabel}>Ver institución</a>{onMap&&<button type="button" className="directory-map-button card-action" aria-pressed={selected} onClick={onMap}>Ver en el mapa</button>}</>:<span className="text-link card-action">Ver institución</span>}</div></div></>;
+ const {address}=institutionCardInfo(i);
+ const contents=<><InstitutionPhoto institutionUrl={i.url}/><div className={"institution-preview-copy "+(directory?"directory-card-copy":"institution-card-content")}><InstitutionCardMeta institution={i} title={<h3 id={id}>{name}</h3>} distance={distance}/><div className={"institution-preview-actions"+(directory?" directory-card-actions":"")}>{directory?<><a className="institution-card-link text-link card-action" href={institutionRoute(i)} aria-label={detailLabel}>Ver institución</a>{address&&<a className="directory-map-button card-action" href={googleMapsHref(address)} target="_blank" rel="noopener noreferrer">Ver en el mapa</a>}</>:<span className="text-link card-action">Ver institución</span>}</div></div></>;
  if(directory)return <div className="directory-entry-surface institution-preview editorial-surface" data-card-variant="directory">{contents}</div>;
  return <article className="institution-card compact"><a className="card-surface institution-card-link institution-preview editorial-surface" data-card-variant="carousel" href={institutionRoute(i)} aria-label={name+(site?" — "+site.toLocaleUpperCase("es-AR"):"")}>{contents}</a></article>;
 }

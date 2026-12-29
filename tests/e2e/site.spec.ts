@@ -108,7 +108,7 @@ for(const width of [390,320]){
   const address=page.getByRole('region',{name:'Dirección de la institución'});
   await expect(address.getByText('Camino de Cintura y Juan XXIII NºS/N - Lomas de Zamora')).toBeVisible();
   await expect(address.getByRole('region',{name:'Ubicación de la institución'})).toBeVisible();
-  await expect(address.getByRole('link',{name:'Ver en el mapa'})).toHaveAttribute('href',/openstreetmap.org\/\?mlat=/);
+  await expect(address.getByRole('link',{name:'Ver en el mapa'})).toHaveAttribute('href',/google\.com\/maps\/search\//);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  });
 }
@@ -153,7 +153,7 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await page.keyboard.press('Escape');await expect(page.locator('.filter-menu')).toHaveCount(0);await expect(area).toBeFocused();await area.click();
  await page.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
  await page.getByRole('checkbox',{name:'Informática',exact:true}).check();
- await page.getByRole('button',{name:'Confirmar (2)',exact:true}).click();await expect(area).toContainText('2 seleccionadas');await expect(area.locator('span').first()).toHaveCSS('font-weight','700');
+ await page.getByRole('button',{name:'Confirmar (2)',exact:true}).click();await expect(area.locator('.filter-count-badge')).toHaveText('2');await expect(area).toContainText('Área temática');await expect(area.locator('span').first()).toHaveCSS('font-weight','700');
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Quitar filtro Informática'})).toBeVisible();
  await page.getByRole('button',{name:'Localidad',exact:true}).click();
@@ -177,14 +177,14 @@ test('mobile filters drawer applies selections, cancels drafts and follows a dra
  await drawer.getByRole('button',{name:'Localidad',exact:true}).click();
  await drawer.getByRole('radio',{name:'Banfield',exact:true}).check();
  await drawer.getByRole('button',{name:/Ver resultados/}).click();
- await expect(drawer).toHaveCount(0);await expect(page.getByRole('button',{name:'Más filtros (3)'})).toBeVisible();
- await page.getByRole('button',{name:'Más filtros (3)'}).click();await expect(drawer).toBeVisible();
+ await expect(drawer).toHaveCount(0);await expect(page.getByRole('button',{name:'Más filtros'})).toBeVisible();
+ await page.getByRole('button',{name:'Más filtros'}).click();await expect(drawer).toBeVisible();
  const handle=drawer.getByRole('button',{name:'Deslizá hacia abajo para cerrar'});await expect(handle).toBeVisible();
  await page.waitForTimeout(300);const b=await handle.boundingBox();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2);
  await page.mouse.down();await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+90,{steps:5});
  expect(await drawer.evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(180);
  await page.mouse.move(b!.x+b!.width/2,b!.y+b!.height/2+220,{steps:4});await page.mouse.up();await expect(drawer).toHaveCount(0);
- await expect(page.getByRole('button',{name:'Más filtros (3)'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Más filtros'})).toBeVisible();
 });
 
 test('footer separates navigation and municipal identity at all breakpoints',async({page})=>{
@@ -268,24 +268,24 @@ test('icon masks render actual glyphs, dropdown hover shades entire option, foot
  const outer=await page.locator('.address-card').boundingBox(),map=await page.locator('.address-map-card').boundingBox();
  expect(Math.abs(outer!.x+outer!.width-map!.x-map!.width)).toBeLessThanOrEqual(2);expect(Math.abs(outer!.y-map!.y)).toBeLessThanOrEqual(2);expect(Math.abs(outer!.y+outer!.height-map!.y-map!.height)).toBeLessThanOrEqual(2);
 });
-test('directory split, selection, popup and single locality filter',async({page})=>{
+test('institution catalogue list, map and single locality filter',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
- await expect(page.locator('.directory-results .directory-entry')).toHaveCount(70);
- const left=await page.locator('.directory-results').boundingBox(),right=await page.locator('.directory-map').boundingBox();expect(Math.abs(left!.width-right!.width)).toBeLessThan(2);expect(Math.abs(right!.x-left!.x-left!.width-24)).toBeLessThanOrEqual(1);
- await expect(page.locator('.directory-split')).toHaveCSS('border-top-width','0px');
- await expect(page.locator('.directory-map')).toHaveCSS('border-radius','16px');
- await expect(page.locator('.directory-map-heading')).toHaveCount(0);
- expect(await page.locator('.directory-results').evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
- await expect(page.locator('.directory-filters .search-control [data-icon=search]')).toBeVisible();
- await expect(page.locator('.directory-filters .search-control [data-icon=search]')).toHaveCSS('mask-image',/^url\(/);
- await page.locator('.directory-map-button').first().click();
- const popup=page.locator('.institution-map-popup');await expect(popup).toBeVisible();await expect(popup.getByRole('link',{name:'Ver institución'})).toBeVisible();
- const close=popup.getByRole('button',{name:'Cerrar detalle del mapa'});await close.hover();expect(await close.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgb(255, 255, 255)');await close.click();await expect(popup).toHaveCount(0);
+ await expect(page.locator('.directory-results .directory-entry')).toHaveCount(12);
+ await expect(page.locator('.directory-count')).toHaveText('70 instituciones encontradas');
+ await expect(page.locator('.directory-results')).toHaveCSS('display','grid');
+ await expect(page.locator('.catalogue-search .search-control [data-icon=search]')).toBeVisible();
+ await expect(page.locator('.directory-map-button').first()).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+ await page.getByRole('button',{name:'Mapa',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Mapa de instituciones formativas'})).toBeVisible();
+ await expect(page.locator('.directory-entry')).toHaveCount(0);
  await page.getByRole('button',{name:'Localidad',exact:true}).click();await page.getByRole('radio',{name:'Banfield',exact:true}).click();
  await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
- expect(await page.locator('.directory-entry').count()).toBeLessThan(70);
+ await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
+ await page.getByRole('button',{name:'Lista',exact:true}).click();
+ await expect(page.locator('.directory-entry').first()).toBeVisible();
  await page.getByRole('button',{name:'Localidad',exact:true}).click();await expect(page.getByRole('radio',{name:'Banfield',exact:true})).toBeChecked();await expect(page.getByRole('checkbox')).toHaveCount(0);
 });
+
 
 test('short and long sheets fit content and keep actions pinned; catalogue suggests only courses',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/#/cursos?anio=todos');
@@ -593,8 +593,7 @@ test('shared card hover, spacing and links across home, courses, areas and resou
  await surface.hover();await expect(surface).toHaveCSS('background-color','rgb(253, 248, 230)');
  await expect(surface).toHaveCSS('padding-left','24px');await expect(surface).toHaveCSS('padding-right','24px');
  await expect(row.locator('.institution-card-link')).toHaveAttribute('href',/^#\/instituciones\//);
- await row.locator('.directory-map-button').click();
- await expect(row).toHaveClass(/is-selected/);
+ await expect(row.locator('.directory-map-button')).toHaveAttribute('href',/google\.com\/maps\/search/);
 });
 
 
@@ -657,20 +656,14 @@ test('section links follow the heading and home institutions slide without a map
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
 
-test('directory title precedes filters, compact photo left and map action independent',async({page})=>{
+test('institution catalogue header, photo above content and independent Google Maps link',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
- const heading=await page.getByRole('heading',{name:'Instituciones y sedes'}).boundingBox(),filter=await page.locator('.directory-filters').boundingBox(),count=await page.locator('.directory-count').boundingBox();
- expect(heading!.y+heading!.height).toBeLessThan(filter!.y);expect(filter!.y+filter!.height).toBeLessThan(count!.y);
- const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),surface=row.locator('.directory-entry-surface'),photo=row.locator('.institution-photo'),copy=row.locator('.directory-card-copy'),primary=row.locator('.institution-card-link'),map=row.locator('.directory-map-button');
- const p=await photo.boundingBox(),c=await copy.boundingBox(),a=await primary.boundingBox(),b=await map.boundingBox();
- expect(p!.x+p!.width).toBeLessThan(c!.x);expect(Math.abs(p!.y-c!.y)).toBeLessThan(2);
- expect(a!.x).toBeLessThan(b!.x);expect(Math.abs((a!.y+a!.height/2)-(b!.y+b!.height/2))).toBeLessThan(2);
- await map.click();await expect(page).toHaveURL(/#\/instituciones$/);await expect(page.locator('.institution-map-popup')).toBeVisible();
- await expect(surface).toHaveCSS('box-shadow',/rgb\(96, 117, 140\).*1px.*inset/);
- const url=await primary.getAttribute('href');const title=await row.locator('h3').boundingBox();
- await page.mouse.click(title!.x+title!.width/2,title!.y+title!.height/2);
- await expect(page).toHaveURL(/#\/instituciones$/);await expect(row).toHaveClass(/is-selected/);
- await primary.click();await expect.poll(()=>new URL(page.url()).hash).toBe(url);
+ const filter=await page.locator('.catalogue-search-row').boundingBox(),count=await page.locator('.directory-count').boundingBox();
+ expect(filter!.y+filter!.height).toBeLessThan(count!.y);
+ const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),photo=row.locator('.institution-photo'),copy=row.locator('.directory-card-copy'),primary=row.locator('.institution-card-link'),map=row.locator('.directory-map-button');
+ const p=await photo.boundingBox(),c=await copy.boundingBox();expect(p!.y+p!.height).toBeLessThan(c!.y);
+ await expect(map).toHaveAttribute('target','_blank');await expect(map).toHaveAttribute('href',/google\.com\/maps\/search/);
+ const url=await primary.getAttribute('href');await primary.click();await expect.poll(()=>new URL(page.url()).hash).toBe(url);
 });
 
 
@@ -880,30 +873,23 @@ test('institution detail stacks contact chips and address against a full height 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });
-test('directory focus and scrollbar are consistent, independent map action and wheel zoom work',async({page})=>{
+test('institution filters use shared focus styling and the map supports wheel zoom',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
  const search=page.getByRole('combobox',{name:'Buscar institución'});
- await search.focus();await expect(page.locator('.directory-filters .search-control')).toHaveCSS('border-top-color','rgb(23, 104, 212)');
- const filter=page.locator('.directory-filters .filter-trigger');await filter.click();
+ await search.focus();await expect(page.locator('.catalogue-search .search-control')).toHaveCSS('border-top-color','rgb(23, 104, 212)');
+ const filter=page.getByRole('button',{name:'Localidad',exact:true});await filter.click();
  await expect(filter).toHaveCSS('border-top-color','rgb(23, 104, 212)');
- const options=page.locator('.filter-menu .choice-options');
- await expect(options).toBeVisible();
- const measure=async(el:any)=>el.evaluate((node:Element)=>getComputedStyle(node,'::-webkit-scrollbar').width);
- expect(await measure(options)).toBe(await measure(page.locator('.directory-results')));
- await page.keyboard.press('Escape');
+ await expect(page.locator('.filter-menu .choice-options')).toBeVisible();await page.keyboard.press('Escape');
  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first(),cta=row.locator('.institution-card-link'),mapButton=row.locator('.directory-map-button');
- await row.locator('h3').scrollIntoViewIfNeeded();const headingBox=(await row.locator('h3').boundingBox())!;await page.mouse.move(headingBox.x+headingBox.width/2,headingBox.y+headingBox.height/2);await expect(cta).toHaveCSS('text-decoration-line','none');await expect(mapButton).toHaveCSS('text-decoration-line','underline');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(cta).toHaveCSS('color','rgb(23, 104, 212)');
- await mapButton.hover();await expect(cta).toHaveCSS('text-decoration-line','none');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(mapButton).toHaveCSS('padding-left','0px');
- const map=page.locator('.directory-map .map');await map.scrollIntoViewIfNeeded();
+ await mapButton.hover();await expect(cta).toHaveCSS('text-decoration-line','none');await expect(mapButton).toHaveCSS('padding-left','0px');
+ await page.getByRole('button',{name:'Mapa',exact:true}).click();
+ const map=page.locator('.institution-results-map .map');await map.scrollIntoViewIfNeeded();
  await expect(map).toHaveAttribute('data-map-zoom',/\d+/);
- const start=Number(await map.getAttribute('data-map-zoom'));
- const rect=(await map.boundingBox())!;
- await page.mouse.move(rect.x+rect.width*.75,rect.y+rect.height*.6);
- await expect(map).toHaveAttribute("data-wheel-ready","true");
- await expect(map).toHaveCSS("cursor","grab");
- await page.mouse.wheel(0,-450);
- await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(start);
+ const start=Number(await map.getAttribute('data-map-zoom')),rect=(await map.boundingBox())!;
+ await page.mouse.move(rect.x+rect.width*.75,rect.y+rect.height*.6);await expect(map).toHaveAttribute("data-wheel-ready","true");
+ await page.mouse.wheel(0,-450);await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(start);
 });
+
 
 test('Material Symbols are registered SVGs with visible glyphs on desktop and mobile',async({page})=>{
  const checked=new Set<string>();
@@ -946,14 +932,14 @@ test('Material Symbols are registered SVGs with visible glyphs on desktop and mo
 
 
 for(const width of [320,390,768]){
- test('mobile catalogue three equal controls and complete synced filter drawer '+width,async({page})=>{
+ test('mobile catalogue stable controls and complete synced filter drawer '+width,async({page})=>{
   await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
   const row=page.locator('.mobile-filter-row'),search=page.locator('.catalogue-search .search-control');
   await expect(row.getByRole('button')).toHaveCount(3);
   const locality=row.getByRole('button',{name:'Localidad',exact:true}),more=row.getByRole('button',{name:/^Más filtros/});
   const [a,b,c]=await Promise.all([locality.boundingBox(),more.boundingBox(),search.boundingBox()]);
   expect((await row.getByRole('button',{name:'Área temática',exact:true}).boundingBox())!.x).toBeCloseTo(c!.x,0);expect(b!.x+b!.width).toBeCloseTo(c!.x+c!.width,0);
-  expect(a!.width).toBeCloseTo(b!.width,0);expect(a!.height).toBe(52);expect(b!.height).toBe(52);
+  expect(a!.width).toBeGreaterThan(0);expect(a!.height).toBe(52);expect(b!.height).toBe(52);
   expect(a!.y).toBeCloseTo(b!.y,0);expect(a!.y).toBeGreaterThanOrEqual(c!.y+c!.height);
   expect(await row.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
   await locality.click();const single=page.getByRole('dialog',{name:'Localidad'});
@@ -1277,7 +1263,7 @@ test('Design 2 inputs use one continuous active stroke, neutral search glyphs an
  await expect(page.getByRole('slider',{name:'Distancia'})).toBeVisible();
  await page.getByRole('slider',{name:'Distancia'}).press('ArrowRight');await expect(near.locator('strong')).toHaveText('6 km');
  await page.keyboard.press('Escape');
- await page.goto('/#/instituciones');
+ await page.goto('/#/instituciones?vista=mapa');
  await expect(page.locator('.leaflet-control-zoom a')).toHaveCount(2);
  for(const control of await page.locator('.leaflet-control-zoom a').all()){
   await control.hover();await expect(control).toHaveCSS('text-decoration-line','none');
@@ -1316,7 +1302,7 @@ test('Design 2 dropdown footer, navigation hover and independent map text action
   await expect(map.locator('[data-icon]')).toHaveCount(0);
   await map.hover();await expect(map).toHaveCSS('text-decoration-line','underline');
   await expect(cta).toHaveCSS('text-decoration-line','none');
-  await map.click();await expect(row).toHaveClass(/is-selected/);
+  await expect(map).toHaveAttribute('href',/google\.com\/maps\/search/);
  }
  await page.setViewportSize({width:1440,height:1000});await page.goto('/#/cursos');
  await page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Área temática',exact:true}).click();
@@ -1371,24 +1357,21 @@ test('Design 2 featured ribbons sit on the category line without clipping at all
  }
 });
 
-test('Design 2 directory card selects map by default, detail is an independent link and pending geo has no layout shift',async({page})=>{
+test('institution advanced filters and stable count badges across responsive widths',async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:()=>{}})});
- for(const width of [1440,768,390]){
+ for(const width of [1440,768,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/instituciones');
-  const toggle=page.locator('.directory-near-control').getByRole('switch',{name:'Cerca mío'}),count=page.locator('.directory-count');
-  const before=await count.boundingBox();
-  await toggle.click();await expect(toggle).toHaveAttribute('aria-checked','true');
-  await expect(page.locator('.directory-near-control .near-status')).toHaveCount(0);
-  const after=await count.boundingBox();expect(after!.y).toBeCloseTo(before!.y,0);
+  const more=page.getByRole('button',{name:'Más filtros',exact:true}),before=(await more.boundingBox())!;
+  await more.click();const panel=width>850?page.getByRole('region',{name:'Filtrar instituciones'}):page.getByRole('dialog',{name:'Filtrar instituciones'});
+  const toggle=panel.getByRole('switch',{name:'Cerca mío'});await toggle.click();await expect(toggle).toHaveAttribute('aria-checked','true');
+  await expect(panel.getByRole('button',{name:/Ver resultados/})).toBeDisabled();
   await toggle.click();await expect(toggle).toHaveAttribute('aria-checked','false');
-  const row=page.locator('.directory-entry').filter({has:page.locator('.directory-map-button')}).first();
-  const title=row.locator('h3'),map=row.locator('.directory-map-button'),detail=row.locator('.institution-card-link');
-  await title.scrollIntoViewIfNeeded();const box=await title.boundingBox();
-  await page.mouse.move(box!.x+box!.width/2,box!.y+box!.height/2);
-  await expect(map).toHaveCSS('text-decoration-line','underline');await expect(detail).toHaveCSS('text-decoration-line','none');
-  await page.mouse.click(box!.x+box!.width/2,box!.y+box!.height/2);
-  await expect(row).toHaveClass(/is-selected/);await expect(page).toHaveURL(/#\/instituciones$/);
-  await detail.hover();await expect(detail).toHaveCSS('text-decoration-line','underline');await expect(map).toHaveCSS('text-decoration-line','none');
-  const url=await detail.getAttribute('href');await detail.click();await expect.poll(()=>new URL(page.url()).hash).toBe(url);
+  await panel.getByRole('button',{name:'Localidad',exact:true}).click();await panel.getByRole('radio',{name:'Banfield',exact:true}).check();
+  await panel.getByRole('button',{name:/Ver resultados/}).click();
+  await expect(more.locator('.filter-count-badge')).toHaveText('1');
+  await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
+  expect((await more.boundingBox())!.width).toBeCloseTo(before.width,0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  }
 });
+

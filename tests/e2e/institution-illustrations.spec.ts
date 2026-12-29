@@ -15,6 +15,7 @@ for(const width of [1440,768,390]){
   await page.goto('/#/');
   await check('.institution-card:has(a[href="#/instituciones/'+site+'"]) .institution-photo');
   await page.goto('/#/instituciones');
+  await page.getByRole('combobox',{name:'Buscar institución'}).fill('Centro de Educación Agraria');await page.keyboard.press('Escape');
   await check('.directory-entry:has(a[href="#/instituciones/'+site+'"]) .institution-photo');
   await page.goto('/#/instituciones/'+site);
   await check('.institution-detail .institution-photo');

@@ -122,20 +122,14 @@ for(const width of [1440,390,320]){
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   // The directory orders all institutions by proximity, regardless of the course radius.
   await page.goto('/#/instituciones');
-  const directory=page.locator('.directory-filters');
-  const directoryToggle=directory.getByRole('switch',{name:'Cerca mío'});
+  const directory=page.locator('.institution-catalogue'),more=directory.getByRole('button',{name:'Más filtros',exact:true});
+  await more.click();const panel=width>850?page.getByRole('region',{name:'Filtrar instituciones'}):page.getByRole('dialog',{name:'Filtrar instituciones'});
+  const directoryToggle=panel.getByRole('switch',{name:'Cerca mío'});
   await expect(directoryToggle).toHaveAttribute('aria-checked','false');
-  await expect(page.locator('.institution-distance')).toHaveCount(0);
-  const [searchBox,localityBox,nearBox]=await Promise.all([directory.getByRole('combobox',{name:'Buscar institución'}).boundingBox(),directory.getByRole('button',{name:'Localidad',exact:true}).boundingBox(),directoryToggle.boundingBox()]);
-  if(width>850){expect(nearBox!.x).toBeGreaterThan(localityBox!.x);expect(localityBox!.x).toBeGreaterThan(searchBox!.x)}
-  else{expect(nearBox!.y).toBeCloseTo(localityBox!.y,0);expect(nearBox!.x).toBeGreaterThan(localityBox!.x);expect(localityBox!.y).toBeGreaterThan(searchBox!.y);expect((await directory.locator('.search-control').boundingBox())!.width).toBeCloseTo(nearBox!.x+nearBox!.width-localityBox!.x,0)}
-  await directoryToggle.click();
-  await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' registros encontrados');
-  await expect(page.locator('.directory-map .near-reference-point')).toBeVisible();
-  await expect(page.locator('.directory-map .near-radius-circle')).toHaveCount(0);
-  await expect(directory.getByRole('button',{name:'Distancia',exact:true})).toHaveCount(0);
-  await expect(directoryToggle).toHaveText('Cerca mío');
-  expect(await directoryToggle.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await directoryToggle.click();await expect(directoryToggle).toHaveAttribute('aria-checked','true');
+  await expect(panel.getByRole('slider')).toHaveCount(0);
+  await panel.getByRole('button',{name:/Ver resultados/}).click();
+  await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' instituciones encontradas');
   const directoryRows=page.locator('.directory-entry');
   const expectedSites=allSiteDistances(data.locations,point);
   const displayed=await directoryRows.evaluateAll(rows=>rows.map(row=>({url:(row as HTMLElement).dataset.institution,text:row.querySelector('.institution-distance')?.textContent})));
@@ -143,16 +137,17 @@ for(const width of [1440,390,320]){
   const sorted=data.institutions.map((i:{url:string})=>i.url).sort((a:string,b:string)=>(expectedSites.get(a)??Infinity)-(expectedSites.get(b)??Infinity));
   expect(displayed.map(row=>row.url)).toEqual(sorted.slice(0,displayed.length));
   for(const row of displayed){const distance=expectedSites.get(row.url!);expect(row.text).toBe(distance===undefined?undefined:formatDistance(distance))}
-  if(width>850)expect(displayed.some(row=>(expectedSites.get(row.url!)??0)>5)).toBe(true);
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('background-color','rgb(23, 104, 212)');
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('border-radius','4px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  await expect(directory.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveCount(0);
-  const [afterSearch,afterLocality,afterNear]=await Promise.all([directory.getByRole('combobox',{name:'Buscar institución'}).boundingBox(),directory.getByRole('button',{name:'Localidad',exact:true}).boundingBox(),directoryToggle.boundingBox()]);
-  for(const [before,after] of [[searchBox,afterSearch],[localityBox,afterLocality],[nearBox,afterNear]]){expect(after!.width).toBeCloseTo(before!.width,0);expect(after!.x).toBeCloseTo(before!.x,0);}
+  await directory.getByRole('button',{name:'Mapa',exact:true}).click();
+  await expect(page.locator('.institution-results-map .near-reference-point')).toBeVisible();
+  await expect(page.locator('.institution-results-map .near-radius-circle')).toHaveCount(0);
   await expect(page.getByRole('region',{name:'Mapa de instituciones formativas'})).toBeVisible();
-  await directoryToggle.click();await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' registros encontrados');
+  await directory.getByRole('button',{name:'Lista',exact:true}).click();
+  await directory.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();
+  await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' instituciones encontradas');
   await expect(page.locator('.institution-distance')).toHaveCount(0);
   await page.goto('/#/cursos?anio=todos');
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
