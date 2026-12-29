@@ -129,6 +129,7 @@ for(const width of [1440,390,320]){
   await directoryToggle.click();await expect(directoryToggle).toHaveAttribute('aria-checked','true');
   await expect(panel.getByRole('slider')).toHaveCount(0);
   await panel.getByRole('button',{name:/Ver resultados/}).click();
+  await expect(panel).toHaveCount(0);await expect(directory.getByRole('button',{name:'Quitar filtro Cerca mío'})).toBeVisible();
   await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' instituciones encontradas');
   const directoryRows=page.locator('.directory-entry');
   const expectedSites=allSiteDistances(data.locations,point);

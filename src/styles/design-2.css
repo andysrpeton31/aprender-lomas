@@ -714,3 +714,11 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
  .catalogue-horizontal:not(.institution-catalogue) .catalogue-toolbar-controls{grid-template-columns:minmax(0,1fr) max-content}
  .catalogue-horizontal:not(.institution-catalogue) .catalogue-toolbar-controls>.filter-control:first-child{grid-column:1/-1}
 }
+
+/* The More label has a stable weight and intrinsic width in every state. */
+.catalogue-toolbar-controls .catalogue-more-trigger>.filter-trigger-text,
+.catalogue-toolbar-controls .catalogue-more-trigger.has-value>.filter-trigger-text{font-weight:700}
+.catalogue-horizontal .catalogue-toolbar-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content}
+.catalogue-horizontal.institution-catalogue .catalogue-toolbar-controls{grid-template-columns:minmax(0,1fr) max-content}
+@media(max-width:480px){.catalogue-horizontal:not(.institution-catalogue) .catalogue-toolbar-controls{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) max-content}}
+@media(max-width:360px){.catalogue-horizontal:not(.institution-catalogue) .catalogue-toolbar-controls{grid-template-columns:minmax(0,1fr) max-content}}
