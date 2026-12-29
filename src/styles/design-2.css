@@ -478,8 +478,8 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 }
 @media(max-width:720px){.catalogue-shell{padding-block-start:var(--space-8)}}
 
-/* Map mode is a viewport-sized workspace. The document scrolls only as far
-   as the catalogue's top; thereafter the complete map stays in view. */
+/* Map mode keeps a full viewport-sized catalogue workspace. The ordinary
+   page footer follows it, so visitors can still reach institutional links. */
 .catalogue-shell[data-view="map"]:has(.course-results-map){
  height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);
  padding-block:0 var(--space-16);gap:var(--space-12);
@@ -504,9 +504,7 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
  max-height:min(120px,20dvh);overflow-y:auto;
 }
 .catalogue-shell[data-view="map"]:has(.course-results-map) .filter-sidebar{max-height:100%}
-/* No content after the map workspace: continued page scroll cannot hide it.
-   The regular site footer returns in list mode and in empty map states. */
-.page-content:has(.catalogue-shell[data-view="map"] .course-results-map)>.site-footer{display:none}
+
 
 
 /* Hover palette: RGB midpoints between the previous hover and resting tone.
@@ -589,11 +587,15 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
 .filter-scroll-frame::before{top:0;background:linear-gradient(var(--retro-white),rgb(255 255 255 / 0))}
 .filter-scroll-frame::after{bottom:0;background:linear-gradient(rgb(255 255 255 / 0),var(--retro-white))}
 .filter-scroll-frame[data-scroll-top="true"]::before,.filter-scroll-frame[data-scroll-bottom="true"]::after{opacity:1}
-.filter-scroll-viewport{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:16px;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+.filter-scroll-viewport{min-height:0;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain;scroll-padding-block:16px;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
 .filter-sheet-content.filter-scroll-viewport{padding-top:16px}
 @media(min-width:851px){
  .catalogue-shell .filter-sidebar{overflow:visible;grid-template-rows:auto minmax(0,1fr);gap:8px}
- .catalogue-shell .filter-sidebar .filter-scroll-frame{min-height:0}
+ /* Keep 16px of content padding on both sides, including when overflow
+    starts. Extend the track into the existing right padding instead of
+    narrowing the filter cards. 4px gutter + 6px gap = 10px extension. */
+ .catalogue-shell .filter-sidebar .filter-scroll-frame{min-height:0;margin-inline-end:-10px}
+ .catalogue-shell .filter-sidebar .filter-scroll-frame::before,.catalogue-shell .filter-sidebar .filter-scroll-frame::after{inset-inline-end:10px}
  .filter-sidebar-scroll{padding:12px 6px 12px 0}
  .filter-sidebar-scroll .filter-scroll-content{display:grid;align-content:start;gap:16px}
 }

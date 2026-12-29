@@ -49,3 +49,27 @@ test('filters have inset scroll fades only where hidden content exists',async({p
   await expect(frame).toHaveAttribute('data-scroll-top','true');
  }
 });
+
+test('desktop filter cards retain their width as the scrollbar appears, with equal side insets',async({page})=>{
+ for(const width of [1440,1024]){
+  await page.setViewportSize({width,height:900});
+  await page.goto('/#/cursos?anio=todos');
+  const sidebar=page.locator('.filter-sidebar'),viewport=sidebar.locator('.filter-sidebar-scroll'),card=sidebar.locator('.course-near-card');
+  const geometry=()=>sidebar.evaluate(e=>{
+   const a=e.getBoundingClientRect(),b=e.querySelector('.course-near-card')!.getBoundingClientRect();
+   return {left:b.left-a.left,right:a.right-b.right,width:b.width};
+  });
+  await expect(card).toBeVisible();
+  const before=await geometry();
+  expect(Math.abs(before.left-before.right)).toBeLessThanOrEqual(1);
+  await expect(viewport).toHaveCSS('scrollbar-gutter','stable');
+  expect(await viewport.evaluate(e=>e.scrollHeight<=e.clientHeight+1)).toBeTruthy();
+  await sidebar.getByRole('button',{name:'Más filtros',exact:true}).click();
+  await expect.poll(()=>viewport.evaluate(e=>e.scrollHeight>e.clientHeight)).toBeTruthy();
+  const after=await geometry();
+  expect(Math.abs(after.width-before.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.left-after.right)).toBeLessThanOrEqual(1);
+  await sidebar.getByRole('button',{name:'Más filtros',exact:true}).click();
+  expect(Math.abs((await geometry()).width-before.width)).toBeLessThanOrEqual(1);
+ }
+});
