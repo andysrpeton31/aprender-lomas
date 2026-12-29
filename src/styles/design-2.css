@@ -551,6 +551,8 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .course-map-popup-list a:hover,.more-filters-trigger:hover,
 .institution-popup-close:hover:not(:focus-visible),
 .institution-carousel-actions .carousel-action:hover:not(:disabled){background:var(--hover-blue)}
+.contact-popover .contact-action:hover:not(:focus-visible),
+.enrollment-drawer-options .contact-action:hover:not(:focus-visible){background:var(--hover-soft)}
 .search-control:hover:not(:focus-within):not(:has(input:disabled,input[aria-invalid=true])),
 .autocomplete-hero .hero-search:hover:not(:focus-within),
 .help-search:hover:not(:focus-within):not(:has(input:disabled,input[aria-invalid=true])),
