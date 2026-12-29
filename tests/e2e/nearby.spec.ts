@@ -159,7 +159,7 @@ for(const width of [1440,390,320]){
   await page.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();
   await expect(results).toHaveText('532 cursos encontrados');
   await expect(page.locator('.course-distance')).toHaveCount(0);
-  if(width>850){await expect(group.getByRole('slider')).toHaveCount(0);await expect(card).toHaveAttribute('data-active','false');await expect(card).toContainText('radio de 5 km');}
+  await openFilters();await expect(group.getByRole('slider')).toHaveCount(0);await expect(card).toHaveAttribute('data-active','false');await expect(card).toContainText('radio de 5 km');
  });
 }
 test('denied location never changes results, requests only after explicit opt-in',async({page})=>{

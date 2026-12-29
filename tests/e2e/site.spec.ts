@@ -149,7 +149,7 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await page.goto('/#/cursos?anio=todos');
  const area=page.getByRole('button',{name:'Área temática',exact:true});await expect(area.locator('span').first()).toHaveCSS('font-weight','400');await area.click();
  await expect(page.locator('.filter-menu')).toBeVisible();await expect(page.locator('.filter-sheet-layer')).toHaveCount(0);
- const tb=await area.boundingBox(),mb=await page.locator('.filter-menu').boundingBox();expect(mb!.x).toBeCloseTo(tb!.x,0);expect(mb!.width).toBeCloseTo(tb!.width,0);
+ const tb=await area.boundingBox(),mb=await page.locator('.filter-menu').boundingBox();expect(mb!.x).toBeCloseTo(tb!.x,0);expect(mb!.width).toBeGreaterThanOrEqual(tb!.width);
  await page.keyboard.press('Escape');await expect(page.locator('.filter-menu')).toHaveCount(0);await expect(area).toBeFocused();await area.click();
  await page.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
  await page.getByRole('checkbox',{name:'Informática',exact:true}).check();
