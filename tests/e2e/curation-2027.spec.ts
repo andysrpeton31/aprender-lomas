@@ -5,7 +5,7 @@ test('curated 2027 courses, new sede and locality are visible across viewports',
   await page.goto('/#/cursos?anio=2027');
   await expect(page.locator('.results-heading p')).toHaveText('95 cursos encontrados');
   await page.goto('/#/cursos/actuacion-2027-12-a-18-anos');
-  await expect(page.getByRole('heading',{name:'Actuación',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Actuación',exact:true,level:1})).toBeVisible();
   await expect(page.locator('.requirements-list')).toContainText('De 12 a 18 años');
   await expect(page.locator('.course-facts')).toContainText('64 horas');
   await page.getByRole('link',{name:'Ver institución',exact:true}).click();
