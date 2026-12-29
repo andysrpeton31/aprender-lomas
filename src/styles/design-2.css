@@ -567,7 +567,7 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
 .accordion details:hover,.help-page .help-accordion details[open]:hover{background:var(--hover-card)}
 .footer-links a:hover:not(:focus-visible){color:#114892}
 .address-map-link:hover{color:var(--hover-primary)}
-.employment-banner .employment-action:hover:not(:focus-visible){background:#7cade8;border-color:#7cade8;color:var(--retro-ink)}
+.employment-banner .employment-action:hover:not(:focus-visible){border-color:#7cade8;color:white}
 .result-view-switch button[aria-pressed=true]:hover:not(:active){background:var(--hover-primary)}
 .result-view-switch button:not([aria-pressed=true]):hover{background:#e4f1fd}
 /* Leaflet has its own light-grey hover. Preserve its focus and disabled states. */

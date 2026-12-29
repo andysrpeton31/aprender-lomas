@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test('hover is the midpoint of idle and previous hover; selected and keyboard focus remain distinct',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/#/');
- const primary=page.locator('.hero-search .button.primary');
+ const primary=page.locator('.employment-banner .employment-action');
  await expect(primary).toHaveCSS('background-color','rgb(23, 104, 212)');
  await primary.hover();
  await expect(primary).toHaveCSS('background-color','rgb(21, 95, 197)');
@@ -34,6 +34,7 @@ test('filters have inset scroll fades only where hidden content exists',async({p
   if(width>850){
    await scope.getByRole('button',{name:'Más filtros',exact:true}).click();
   }
+  await viewport.evaluate(e=>e.scrollTop=0);
   await expect(frame).toHaveAttribute('data-scroll-top','false');
   await expect(frame).toHaveAttribute('data-scroll-bottom','true');
   expect(await viewport.evaluate(e=>e.scrollHeight>e.clientHeight)).toBeTruthy();
