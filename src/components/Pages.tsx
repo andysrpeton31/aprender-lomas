@@ -119,6 +119,7 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
  const search=<div className="catalogue-search"><Autocomplete hideEmpty value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={near.entries(courseEntries)} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
  const heading=filters.area.length===1?filters.area[0]:edition&&params.get("anio")&&params.get("anio")!=="todos"?"Cursos "+edition:"Cursos";
+ const chooseEdition=(v:number|null)=>{setEdition(v);setPage(1)};
  const activeCount=filterCount(filters)+Number(!!near.area);
  const openMore=()=>{draftNear.adopt(near.area,near.radius);setDraft(filters);setDraftEdition(edition)};
  const closeMore=()=>{draftNear.disable();setDraft(null)};
