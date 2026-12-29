@@ -478,34 +478,47 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 }
 @media(max-width:720px){.catalogue-shell{padding-block-start:var(--space-8)}}
 
-/* Map mode keeps a full viewport-sized catalogue workspace. The ordinary
-   page footer follows it, so visitors can still reach institutional links. */
+/* Map catalogue uses intrinsic grid height: the tallest column determines
+   section height, so the footer follows the map, its note or expanded filters.
+   A viewport-relative map height is independent of the sidebar's content. */
 .catalogue-shell[data-view="map"]:has(.course-results-map){
- height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);
+ height:auto;min-height:0;grid-template-rows:auto auto;
  padding-block:0 var(--space-16);gap:var(--space-12);
 }
 .catalogue-shell[data-view="map"]:has(.course-results-map) .catalogue-layout{
- min-height:0;height:100%;
+ min-height:0;height:auto;align-items:start;
 }
 .catalogue-shell[data-view="map"]:has(.course-results-map) .results{
- display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0;
+ display:grid;grid-template-rows:auto auto;height:auto;min-height:0;
 }
 .catalogue-shell[data-view="map"]:has(.course-results-map) .results-heading{
  margin-bottom:var(--space-8);
 }
 .catalogue-shell[data-view="map"]:has(.course-results-map) .course-map-view{
- grid-template-rows:auto minmax(0,1fr);min-height:0;height:100%;
+ grid-template-rows:auto auto;min-height:0;height:auto;
 }
 .catalogue-shell[data-view="map"]:has(.course-results-map) .course-map-view:has(.course-map-note){
- grid-template-rows:auto minmax(0,1fr) auto;
+ grid-template-rows:auto auto auto;
 }
-.catalogue-shell[data-view="map"] .course-results-map{height:100%;min-height:0}
+.catalogue-shell[data-view="map"] .course-results-map{
+ height:max(240px,calc(100dvh - var(--catalogue-search-height) - 208px));min-height:0
+}
 .catalogue-shell[data-view="map"]:has(.course-results-map) .course-map-note{
- max-height:min(120px,20dvh);overflow-y:auto;
+ max-height:none;overflow:visible;
 }
-.catalogue-shell[data-view="map"]:has(.course-results-map) .filter-sidebar{max-height:100%}
-
-
+@media(min-width:851px){
+ /* In map mode allow the filters to expand in normal flow. Keep the map
+    pinned while navigating the extra filters, bounded by the catalogue. */
+ .catalogue-shell[data-view="map"]:has(.course-results-map) .filter-sidebar{
+  position:relative;top:auto;max-height:none;
+ }
+ .catalogue-shell[data-view="map"]:has(.course-results-map) .results{
+  position:sticky;top:calc(var(--catalogue-search-height) + var(--space-12));align-self:start;
+ }
+ .catalogue-shell[data-view="map"]:has(.course-results-map) .results-heading{
+  position:static;top:auto;
+ }
+}
 
 /* Hover palette: RGB midpoints between the previous hover and resting tone.
    Keep selected, keyboard-focus and pressed states at their existing strength. */
