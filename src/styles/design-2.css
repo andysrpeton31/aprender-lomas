@@ -477,3 +477,33 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
  .catalogue-shell .filter-sidebar:has(.filter-menu){z-index:45}
 }
 @media(max-width:720px){.catalogue-shell{padding-block-start:var(--space-8)}}
+
+/* Map mode is a viewport-sized workspace. The document scrolls only as far
+   as the catalogue's top; thereafter the complete map stays in view. */
+.catalogue-shell[data-view="map"]:has(.course-results-map){
+ height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);
+ padding-block:0 var(--space-16);gap:var(--space-12);
+}
+.catalogue-shell[data-view="map"]:has(.course-results-map) .catalogue-layout{
+ min-height:0;height:100%;
+}
+.catalogue-shell[data-view="map"]:has(.course-results-map) .results{
+ display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0;
+}
+.catalogue-shell[data-view="map"]:has(.course-results-map) .results-heading{
+ margin-bottom:var(--space-8);
+}
+.catalogue-shell[data-view="map"]:has(.course-results-map) .course-map-view{
+ grid-template-rows:auto minmax(0,1fr);min-height:0;height:100%;
+}
+.catalogue-shell[data-view="map"]:has(.course-results-map) .course-map-view:has(.course-map-note){
+ grid-template-rows:auto minmax(0,1fr) auto;
+}
+.catalogue-shell[data-view="map"] .course-results-map{height:100%;min-height:0}
+.catalogue-shell[data-view="map"]:has(.course-results-map) .course-map-note{
+ max-height:min(120px,20dvh);overflow-y:auto;
+}
+.catalogue-shell[data-view="map"]:has(.course-results-map) .filter-sidebar{max-height:100%}
+/* No content after the map workspace: continued page scroll cannot hide it.
+   The regular site footer returns in list mode and in empty map states. */
+.page-content:has(.catalogue-shell[data-view="map"] .course-results-map)>.site-footer{display:none}
