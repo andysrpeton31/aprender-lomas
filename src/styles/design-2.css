@@ -253,7 +253,7 @@ h3{letter-spacing:-.024em}
  .hero-links a{font-size:11px;min-width:0;min-height:44px;padding:6px 3px;gap:3px}
  .hero-links a .svg-icon{width:14px;height:14px}
  .stat-grid{grid-template-columns:1fr;gap:8px;padding-block:12px 0}
- .stat,.stat:first-child,.stat:last-child{gap:6px;min-height:144px;flex-direction:column;align-items:flex-start;padding-block:var(--space-16);background-size:100% 100%,cover}
+ .stat,.stat:first-child,.stat:last-child{gap:6px;min-height:144px;flex-direction:column;align-items:flex-start;padding-block:var(--card-padding-block);background-size:100% 100%,cover}
  .stat strong{font-size:42px;width:auto}
  .stat>div{max-width:76%}
  .stat span{font-size:19px}
