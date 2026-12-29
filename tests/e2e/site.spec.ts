@@ -1368,8 +1368,9 @@ test('institution advanced filters and stable count badges across responsive wid
   await toggle.click();await expect(toggle).toHaveAttribute('aria-checked','false');
   await panel.getByRole('button',{name:'Localidad',exact:true}).click();await panel.getByRole('radio',{name:'Banfield',exact:true}).check();
   await panel.getByRole('button',{name:/Ver resultados/}).click();
+  await expect(panel).toHaveCount(0);
   await expect(more.locator('.filter-count-badge')).toHaveText('1');
-  await expect(page.getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
+  await expect(page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Localidad',exact:true})).toContainText('Banfield');
   expect((await more.boundingBox())!.width).toBeCloseTo(before.width,0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  }
