@@ -449,3 +449,31 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .page-intro .page-subtitle{margin-top:var(--space-12);font-size:clamp(20px,2.2vw,32px);line-height:1.3;font-weight:500;overflow-wrap:anywhere}
 .page-intro .institution-site{color:var(--site-muted);text-transform:uppercase}
 .page-intro .course-category-subtitle{color:var(--site-ink)}
+
+/* Catalogue: the controls stay above the scrolling results, with a 16px
+   white top inset. Measured header height follows active chips and breakpoints. */
+.catalogue-shell{--catalogue-search-height:0px;padding-block-start:var(--space-16)}
+.catalogue-shell .catalogue-search-head{
+ position:sticky;top:0;z-index:40;background:var(--retro-white);
+ padding-block:var(--space-16) var(--space-12);
+}
+.catalogue-shell .catalogue-search-head .active-filters-row .active-filters{
+ flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+}
+.catalogue-shell .results-heading{
+ position:sticky;top:var(--catalogue-search-height);z-index:20;
+ background:var(--retro-white);padding-block:var(--space-8);
+ box-shadow:0 var(--space-8) 0 var(--retro-white);
+}
+.catalogue-shell .results{scroll-margin-top:var(--catalogue-search-height)}
+.catalogue-shell .results .course-card{scroll-margin-top:calc(var(--catalogue-search-height) + 72px)}
+@media(min-width:851px){
+ .catalogue-shell .filter-sidebar{
+  position:sticky;top:calc(var(--catalogue-search-height) + var(--space-8));
+  align-self:start;z-index:25;
+  max-height:max(120px,calc(100dvh - var(--catalogue-search-height) - var(--space-24)));
+  overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent;
+ }
+ .catalogue-shell .filter-sidebar:has(.filter-menu){z-index:45}
+}
+@media(max-width:720px){.catalogue-shell{padding-block-start:var(--space-8)}}

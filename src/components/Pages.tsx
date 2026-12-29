@@ -85,6 +85,13 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const [view,setView]=useState<"list"|"map">(params.get("vista")==="mapa"?"map":"list");
  const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>params.get("anio")==="todos"?null:/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):latestEdition(data.courses)),[draftEdition,setDraftEdition]=useState<number|null>(null),[more,setMore]=useState(false);const compact=useCompactFilters(),moreId=useId();
  const near=useNear(),draftNear=useNearState(true);const previousNear=useRef(near.area);
+ const catalogueShell=useRef<HTMLElement>(null),catalogueSearch=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{
+  const shell=catalogueShell.current,head=catalogueSearch.current;if(!shell||!head)return;
+  const measure=()=>shell.style.setProperty("--catalogue-search-height",head.getBoundingClientRect().height+"px");
+  measure();const observer=new ResizeObserver(measure);observer.observe(head);
+  return()=>observer.disconnect();
+ },[]);
  useEffect(()=>{if(!compact){setDraft(null);draftNear.disable()}},[compact]);
  useEffect(()=>{if(previousNear.current!==near.area){setPage(1);previousNear.current=near.area}},[near.area]);
  const candidates=useMemo(()=>data.courses.filter(c=>(!near.area||near.courseDistances.has(c.url))&&(edition===null||courseEdition(c)===edition)&&matchesFilters(c,filters,localityCourses,details.courses[c.url])),[near.area,near.courseDistances,edition,filters]);
@@ -103,8 +110,8 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const chooseEdition=(v:number|null)=>{setEdition(v);setPage(1)};
  const mobileFilterCount=filterCount(filters)+Number(!!near.area);
  return <><PageTitle entity={filters.area.length===1?"areas":filters.locality?"localities":"courses"} title={heading} crumbs={heading!=="Cursos"?[{label:"Cursos",href:catalog()}]:undefined} description="Encontrá cursos y propuestas de formación en Lomas de Zamora."/>
- <section className="container section catalogue-shell">
-  <div className="catalogue-search-head">
+ <section ref={catalogueShell} className="container section catalogue-shell">
+  <div ref={catalogueSearch} className="catalogue-search-head">
    {search}
    {compact&&<div className="mobile-filter-toolbar"><div className="mobile-filter-row"><FilterDropdown label="Localidad" values={filters.locality?[filters.locality]:[]} onChange={v=>changeFilters({...filters,locality:v[0]||""})} options={localitiesList} placeholder="Todas las localidades" compact/><Button type="button" variant="tertiary" className={"mobile-more-filters"+(mobileFilterCount?" filter-mobile-active":"")} aria-haspopup="dialog" aria-expanded={!!draft} onClick={()=>{draftNear.adopt(near.area,near.radius);setDraft(filters);setDraftEdition(edition)}}><span>Más filtros{mobileFilterCount>0?" ("+mobileFilterCount+")":""}</span><FilterIcon name="tune"/></Button></div></div>}
    <ActiveFilters filters={filters} onChange={changeFilters} query={query} onClearQuery={()=>{setQuery("");setPage(1)}} edition={edition} onClearEdition={clearEdition} onClearAll={clear}/>

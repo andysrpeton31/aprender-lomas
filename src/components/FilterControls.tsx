@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useLayoutEffect,useId,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
 import {createPortal} from "react-dom";
 import {Button} from "./UI";
 import {iconMask,type MaterialIconName} from "./materialIcons";
@@ -35,6 +35,21 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
  const {label,values,placeholder,inline=false,multi=false,compact=false}=props,[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]);
  const mobile=useCompactFilters(),id=useId(),anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),panel=useRef<HTMLDivElement>(null);
  const geometry=useDropdownGeometry(trigger,panel,".choice-option",open&&!mobile&&!inline,6,360);
+ // A catalogue sidebar can scroll independently when expanded. Position the
+ // dropdown against its trigger in viewport coordinates so it isn't clipped.
+ const [floatingStyle,setFloatingStyle]=useState<CSSProperties>({});
+ useLayoutEffect(()=>{
+  const target=trigger.current;
+  if(!open||mobile||inline||!target?.closest(".catalogue-shell .filter-sidebar")){setFloatingStyle({});return}
+  const place=()=>{
+   const rect=target.getBoundingClientRect();
+   setFloatingStyle({position:"fixed",left:rect.left,right:"auto",width:rect.width,
+    top:geometry.above?"auto":rect.bottom+6,bottom:geometry.above?window.innerHeight-rect.top+6:"auto"});
+  };
+  place();window.addEventListener("scroll",place,true);window.addEventListener("resize",place);
+  window.visualViewport?.addEventListener("resize",place);
+  return()=>{window.removeEventListener("scroll",place,true);window.removeEventListener("resize",place);window.visualViewport?.removeEventListener("resize",place)};
+ },[open,mobile,inline,geometry.above]);
  const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
  const previousMobile=useRef(mobile);
  useEffect(()=>{if(previousMobile.current!==mobile){setOpen(false);previousMobile.current=mobile}},[mobile]);
@@ -55,7 +70,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
     <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} aria-expanded={open} onClick={begin}>
      <span>{triggerText}</span><FilterIcon name="chevron"/>
     </button>
-    {open&&!mobile&&<div ref={panel} id={id} className={"filter-menu viewport-dropdown"+(geometry.above?" opens-up":"")+(geometry.height<geometry.minimum?" compact-menu":"")} style={{maxHeight:geometry.height}}>
+    {open&&!mobile&&<div ref={panel} id={id} className={"filter-menu viewport-dropdown"+(geometry.above?" opens-up":"")+(geometry.height<geometry.minimum?" compact-menu":"")} style={{maxHeight:geometry.height,...floatingStyle}}>
      <ChoiceList {...props} values={multi?draft:values} onChange={multi?setDraft:props.onChange} onDone={()=>close(true)}/>
      {multi&&<div className="filter-menu-actions"><Button onClick={apply}>Confirmar ({draft.length})</Button><Button variant="tertiary" onClick={()=>setDraft([])}>Limpiar</Button></div>}
     </div>}
