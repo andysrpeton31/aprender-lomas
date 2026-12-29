@@ -16,7 +16,7 @@ for(const width of [1440,390,320]){
   await expect(page.getByRole('button',{name:'Buscar',exact:true})).toHaveCount(0);
   await expect(page.getByRole('switch',{name:'Cerca mío'})).toHaveCount(0);
   await home.press('Enter');
-  const results=page.locator('.results-heading p');await expect(results).toHaveText('532 cursos encontrados');
+  const results=page.locator('.results-heading p');await expect(results).toHaveText('549 cursos encontrados');
   await expect(page.locator('.catalogue-search-row').getByRole('switch')).toHaveCount(0);
   const drawer=width<=850?page.getByRole('dialog',{name:'Filtrar cursos'}):page.getByRole('region',{name:'Filtrar cursos'});
   const openFilters=async()=>{if(!await drawer.count())await page.locator('.catalogue-toolbar-controls').getByRole('button',{name:/^Más filtros/}).click()};
@@ -49,7 +49,7 @@ for(const width of [1440,390,320]){
   await expect(slider).toHaveAttribute('step','1');
   await expect(slider).toHaveAttribute('aria-valuetext','5 km');
   await expect(slider).toHaveCSS('height','32px');
-  await expect(results).toHaveText('532 cursos encontrados');
+  await expect(results).toHaveText('549 cursos encontrados');
   await drawer.getByRole('button',{name:/Ver resultados/}).click();
   await expect(drawer).toHaveCount(0);
   await expect(results).toHaveText(expected(5).courses.size+' cursos encontrados');
@@ -153,7 +153,7 @@ for(const width of [1440,390,320]){
   await page.goto('/#/cursos?anio=todos');
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();
-  await expect(results).toHaveText('532 cursos encontrados');
+  await expect(results).toHaveText('549 cursos encontrados');
   await expect(page.locator('.course-distance')).toHaveCount(0);
   await openFilters();await expect(group.getByRole('slider')).toHaveCount(0);await expect(card).toHaveAttribute('data-active','false');await expect(card).toContainText('radio de 5 km');
  });
@@ -165,13 +165,13 @@ test('denied location never changes results, requests only after explicit opt-in
   Object.defineProperty(navigator.geolocation,'getCurrentPosition',{value:(_ok:unknown,fail:(e:{code:number})=>void)=>{calls++;fail({code:1})}});
  });
  await page.goto('/#/cursos?anio=todos');
- await expect(page.locator('.results-heading p')).toHaveText('532 cursos encontrados');
+ await expect(page.locator('.results-heading p')).toHaveText('549 cursos encontrados');
  expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(0);
  await page.getByRole('button',{name:/^Más filtros/}).click();
  await page.getByRole('switch',{name:'Cerca mío'}).click();
  await expect(page.getByRole('status').filter({hasText:'No tenemos permiso'})).toBeVisible();
  await expect(page.getByRole('switch',{name:'Cerca mío'})).toHaveAttribute('aria-checked','false');
- await expect(page.locator('.results-heading p')).toHaveText('532 cursos encontrados');
+ await expect(page.locator('.results-heading p')).toHaveText('549 cursos encontrados');
  expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(1);
 });
 

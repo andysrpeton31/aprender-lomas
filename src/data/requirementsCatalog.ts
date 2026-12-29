@@ -783,5 +783,13 @@ export const requirementsCatalog = {
         "icon": "description"
       }
     ]
-  }
+  },
+ "Primaria completa.": {items:[{text:"Primaria completa.",icon:"school"}]},
+ "Tras aprobar la formación básica.": {items:[{text:"Tras aprobar la formación básica.",icon:"school"}]},
+ "Después de aprobar el entrenamiento básico.": {items:[{text:"Después de aprobar el entrenamiento básico.",icon:"school"}]},
+ "Después de aprobar el nivel Preparatorio de Máster.": {items:[{text:"Después de aprobar el nivel Preparatorio de Máster.",icon:"school"}]},
+ "Contar con título secundario o constancia de título en trámite. En caso de estar cursando el último año, constancia de alumno regular.": {items:[{text:"Contar con título secundario o constancia de título en trámite. En caso de estar cursando el último año, constancia de alumno regular.",icon:"school"}]},
+ "De 12 a 18 años": {items:[{text:"De 12 a 18 años",icon:"person"}]},
+ "Destinado a mayores de 8 años": {items:[{text:"Destinado a mayores de 8 años",icon:"person"}]},
+ "Después de aprobar la formación básica.": {items:[{text:"Después de aprobar la formación básica.",icon:"school"}]}
 } as const;

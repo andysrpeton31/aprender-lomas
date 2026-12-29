@@ -1,0 +1,883 @@
+{
+  "source": "APRENDER LOMAS CURSOS 2027 (1).xlsx",
+  "sheets": [
+    "2027",
+    "centros 2027"
+  ],
+  "imported": "2026-12-29",
+  "policy": "Prioridad al dato curado. Se reutilizan URL/ID de la ficha existente por identidad inequívoca sin edición anterior explícita; las nuevas fichas sin URL pública verificada usan rutas internas. No se copian inscripciones de ediciones anteriores. Los campos ausentes conservan el scraping salvo No disponible explícito. Los datos de contacto de los centros se sincronizan también en las fichas anteriores vinculadas; los registros históricos originales permanecen en los fragmentos del scraping.",
+  "courses": [
+    {
+      "row": 2,
+      "slug": "reparacion-de-celulares-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/reparacion-de-celulares-2027-1075",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica"
+    },
+    {
+      "row": 3,
+      "slug": "electricista-domiciliario-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electricista-domiciliario-2027-1j1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica"
+    },
+    {
+      "row": 4,
+      "slug": "reparacion-e-instalacion-de-aires-acondicionados-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/reparacion-e-instalacion-de-aires-5675",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica"
+    },
+    {
+      "row": 5,
+      "slug": "marketing-digital-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/marketing-digital-2027-19",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica"
+    },
+    {
+      "row": 6,
+      "slug": "introduccion-a-la-ia-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/introduccion-a-la-ia-2027-19",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica"
+    },
+    {
+      "row": 7,
+      "slug": "introduccion-a-la-tecnologia-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/introduccion-a-la-tecnologia-2027-19",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica"
+    },
+    {
+      "row": 8,
+      "slug": "teatro-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/teatro-19",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/cepeac-principal"
+    },
+    {
+      "row": 9,
+      "slug": "arbitros-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/arbitros-deportes",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladearbitros-principal"
+    },
+    {
+      "row": 10,
+      "slug": "profesorado-de-danza-con-orientacion-en-danzas-folkloricas-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-danza-con-orientacion-en-danzas-fol",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladedanzastradionales"
+    },
+    {
+      "row": 11,
+      "slug": "profesorado-de-danza-con-orientacion-en-expresion-corporal-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-danza-con-orientacion-en-expresion",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladedanzastradionales"
+    },
+    {
+      "row": 12,
+      "slug": "profesorado-de-danzas-contemporaneas-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-danzas-contemporaneas-18",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladedanzastradionales"
+    },
+    {
+      "row": 13,
+      "slug": "tecnicatura-superior-en-interpretacion-y-coreografia-de-tango-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-superior-en-interpretacion-y-coreograf",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladedanzastradionales"
+    },
+    {
+      "row": 14,
+      "slug": "electromecanica-2027-eest-n-1",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electromecanica-electromecanica",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg1-principal"
+    },
+    {
+      "row": 15,
+      "slug": "electronica-2027-eest-n-1",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electronica-electronica",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg1-principal"
+    },
+    {
+      "row": 16,
+      "slug": "informatica-profesional-y-personal-2027-eest-n-2",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/informatica-profesional-y-personal-informatica",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg2-principal"
+    },
+    {
+      "row": 17,
+      "slug": "programacion-2027-eest-n-2",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/programacion-informatica",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg2-principal"
+    },
+    {
+      "row": 18,
+      "slug": "electronica-2027-eest-n-3",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electronica-electronica-1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg3-principal"
+    },
+    {
+      "row": 19,
+      "slug": "informatica-profesional-y-personal-2027-eest-n-3",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/informatica-profesional-y-personal-informatica-1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg3-principal"
+    },
+    {
+      "row": 20,
+      "slug": "quimica-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/quimica-quimica",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg3-principal"
+    },
+    {
+      "row": 21,
+      "slug": "electromecanica-2027-eest-n-4",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electromecanica-electromecanica-1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg4-principal"
+    },
+    {
+      "row": 22,
+      "slug": "maestro-mayor-de-obras-2027-eest-n-4",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/maestro-mayor-de-obras-construcciones",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg4-principal"
+    },
+    {
+      "row": 23,
+      "slug": "mecanica-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/mecanica-mecanica-metalmecani",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg4-principal"
+    },
+    {
+      "row": 24,
+      "slug": "ciclo-tecnico-profesional-en-maestro-mayor-de-obras-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/ciclo-tecnico-profesional-en-maestro-mayor-de-obra",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg4-principal"
+    },
+    {
+      "row": 25,
+      "slug": "electromecanica-2027-eest-n-5",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electromecanica-electromecanica-2",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg5-principal"
+    },
+    {
+      "row": 26,
+      "slug": "electronica-2027-eest-n-5",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electronica-electronica-2",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg5-principal"
+    },
+    {
+      "row": 27,
+      "slug": "automotores-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/automotores-automotriz",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg5-principal"
+    },
+    {
+      "row": 28,
+      "slug": "electromecanica-2027-eest-n-6",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/electromecanica-electromecanica-3",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg6-principal"
+    },
+    {
+      "row": 29,
+      "slug": "maestro-mayor-de-obras-2027-eest-n-6",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/maestro-mayor-de-obras-construcciones-1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg6-principal"
+    },
+    {
+      "row": 30,
+      "slug": "tecnologia-de-los-alimentos-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnologia-de-los-alimentos-industria-alimentari",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg6-principal"
+    },
+    {
+      "row": 31,
+      "slug": "multimedios-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/multimedios-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg7-principal"
+    },
+    {
+      "row": 32,
+      "slug": "programacion-2027-eest-n-7",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/programacion-informatica-1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg7-principal"
+    },
+    {
+      "row": 33,
+      "slug": "maestro-mayor-de-obras-2027-eest-n-8",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/maestro-mayor-de-obras-construcciones-2",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg8-principal"
+    },
+    {
+      "row": 34,
+      "slug": "administracion-de-las-organizaciones-2027-eest-n-8",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/administracion-de-las-organizaciones-administracio",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg8-principal"
+    },
+    {
+      "row": 35,
+      "slug": "maestro-mayor-de-obras-2027-eest-n-9",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/maestro-mayor-de-obras-construcciones-3",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-principal"
+    },
+    {
+      "row": 36,
+      "slug": "turismo-2027-eest-n-9-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/turismo-hoteleria-y-turismo-1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-principal"
+    },
+    {
+      "row": 37,
+      "slug": "turismo-2027-eest-n-9-anexo-mascagni",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/turismo-hoteleria-y-turismo",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-anexo-mas"
+    },
+    {
+      "row": 38,
+      "slug": "administracion-de-las-organizaciones-2027-eest-n-9",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/administracion-de-las-organizaciones-administrac-1",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-principal"
+    },
+    {
+      "row": 39,
+      "slug": "tecnicatura-en-diseno-y-mantenimiento-de-espacios-verdes-2027",
+      "url": "#/cursos/tecnicatura-en-diseno-y-mantenimiento-de-espacios-verdes-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldearboriculturajardineriayecologia",
+      "previousEdition": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tec-dis-y-mant-de-espacios-verdes"
+    },
+    {
+      "row": 40,
+      "slug": "tecnicatura-superior-en-paisajismo-2027",
+      "url": "#/cursos/tecnicatura-superior-en-paisajismo-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldearboriculturajardineriayecologia",
+      "previousEdition": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tec-paisajismo"
+    },
+    {
+      "row": 41,
+      "slug": "tecnicatura-en-arboricultura-y-practica-de-vivero-2027",
+      "url": "#/cursos/tecnicatura-en-arboricultura-y-practica-de-vivero-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldearboriculturajardineriayecologia",
+      "previousEdition": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/arboricultura-y-practica-de-vivero-ambiente"
+    },
+    {
+      "row": 42,
+      "slug": "tecnicatura-en-ecologia-aplicada-2027",
+      "url": "#/cursos/tecnicatura-en-ecologia-aplicada-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldearboriculturajardineriayecologia",
+      "previousEdition": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tec-ecologia-aplicada-ambiente"
+    },
+    {
+      "row": 43,
+      "slug": "tecnicatura-en-actuacion-teatral-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-en-actuacion-teatral-industrias-cultur",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeartedramatico-principal"
+    },
+    {
+      "row": 44,
+      "slug": "actuacion-2027-12-a-18-anos",
+      "url": "#/cursos/actuacion-2027-12-a-18-anos",
+      "action": "nueva",
+      "institutionUrl": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "missingFormationType": true
+    },
+    {
+      "row": 45,
+      "slug": "actuacion-2027-mayores-de-18-anos",
+      "url": "#/cursos/actuacion-2027-mayores-de-18-anos",
+      "action": "nueva",
+      "institutionUrl": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "missingFormationType": true
+    },
+    {
+      "row": 46,
+      "slug": "clown-2027",
+      "url": "#/cursos/clown-2027",
+      "action": "nueva",
+      "institutionUrl": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "missingFormationType": true
+    },
+    {
+      "row": 47,
+      "slug": "titeres-y-objetos-2027",
+      "url": "#/cursos/titeres-y-objetos-2027",
+      "action": "nueva",
+      "institutionUrl": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "missingFormationType": true
+    },
+    {
+      "row": 48,
+      "slug": "actuacion-lo-que-puede-un-cuerpo-2027",
+      "url": "#/cursos/actuacion-lo-que-puede-un-cuerpo-2027",
+      "action": "nueva",
+      "institutionUrl": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "missingFormationType": true
+    },
+    {
+      "row": 49,
+      "slug": "maquillaje-artistico-y-efectos-especiales-2027",
+      "url": "#/cursos/maquillaje-artistico-y-efectos-especiales-2027",
+      "action": "nueva",
+      "institutionUrl": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "missingFormationType": true
+    },
+    {
+      "row": 50,
+      "slug": "expresion-corporal-2027",
+      "url": "#/cursos/expresion-corporal-2027",
+      "action": "nueva",
+      "institutionUrl": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "missingFormationType": true
+    },
+    {
+      "row": 51,
+      "slug": "profesorado-de-arte-en-artes-visuales-orientaciones-grabado-pintura-o-escultura-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-arte-en-artes-visuales-or-industria",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeartesvisuales-principal"
+    },
+    {
+      "row": 52,
+      "slug": "tecnico-ceramista-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnico-ceramista-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeceramica-principal"
+    },
+    {
+      "row": 53,
+      "slug": "introduccion-a-la-comedia-musical-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/introduccion-a-la-comedia-musical-industrias-cultu",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldecomediamusical-principal"
+    },
+    {
+      "row": 54,
+      "slug": "maquillaje-y-caracterizacion-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/maquillaje-y-caracterizacion-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldecomediamusical-principal"
+    },
+    {
+      "row": 55,
+      "slug": "teatro-fisico-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/teatro-fisico-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldecomediamusical-principal"
+    },
+    {
+      "row": 56,
+      "slug": "tecnica-de-danza-tap-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnica-de-danza-tap-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldecomediamusical-principal"
+    },
+    {
+      "row": 57,
+      "slug": "tecnicatura-en-interprete-de-comedia-musical-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/interprete-en-comedia-musical-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldecomediamusical-principal"
+    },
+    {
+      "row": 58,
+      "slug": "talleres-danza-contemporanea-2027",
+      "url": "#/cursos/talleres-danza-contemporanea-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldedanzaclasica-principal",
+      "missingFormationType": true
+    },
+    {
+      "row": 59,
+      "slug": "talleres-danza-clasica-2027",
+      "url": "#/cursos/talleres-danza-clasica-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldedanzaclasica-principal",
+      "missingFormationType": true
+    },
+    {
+      "row": 60,
+      "slug": "tecnicatura-en-interprete-de-la-danza-y-talleres-danza-clasica-2027",
+      "url": "#/cursos/tecnicatura-en-interprete-de-la-danza-y-talleres-danza-clasica-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldedanzaclasica-principal"
+    },
+    {
+      "row": 61,
+      "slug": "tecnicatura-superior-en-enfermeria-2027-escuela-de-enfermeria",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-superior-en-enfermeria-salud",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeenfermeriaeinstrumentacionquirur"
+    },
+    {
+      "row": 62,
+      "slug": "tecnicatura-superior-en-instrumentacion-quirurgica-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-superior-en-instrumentacion-salud",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeenfermeriaeinstrumentacionquirur"
+    },
+    {
+      "row": 63,
+      "slug": "guardavidas-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/guardavidas-deportes",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeguardavidas-principal"
+    },
+    {
+      "row": 64,
+      "slug": "fotografia-nivel-1-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/fotografia-nivel-1-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 65,
+      "slug": "fotografia-nivel-2-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/fotografia-nivel-2-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 66,
+      "slug": "fotoperiodismo-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/fotoperiodismo-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 67,
+      "slug": "taller-de-animacion-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/animacion-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 68,
+      "slug": "grips-y-electricos-tecnica-en-rodajes-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/grips-y-electricos-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 69,
+      "slug": "introduccion-al-lenguaje-audiovisual-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/introduccion-al-lenguaje-audiovisual-industrias-cu",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 70,
+      "slug": "actuacion-frente-a-camara-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/actuacion-frente-a-camara-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 71,
+      "slug": "tecnicatura-en-fotografia-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-en-fotografia-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 72,
+      "slug": "tecnicatura-en-realizacion-de-cine-tv-y-video-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-en-realizacion-de-cine-tv-y-industrias",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 73,
+      "slug": "taller-de-podcast-y-streaming-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/taller-de-podcast-y-streaming-18",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 74,
+      "slug": "cine-comunitario-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/cine-comunitario-industrias-culturale",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal"
+    },
+    {
+      "row": 75,
+      "slug": "tecnicatura-superior-en-gastronomia-2027",
+      "url": "#/cursos/tecnicatura-superior-en-gastronomia-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica173-principal"
+    },
+    {
+      "row": 76,
+      "slug": "profesorado-de-musica-con-orientacion-en-educacion-musical-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-musica-con-orientacion-en-educacion",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 77,
+      "slug": "profesorado-de-musica-con-orientacion-en-canto-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-musica-con-orientacion-en-canto-18",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 78,
+      "slug": "profesorado-de-musica-con-orientacion-en-composicion-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-musica-con-orientacion-en-composici",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 79,
+      "slug": "profesorado-de-musica-con-orientacion-en-instrumento-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-musica-con-orientacion-en-instrumen",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 80,
+      "slug": "profesorado-de-musica-con-orientacion-en-direccion-coral-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-musica-con-orientacion-en-direccion",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 81,
+      "slug": "tecnicatura-en-capacitacion-instrumental-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-en-capacitacion-instrumental-18",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 82,
+      "slug": "tecnicatura-en-capacitacion-vocal-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-en-capacitacion-vocal-18",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 83,
+      "slug": "tecnicatura-en-direccion-coral-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-en-direccion-coral-18",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal"
+    },
+    {
+      "row": 84,
+      "slug": "profesor-preparatorio-de-coro-2027",
+      "url": "#/cursos/profesor-preparatorio-de-coro-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal",
+      "missingFormationType": true
+    },
+    {
+      "row": 85,
+      "slug": "tecnicatura-superior-en-analisis-de-sistemas-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/analista-de-sistemas-informatica",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica172-principal"
+    },
+    {
+      "row": 86,
+      "slug": "tecnico-superior-en-acompanamiento-terapeutico-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnico-superior-en-acompanamiento-terap-salud",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica172-principal"
+    },
+    {
+      "row": 87,
+      "slug": "tecnico-superior-en-practicas-deportivas-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnico-superior-en-practicas-deportivas-deportes",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica172-principal"
+    },
+    {
+      "row": 88,
+      "slug": "tecnico-superior-en-comunicacion-multimedial-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tenico-superior-en-comunicacion-multimed-informati",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica172-principal"
+    },
+    {
+      "row": 89,
+      "slug": "tecnicatura-superior-en-desarrollo-de-software-2027",
+      "url": "#/cursos/tecnicatura-superior-en-desarrollo-de-software-2027",
+      "action": "nueva",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica172-principal",
+      "previousEdition": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-superior-en-desarrollo-de-software-202"
+    },
+    {
+      "row": 90,
+      "slug": "tecnicatura-superior-en-enfermeria-2027-isft-n-173",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/enfermero-salud",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica173-principal"
+    },
+    {
+      "row": 91,
+      "slug": "tecnico-superior-en-guia-de-turismo-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnico-superior-en-guia-de-turismo-hoteleria-y-tu",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica173-principal"
+    },
+    {
+      "row": 92,
+      "slug": "tecnico-superior-en-hoteleria-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnico-superior-en-hoteleria-hoteleria-y-turismo",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica173-principal"
+    },
+    {
+      "row": 93,
+      "slug": "tecnico-superior-en-turismo-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnico-superior-en-turismo-hoteleria-y-turismo",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica173-principal"
+    },
+    {
+      "row": 94,
+      "slug": "tecnico-superior-en-ceremonial-y-protocolo-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tenctico-superior-en-ceremonial-y-protoc-comunicac",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica173-principal"
+    },
+    {
+      "row": 95,
+      "slug": "profesorado-de-educacion-secundaria-tecnico-profesional-en-automotores-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/profesorado-de-educacion-secundaria-tecn-automotri",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica18-principal"
+    },
+    {
+      "row": 96,
+      "slug": "tecnicatura-superior-en-fonoaudiologia-2027",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/categories/courses/tecnicatura-superior-en-fonoaudiologia-24",
+      "action": "actualizada",
+      "institutionUrl": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica18-principal"
+    }
+  ],
+  "institutions": [
+    {
+      "row": 2,
+      "slug": "escuela-de-arbitros-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladearbitros-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 3,
+      "slug": "escuela-de-educacion-secundaria-tecnica-n-1-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg1-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 4,
+      "slug": "escuela-de-educacion-secundaria-tecnica-n-2-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg2-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 5,
+      "slug": "escuela-de-educacion-secundaria-tecnica-n-3-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg3-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 6,
+      "slug": "escuela-de-educacion-secundaria-tecnica-n-4-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg4-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 7,
+      "slug": "escuela-de-educacion-secundaria-tecnica-n-5-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeeducacionsecundariatecnicandeg5-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 8,
+      "slug": "escuela-de-ensenanza-secundaria-tecnica-n-6-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg6-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 9,
+      "slug": "escuela-de-ensenanza-secundaria-tecnica-n-7-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg7-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 10,
+      "slug": "escuela-de-ensenanza-secundaria-tecnica-n-8-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg8-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 11,
+      "slug": "escuela-de-ensenanza-secundaria-tecnica-n-9-anexo-mas",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-anexo-mas",
+      "action": "actualizada"
+    },
+    {
+      "row": 12,
+      "slug": "escuela-de-ensenanza-secundaria-tecnica-n-9-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladeensenanzasecundariatecnicandeg9-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 13,
+      "slug": "escuela-de-arboricultura-jardineria-y-ecologia-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldearboriculturajardineriayecologia",
+      "action": "actualizada"
+    },
+    {
+      "row": 14,
+      "slug": "escuela-de-arte-dramatico-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeartedramatico-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 15,
+      "slug": "escuela-de-artes-visuales-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeartesvisuales-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 16,
+      "slug": "escuela-de-ceramica-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeceramica-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 17,
+      "slug": "escuela-de-comedia-musical-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldecomediamusical-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 18,
+      "slug": "escuela-de-danza-clasica-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldedanzaclasica-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 19,
+      "slug": "escuela-de-enfermeria-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeenfermeriaeinstrumentacionquirur",
+      "action": "actualizada"
+    },
+    {
+      "row": 20,
+      "slug": "escuela-de-guardavidas-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldeguardavidas-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 21,
+      "slug": "escuela-de-medios-audiovisuales-del-municipio",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escuelamunicipaldemediosaudiovisuales-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 22,
+      "slug": "instituto-superior-de-formacion-tecnica-n-172-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica172-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 23,
+      "slug": "instituto-superior-de-formacion-tecnica-n-173-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica173-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 24,
+      "slug": "instituto-superior-de-formacion-tecnica-n-18-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/institutosuperiordeformaciontecnica18-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 25,
+      "slug": "cepeac-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/cepeac-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 26,
+      "slug": "escuela-de-danzas-tradicionales",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/escueladedanzastradionales",
+      "action": "actualizada"
+    },
+    {
+      "row": 27,
+      "slug": "julian-aguirre-principal",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/julianaguirre-principal",
+      "action": "actualizada"
+    },
+    {
+      "row": 28,
+      "slug": "escuela-de-arte-dramatico-del-municipio-anexo",
+      "url": "#/instituciones/escuela-de-arte-dramatico-del-municipio-anexo",
+      "action": "nueva"
+    },
+    {
+      "row": 29,
+      "slug": "centro-de-formacion-tecnologica",
+      "url": "https://aprender.lomasdezamora.gov.ar/courses/academies/centro-de-formacion-tecnologica",
+      "action": "actualizada"
+    }
+  ],
+  "summary": {
+    "courses": 549,
+    "centers": 71,
+    "locations": 45,
+    "localities": 11,
+    "curatedCourses": 95,
+    "updated": 78,
+    "new": 17,
+    "unknownType": 10,
+    "edition2027": 95,
+    "edition2026": 414,
+    "located": 432,
+    "mappedSites": 45,
+    "virtual": 24,
+    "hoursFound": 424,
+    "defining": 124,
+    "noDuration": 1,
+    "requirements": 511,
+    "uniqueRequirements": 74,
+    "free": 48,
+    "siteContactsSynchronized": 27
+  }
+}

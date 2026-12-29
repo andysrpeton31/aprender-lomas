@@ -10,13 +10,13 @@ test("each course references an existing category and source URL",()=>{
  const names=new Set(catalogue.categories.map(c=>c.name));
  for(const course of catalogue.courses) {
   assert.ok(names.has(course.category)); assert.ok(course.name&&course.institution);
-  assert.ok(course.url.startsWith(catalogue.source));
+  assert.ok(course.url.startsWith(catalogue.source)||(course.curation&&course.url==="#/cursos/"+course.curation.slug));
  }
 });
 test("coordinates, institution entries and featured courses are real source records",()=>{
  assert.equal(catalogue.categories.length,26);
  assert.ok(catalogue.locations.length>0);
- for(const l of catalogue.locations) assert.ok(l.lat<-34&&l.lat>-35&&l.lng<-58&&l.lng>-59&&l.url.startsWith(catalogue.source));
+ for(const l of catalogue.locations) assert.ok(l.lat<-34&&l.lat>-35&&l.lng<-58&&l.lng>-59&&catalogue.institutions.some(i=>i.url===l.url&&(i.url.startsWith(catalogue.source)||(i.curation&&i.url==="#/instituciones/"+i.curation.slug))));
  assert.ok(catalogue.featured.every(u=>catalogue.courses.some(c=>c.url===u)));
 });
 const { readdirSync }=await import("node:fs");
@@ -60,6 +60,6 @@ test("all retained course descriptions are present and source links are valid",(
  const mushroom=catalogue.courses.find(c=>c.id==="cultivo-de-hongos-comestibles-actividades-agropecu");
  assert.match(details.courses[mushroom.url].description.join(" "),/manejo de sustratos/);
  assert.match(details.courses[mushroom.url].description.join(" "),/alto valor nutricional/);
- assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Duración del estudio"&&/^\d+(?:[.,]\d+)? horas?$/.test(s.body))).length,399);
- assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Requisitos mínimos de acceso")).length,494);
+ assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Duración del estudio"&&/^\d+(?:[.,]\d+)? horas?$/.test(s.body))).length,424);
+ assert.equal(Object.values(details.courses).filter(d=>d.sections.some(s=>s.title==="Requisitos mínimos de acceso")).length,511);
 });

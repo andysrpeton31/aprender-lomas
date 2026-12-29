@@ -33,7 +33,7 @@ test('search empty state and filter reset',async({page})=>{
  await page.getByRole('combobox',{name:'Buscar por curso o tema'}).fill('zzzz-no-course-12345');
  await expect(page.getByRole('heading',{name:'No encontramos cursos'})).toBeVisible();
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();
- await expect(page.getByText('532 cursos encontrados')).toBeVisible();
+ await expect(page.getByText('549 cursos encontrados')).toBeVisible();
 });
 test('recovered course description, requirements and institution data',async({page})=>{
  await page.goto('/#/cursos/cultivo-de-hongos-comestibles-actividades-agropecu',{waitUntil:'domcontentloaded'});
@@ -162,7 +162,7 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
  await page.getByRole('button',{name:'Quitar filtro Gastronomía'}).click();
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
- await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('532 cursos encontrados')).toBeVisible();
+ await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('549 cursos encontrados')).toBeVisible();
  const card=page.locator('.course-card-link').first();await expect(card).toHaveCSS('background-color','rgb(255, 252, 241)');await card.hover();await expect(card).toHaveCSS('background-color','rgb(253, 248, 230)');
  const pagination=page.locator('.page-index .button').first();const b=await pagination.boundingBox();expect(b!.width).toBe(b!.height);
  await card.click();await expect(page).toHaveURL(/#\/cursos\//);
@@ -271,7 +271,7 @@ test('icon masks render actual glyphs, dropdown hover shades entire option, foot
 test('institution catalogue list, map and single locality filter',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/instituciones');
  await expect(page.locator('.directory-results .directory-entry')).toHaveCount(12);
- await expect(page.locator('.directory-count')).toHaveText('70 instituciones encontradas');
+ await expect(page.locator('.directory-count')).toHaveText('71 instituciones encontradas');
  await expect(page.locator('.directory-results')).toHaveCSS('display','grid');
  await expect(page.locator('.catalogue-search .search-control [data-icon=search]')).toBeVisible();
  await expect(page.locator('.directory-map-button').first()).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
@@ -311,18 +311,18 @@ test('mobile navigation preserves the original banner and header; banner filters
  await expect(page.getByRole('button',{name:'Cerrar menú'})).toBeVisible();
  await page.getByRole('button',{name:'Cerrar menú'}).click();await expect(panel).toBeHidden();
  await page.locator('.course-announcement a').click();
- await expect(page.getByRole('heading',{name:'Cursos 2027',exact:true})).toBeVisible();await expect(page.getByText('6 cursos encontrados')).toBeVisible();
- await page.getByRole('button',{name:'Quitar filtro de edición 2027'}).click();await expect(page.getByText('532 cursos encontrados')).toBeVisible();
- await page.locator('.course-announcement a').click();await expect(page.getByText('6 cursos encontrados')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Cursos 2027',exact:true})).toBeVisible();await expect(page.getByText('95 cursos encontrados')).toBeVisible();
+ await page.getByRole('button',{name:'Quitar filtro de edición 2027'}).click();await expect(page.getByText('549 cursos encontrados')).toBeVisible();
+ await page.locator('.course-announcement a').click();await expect(page.getByText('95 cursos encontrados')).toBeVisible();
 });
 
 test('institution contact links hide email addresses and URLs but show phone numbers',async({page})=>{
  await page.goto('/#/instituciones/escuelamunicipaldeenfermeriaeinstrumentacionquirur');
  const contacts=page.locator('.institution-detail .contact-shortcuts');
- await expect(contacts.getByRole('link',{name:'Enviar e-mail',exact:true})).toHaveAttribute('href','mailto:isftn6008@hotmail.com');
- await expect(contacts.getByRole('link',{name:'E-mail alternativo',exact:true})).toHaveAttribute('href','mailto:isftn6008@gmail.com');
- await expect(contacts.getByRole('link',{name:'11 4472-5095'})).toHaveAttribute('href','tel:+541144725095');
- await expect(contacts.getByRole('link',{name:/11 15 5963-6776/})).toHaveAttribute('href','tel:+5491159636776');
+ await expect(contacts.getByRole('link',{name:'Enviar e-mail',exact:true})).toHaveAttribute('href','mailto:enfermeriaeiq@lomasdezamora.gov.ar');
+ await expect(contacts.getByRole('link',{name:'E-mail alternativo',exact:true})).toHaveCount(0);
+ await expect(contacts.locator('a[href^="tel:"]')).toHaveCount(0);
+ 
  await expect(contacts.getByRole('link',{name:'Sitio web'})).toHaveAttribute('href',/lomasdezamora.gov.ar/);
  await expect(contacts.getByRole('link',{name:'WhatsApp'})).toHaveCount(0);
  await expect(contacts).not.toContainText('@');
@@ -623,7 +623,7 @@ test('section links follow the heading and home institutions slide without a map
   expect(a!.x).toBeGreaterThan(h!.x);expect(Math.abs(a!.y+a!.height/2-h!.y-h!.height/2)).toBeLessThan(2);
  }
  const track=page.getByRole('region',{name:'Carrusel de instituciones'});
- await expect(track.locator('.institution-card')).toHaveCount(70);
+ await expect(track.locator('.institution-card')).toHaveCount(71);
  await expect(track).toHaveCSS('scrollbar-width','none');
  await expect(track.locator('.institution-card').first()).toHaveCSS('border-top-width','0px');
  const copy=page.locator('.institution-carousel-copy'),actions=page.locator('.institution-carousel-actions');
@@ -714,7 +714,7 @@ test('weighted map clusters expand and individual pins retain a drop icon',async
  const before=await cluster.innerText();
  await cluster.click();
  await expect.poll(async()=>{const labels=await map.locator('.map-cluster').allTextContents();return (await map.locator('.map-drop').count())>0||!labels.includes(before)}).toBe(true);
- await page.goto('/#/cursos?anio=2027&vista=mapa');
+ await page.goto('/#/cursos?anio=2027&vista=mapa&institucion='+encodeURIComponent('Centro de Formación Tecnológica "Aprender Lomas"'));
  await expect(map.locator('.map-drop-glyph')).toHaveCount(1);
  await map.locator('.map-drop').click();
  await expect(map.locator('.course-map-popup-list a')).toHaveCount(6);
@@ -784,7 +784,7 @@ test('course detail groups course facts and enrollment facts, with direct instit
   const address=page.locator('.side-card .address-card');
   expect((await shortcuts.boundingBox())!.y).toBeGreaterThanOrEqual((await address.boundingBox())!.y+(await address.boundingBox())!.height);
   await expect(shortcuts.getByRole('link',{name:/Llamar/})).toHaveAttribute('href','tel:+541142923356');
-  await expect(shortcuts.getByRole('link',{name:'Enviar e-mail'})).toHaveAttribute('href','mailto:emajea@lomasdezamora.gov.com');
+  await expect(shortcuts.getByRole('link',{name:'Enviar e-mail'})).toHaveAttribute('href','mailto:emajea@lomasdezamora.gov.ar');
   await expect(shortcuts.getByRole('link',{name:'Instagram'})).toHaveAttribute('href','https://www.instagram.com/ambientelomas');
   await expect(shortcuts.getByRole('link',{name:'WhatsApp'})).toHaveCount(0);
   for(const link of await shortcuts.locator('a').all())await expect(link).toHaveCSS('background-color','rgb(255, 255, 255)');

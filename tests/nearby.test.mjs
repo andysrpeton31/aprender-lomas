@@ -25,7 +25,7 @@ test("nearby course sets grow with radius; only source-linked nonvirtual courses
   for(const [url,distance] of courses){assert.ok(distance<=radiusKm);assert.notEqual(normalizeModality(details[url].modality),"Virtual");assert.ok(sites.has(details[url].institutionUrl))}
   previous=courses;
  }
- assert.ok(previous.size>0&&previous.size<=414);
+ assert.ok(previous.size>0&&previous.size<=432);
 });
 
 test("proximity distance uses metres below one kilometre and local decimal kilometres",()=>{
