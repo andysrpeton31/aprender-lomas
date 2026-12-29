@@ -84,9 +84,28 @@ h3{letter-spacing:-.024em}
 /* Stats are bento-like, not detached floating numbers. */
 .stats{background:none}
 .stat-grid{gap:16px;padding-block:16px 0}
-.stat,.stat:first-child,.stat:last-child{background:var(--retro-card);border:1px solid var(--retro-line);border-radius:var(--card-outer-radius);padding:var(--card-padding-block) var(--card-padding-inline);gap:8px}
-.stat strong{color:var(--retro-ink);font-weight:800;letter-spacing:-.06em}
-.stat a{color:var(--site-action);font-weight:700}
+.stat,.stat:first-child,.stat:last-child{
+ /* Editorial photo collages: keep the photo cropped on the right and the UI on paper. */
+ background-color:#fcf7ee;
+ background-image:linear-gradient(90deg,#fcf7ee 0%,rgb(252 247 238 / .94) 38%,rgb(252 247 238 / .78) 62%,rgb(252 247 238 / .26) 80%,transparent 94%),var(--stat-art,none);
+ background-size:100% 100%,cover;
+ background-position:center,right center;
+ background-repeat:no-repeat;
+ border:1px solid var(--retro-line);border-radius:var(--card-outer-radius);
+ padding:var(--card-padding-block) var(--card-padding-inline);gap:8px;
+ min-height:176px;justify-content:center;align-items:flex-start;flex-direction:column;
+}
+.stat--courses{--stat-art:url("../assets/stats/cursos-catalogo.webp")}
+.stat--institutions{--stat-art:url("../assets/stats/instituciones-formativas.webp")}
+.stat--areas{--stat-art:url("../assets/stats/areas-tematicas.webp")}
+.stat strong{color:var(--retro-ink);font-weight:800;letter-spacing:-.04em}
+.stat>div{min-width:0;max-width:85%}
+.stat span{font-size:clamp(18px,1.7vw,23px);line-height:1.25;font-weight:800}
+.stat a{color:var(--site-action);font-size:14px;font-weight:700}
+@media(min-width:721px) and (max-width:1020px){
+ .stat>div{max-width:78%}
+}
+
 .section{padding-block:64px}
 .section-head{gap:12px;margin-bottom:24px}
 .section-heading-row .section-link,.section-link:not(.button){border:1px solid var(--retro-line);border-radius:var(--radius-control);padding:8px 14px;color:var(--retro-ink);background:var(--retro-white);font-weight:700}
@@ -233,8 +252,10 @@ h3{letter-spacing:-.024em}
  .hero-links a{font-size:11px;min-width:0;min-height:44px;padding:6px 3px;gap:3px}
  .hero-links a .svg-icon{width:14px;height:14px}
  .stat-grid{grid-template-columns:1fr;gap:8px;padding-block:12px 0}
- .stat,.stat:first-child,.stat:last-child{gap:10px}
- .stat strong{font-size:38px;width:82px}
+ .stat,.stat:first-child,.stat:last-child{gap:6px;min-height:144px;flex-direction:column;align-items:flex-start;padding-block:var(--space-16);background-size:100% 100%,cover}
+ .stat strong{font-size:42px;width:auto}
+ .stat>div{max-width:76%}
+ .stat span{font-size:19px}
  .section{padding-block:32px}
  .page-intro{padding-block:24px}
  .section-heading-row .section-link{padding:7px 12px}
