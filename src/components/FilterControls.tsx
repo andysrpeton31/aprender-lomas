@@ -79,6 +79,16 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
   </>}
  </div>
 }
+export function FadingFilterScroll({className,children}:{className:string;children:ReactNode}){
+ const frame=useRef<HTMLDivElement>(null),viewport=useRef<HTMLDivElement>(null),content=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{
+  const outer=frame.current,node=viewport.current,inner=content.current;if(!outer||!node||!inner)return;
+  const update=()=>{outer.dataset.scrollTop=String(node.scrollTop>1);outer.dataset.scrollBottom=String(node.scrollTop+node.clientHeight<node.scrollHeight-1)};
+  update();const observer=new ResizeObserver(update);observer.observe(node);observer.observe(inner);node.addEventListener("scroll",update,{passive:true});
+  return()=>{observer.disconnect();node.removeEventListener("scroll",update)};
+ },[]);
+ return <div className="filter-scroll-frame" ref={frame}><div className={className+" filter-scroll-viewport"} ref={viewport}><div className="filter-scroll-content" ref={content}>{children}</div></div></div>;
+}
 export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtrar cursos",hideFooter=false,applyDisabled=false}:{children:ReactNode;onClose:()=>void;onApply:()=>void;onClear:()=>void;count?:number;title?:string;hideFooter?:boolean;applyDisabled?:boolean}){
  const sheet=useRef<HTMLDivElement>(null),scrim=useRef<HTMLButtonElement>(null),grab=useRef<HTMLButtonElement>(null),gesture=useRef<{y:number;id:number;height:number;time:number}|null>(null),id=useId();
  const [motion,setMotion]=useState({offset:0,stretch:0,drag:false});
@@ -112,7 +122,7 @@ export function FilterSheet({children,onClose,onApply,onClear,count,title="Filtr
   <div ref={sheet} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={"filter-sheet"+(motion.drag?" dragging":"")} style={{"--sheet-offset":motion.offset+"px","--sheet-stretch":motion.stretch+"px"} as CSSProperties}>
    <button ref={grab} type="button" className="sheet-grab" aria-label="Deslizá hacia abajo para cerrar" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={e=>end(e,true)} onLostPointerCapture={e=>{if(gesture.current)end(e,true)}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();dismiss(onClose)}}}><span/></button>
    <div className="filter-sheet-heading"><h2 id={id}>{title}</h2><button type="button" className="filter-close" aria-label="Cerrar" onClick={()=>dismiss(onClose)}><FilterIcon name="close"/></button></div>
-   <div className="filter-sheet-content">{children}</div>
+   <FadingFilterScroll className="filter-sheet-content">{children}</FadingFilterScroll>
    {!hideFooter&&<div className="filter-sheet-footer"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button disabled={applyDisabled} onClick={()=>dismiss(onApply)}>{count===undefined?"Confirmar":"Ver resultados ("+count+")"}</Button></div>}
   </div>
  </div>,document.body)

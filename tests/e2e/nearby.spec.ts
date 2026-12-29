@@ -36,7 +36,7 @@ for(const width of [1440,390,320]){
   });
   expect(gaps.left).toBeCloseTo(13,0);expect(gaps.right).toBeCloseTo(13,0);
   expect(gaps.description).toBeCloseTo(4,0);
-  if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgb(224, 240, 252)')}
+  if(width>850){await description.hover();await expect(card).toHaveCSS('background-color','rgb(240, 248, 254)')}
   const neutralBorder=await card.evaluate(el=>getComputedStyle(el).borderTopColor);
   await description.click();
   await expect(card).toHaveCSS('border-top-color',neutralBorder);

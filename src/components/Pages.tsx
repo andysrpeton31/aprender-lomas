@@ -23,7 +23,7 @@ import type {Course,Contact,Institution,DetailSection} from "../data/types";
 import {rememberResults,replaceCatalogue,readResults} from "../data/navigation";
 import {catalog,institutionRoute,norm} from "../routes";
 import {AddressCard,InstitutionAddress,addressLocation} from "./AddressCard";
-import {FilterDropdown,FilterSheet,FilterIcon,useCompactFilters} from "./FilterControls";
+import {FilterDropdown,FilterSheet,FilterIcon,FadingFilterScroll,useCompactFilters} from "./FilterControls";
 import {CourseDescription,RequirementList,CourseFacts} from "./CourseDetails";
 import {emptyFilters,filterCount,matchesFilters,durationRanges,type CourseFilters} from "../data/filters";
 
@@ -119,12 +119,14 @@ export function CataloguePage({params}:{params:URLSearchParams}){
   <div className="catalogue-layout">
    {!compact&&<aside className="filter-sidebar" aria-label="Filtrar cursos">
     <h2>Filtrar cursos</h2>
+    <FadingFilterScroll className="filter-sidebar-scroll">
     <CourseNearFilter state={near}/>
     <CourseFilterControls filters={filters} onChange={changeFilters} edition={edition} onEdition={chooseEdition}/>
     <div className="more-filters" data-expanded={more}>
      <button type="button" className="more-filters-trigger" aria-expanded={more} aria-controls={moreId} onClick={()=>setMore(v=>!v)}><span>Más filtros</span><Icon name="expand_more" className="more-filters-chevron"/></button>
      <div id={moreId} className="more-filters-content" hidden={!more}>{more&&<CourseFilterControls filters={filters} onChange={changeFilters} additional edition={edition} onEdition={chooseEdition}/>}</div>
     </div>
+    </FadingFilterScroll>
    </aside>}
    <div className="results" id="resultados">
    

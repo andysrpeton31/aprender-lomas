@@ -507,3 +507,99 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 /* No content after the map workspace: continued page scroll cannot hide it.
    The regular site footer returns in list mode and in empty map states. */
 .page-content:has(.catalogue-shell[data-view="map"] .course-results-map)>.site-footer{display:none}
+
+
+/* Hover palette: RGB midpoints between the previous hover and resting tone.
+   Keep selected, keyboard-focus and pressed states at their existing strength. */
+:root{
+ --hover-card:#fdf8e6; /* #fffcf1 → #faf3da */
+ --hover-soft:#f4f8ff; /* #ffffff → #e8f1ff */
+ --hover-blue:#f0f8fe; /* #ffffff → #e0f0fc */
+ --hover-primary:#155fc5; /* #1768d4 → #1256b5 */
+ --hover-border:#3c6fb0; /* #60758c → #1768d4 */
+ --scroll-thumb-hover:#7f95ab; /* #9eb5ca → #60758c */
+}
+.navigation a:is(:hover,[aria-current]):hover:not([aria-current]),
+.mobile-nav-panel nav a:hover:not([aria-current]){
+ background:var(--hover-soft);color:var(--retro-ink)
+}
+.mobile-nav-panel nav a:hover:not([aria-current]){border-color:rgb(96 117 140 / .5)}
+.hero-links a:hover{
+ background:rgb(224 240 252 / .5);border-color:#b9cee3;color:var(--blue-950)
+}
+.section-heading-row .section-link:hover,.section-link:not(.button):hover{background:var(--hover-soft)}
+:is(.card-surface,.resource-link a.card-surface,.area-card a.card-surface):hover:not(:focus-visible){background:var(--hover-card)}
+.button.primary:hover:not(:disabled):not(:active),
+.filter-menu .filter-menu-actions .button.primary:hover:not(:disabled):not(:active),
+.filter-sheet-footer .button.primary:hover:not(:disabled):not(:active){background:var(--hover-primary)}
+.filter-menu .filter-menu-actions .button.primary:active:not(:disabled),
+.filter-sheet-footer .button.primary:active:not(:disabled),
+.result-view-switch button[aria-pressed=true]:active{background:var(--action-pressed)}
+.button.tertiary:hover:not(:disabled):not([aria-current]):not(.filter-mobile-active),
+.button.ghost:hover:not(:disabled):not(.mobile-menu){background:var(--hover-soft)}
+.pagination .page-index .button:not([aria-current="page"]):hover:not(:disabled){background:var(--hover-soft)}
+.mobile-menu.button.ghost:hover,.active-filter-chip:hover{background:var(--action-soft)}
+.autocomplete-option:hover:not(.is-active),.autocomplete-all:hover,
+.autocomplete-clear:hover:not(:focus-visible),.help-clear:hover:not(:focus-visible),
+.contact-shortcuts .contact-action:hover:not(:focus-visible),
+.contact-popover .contact-action:hover:not(:focus-visible),
+.enrollment-drawer-options .contact-action:hover:not(:focus-visible){background:var(--hover-soft)}
+.filter-sheet .choice-option:not(:has(input:checked)):hover,
+.filter-menu .choice-option:not(:has(input:checked)):hover,
+.filter-menu-actions button:not(.button):hover,.filter-close:hover,
+.contact-actions .contact-action:hover:not(:focus-visible),
+.course-map-popup-list a:hover,.more-filters-trigger:hover,
+.institution-popup-close:hover:not(:focus-visible),
+.institution-carousel-actions .carousel-action:hover:not(:disabled){background:var(--hover-blue)}
+.search-control:hover:not(:focus-within):not(:has(input:disabled,input[aria-invalid=true])),
+.autocomplete-hero .hero-search:hover:not(:focus-within),
+.help-search:hover:not(:focus-within):not(:has(input:disabled,input[aria-invalid=true])),
+.filter-trigger:hover:not(:focus-visible):not(.has-value):not(.is-open):not(:disabled):not([aria-invalid=true]),
+select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
+.filter-option-search:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
+.mobile-filter-row .mobile-more-filters:hover:not(:focus-visible):not([aria-expanded=true]):not(.filter-mobile-active){border-color:var(--hover-border)}
+.near-toggle:hover:not([aria-checked=true]):not(.near-toggle-card){background:var(--hover-soft);border-color:var(--hover-border)}
+@media(hover:hover){.course-near-card:hover{background:var(--hover-blue)}}
+.directory-entry:not(.is-selected) .directory-entry-surface:hover:not(:focus-within){background:var(--hover-card)}
+.map-drop:hover:not(.is-selected) .map-drop-shape{background:#1e5f90}
+.institution-pin:hover:not(.is-selected) span{background:#174973;box-shadow:0 0 0 4px #94c6e544,0 1px 5px #102f4670}
+.help-category:hover:not([aria-pressed=true]):not(:focus-visible){background:var(--hover-card);border-color:var(--hover-border)}
+.accordion details:hover,.help-page .help-accordion details[open]:hover{background:var(--hover-card)}
+.footer-links a:hover:not(:focus-visible){color:#114892}
+.address-map-link:hover{color:var(--hover-primary)}
+.employment-banner .employment-action:hover:not(:focus-visible){background:#7cade8;border-color:#7cade8;color:var(--retro-ink)}
+.result-view-switch button[aria-pressed=true]:hover:not(:active){background:var(--hover-primary)}
+.result-view-switch button:not([aria-pressed=true]):hover{background:#e4f1fd}
+/* Leaflet has its own light-grey hover. Preserve its focus and disabled states. */
+.map .leaflet-bar a:hover:not(:focus-visible):not(.leaflet-disabled){background:#fbfbfb}
+@media(hover:none){
+ .mobile-nav-panel nav a:hover:not([aria-current]){background:transparent;border-color:transparent}
+}
+
+/* Filter scrolling stays inside the panel: 16px edge fade, inset track,
+   and the same discreet 4px scrollbar used by the catalogue dropdowns.
+   Paint the fades over the scrolling content, never over popover menus. */
+.filter-scroll-frame{position:relative;min-height:0;display:flex;flex-direction:column;flex:0 1 auto}
+.filter-scroll-frame::before,.filter-scroll-frame::after{
+ content:"";position:absolute;z-index:2;pointer-events:none;inset-inline:0 8px;height:16px;opacity:0;
+ transition:opacity .15s ease
+}
+.filter-scroll-frame::before{top:0;background:linear-gradient(var(--retro-white),rgb(255 255 255 / 0))}
+.filter-scroll-frame::after{bottom:0;background:linear-gradient(rgb(255 255 255 / 0),var(--retro-white))}
+.filter-scroll-frame[data-scroll-top="true"]::before,.filter-scroll-frame[data-scroll-bottom="true"]::after{opacity:1}
+.filter-scroll-viewport{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:16px;scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+.filter-sheet-content.filter-scroll-viewport{padding-top:16px}
+@media(min-width:851px){
+ .catalogue-shell .filter-sidebar{overflow:visible;grid-template-rows:auto minmax(0,1fr);gap:8px}
+ .catalogue-shell .filter-sidebar .filter-scroll-frame{min-height:0}
+ .filter-sidebar-scroll{padding:12px 6px 12px 0}
+ .filter-sidebar-scroll .filter-scroll-content{display:grid;align-content:start;gap:16px}
+}
+@supports selector(::-webkit-scrollbar){
+ .filter-scroll-viewport{scrollbar-width:auto;scrollbar-color:auto}
+ .filter-scroll-viewport::-webkit-scrollbar{width:4px;height:4px}
+ .filter-scroll-viewport::-webkit-scrollbar-track{background:transparent;margin-block:8px}
+ .filter-scroll-viewport::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:99px}
+ .filter-scroll-viewport::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
+}
+@media(prefers-reduced-motion:reduce){.filter-scroll-frame::before,.filter-scroll-frame::after{transition:none}}
