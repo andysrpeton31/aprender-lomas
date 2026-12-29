@@ -620,3 +620,63 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
  .filter-scroll-viewport::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
 }
 @media(prefers-reduced-motion:reduce){.filter-scroll-frame::before,.filter-scroll-frame::after{transition:none}}
+
+
+/* Catalogue horizontal toolbar: reference layout, no side panel or labels.
+   The map and card grid use the same full 1200px content column. */
+.catalogue-horizontal{gap:var(--space-8);padding-block-start:var(--space-32)}
+.catalogue-horizontal .catalogue-search-head{gap:var(--space-12)}
+.catalogue-horizontal .catalogue-search-row{
+ display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--space-16);align-items:start
+}
+.catalogue-horizontal .catalogue-search,.catalogue-toolbar-filters,.catalogue-toolbar-controls{min-width:0;width:100%}
+.catalogue-toolbar-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.68fr);gap:var(--space-16)}
+.catalogue-toolbar-controls .filter-control{min-width:0}
+.catalogue-toolbar-controls .filter-trigger{height:52px;min-height:52px;white-space:nowrap;font-size:15px;font-weight:500;padding-inline:12px}
+.catalogue-toolbar-controls .filter-trigger>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.catalogue-toolbar-controls .filter-trigger.has-value>span:first-child{font-weight:700}
+.catalogue-horizontal .catalogue-layout{grid-template-columns:minmax(0,1fr);gap:0}
+.catalogue-horizontal .results-heading{margin-bottom:var(--space-8)}
+.catalogue-horizontal .course-grid.listing-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--card-grid-gap)}
+.catalogue-horizontal .course-grid.listing-grid .course-card{min-width:0}
+.catalogue-horizontal .course-grid.listing-grid .course-card-link{height:100%}
+.catalogue-horizontal[data-view="map"]:has(.course-results-map){padding-block-start:var(--space-32)}
+/* Quick menus grow toward the available side. The advanced menu has a
+   right-aligned edge, a stable scroll gutter and an immovable actions row. */
+.catalogue-quick-menu{max-width:calc(100vw - 32px)}
+.catalogue-quick-menu .choice-options{max-height:none;scrollbar-gutter:stable}
+.catalogue-advanced-menu{gap:8px;padding:var(--popover-inset);min-width:0;max-width:calc(100vw - 32px);overflow:hidden}
+.catalogue-advanced-menu .filter-scroll-frame{flex:1 1 auto;min-height:0}
+.catalogue-advanced-scroll{min-height:0;padding:0 6px 8px 0}
+.catalogue-advanced{display:grid;gap:12px;min-width:0}
+.catalogue-advanced-search{position:sticky;top:0;z-index:3;background:var(--retro-white);padding-block:0 8px}
+.catalogue-advanced-groups{display:grid;gap:8px;min-width:0}
+.catalogue-advanced .filter-control.inline{gap:8px;padding:8px 12px;border-color:var(--site-divider)}
+.catalogue-advanced .filter-control.inline .filter-trigger{min-height:40px;font-size:15px;font-weight:700}
+.catalogue-advanced .filter-control.inline .filter-trigger[aria-expanded=true] .filter-symbol[data-icon="expand_more"]{transform:rotate(180deg)}
+.catalogue-advanced .filter-control.inline .choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;max-height:none;overflow:visible;padding:0}
+.catalogue-advanced .filter-control.inline .choice-option{font-size:14px;line-height:20px;min-height:44px;padding:8px;gap:6px;min-width:0}
+.catalogue-advanced .filter-control.inline .choice-option .choice-mark{flex:none}
+.catalogue-advanced .filter-control.inline .choice-empty{grid-column:1/-1}
+.catalogue-advanced-menu .filter-menu-actions.catalogue-advanced-actions{padding:12px 0 0;gap:8px}
+.catalogue-advanced-actions .button.tertiary{flex:0 0 auto;min-width:110px}
+@media(min-width:851px) and (max-width:1020px){
+ .catalogue-horizontal .catalogue-search-row{grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:12px}
+ .catalogue-toolbar-controls{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)}
+ .catalogue-toolbar-controls .filter-trigger{font-size:14px;padding-inline:10px}
+ .catalogue-horizontal .course-grid.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ .catalogue-horizontal .catalogue-search-row{grid-template-columns:minmax(0,1fr);gap:10px}
+ .catalogue-horizontal .catalogue-toolbar-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .catalogue-horizontal .catalogue-toolbar-controls .filter-trigger{font-size:14px;padding-inline:10px}
+ .catalogue-horizontal .course-grid.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalogue-horizontal{padding-block-start:var(--space-16)}
+ .catalogue-horizontal[data-view="map"]:has(.course-results-map){padding-block-start:var(--space-16)}
+}
+@media(max-width:720px){
+ .catalogue-horizontal .course-grid.listing-grid{grid-template-columns:minmax(0,1fr)}
+ .catalogue-horizontal .catalogue-toolbar-controls .filter-trigger{font-size:12px;padding-inline:7px;gap:4px}
+ .catalogue-horizontal .catalogue-toolbar-controls .filter-trigger .filter-symbol{width:16px;height:16px}
+}
+@media(max-width:360px){.catalogue-advanced .filter-control.inline .choice-options{grid-template-columns:minmax(0,1fr)}}

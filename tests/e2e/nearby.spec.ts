@@ -18,8 +18,8 @@ for(const width of [1440,390,320]){
   await home.press('Enter');
   const results=page.locator('.results-heading p');await expect(results).toHaveText('532 cursos encontrados');
   await expect(page.locator('.catalogue-search-row').getByRole('switch')).toHaveCount(0);
-  const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
-  const openFilters=async()=>{if(width<=850)await page.getByRole('button',{name:/^Más filtros/}).click()};
+  const drawer=width<=850?page.getByRole('dialog',{name:'Filtrar cursos'}):page.getByRole('region',{name:'Filtrar cursos'});
+  const openFilters=async()=>{if(!await drawer.count())await page.locator('.catalogue-toolbar-controls').getByRole('button',{name:/^Más filtros/}).click()};
   const group=page.getByRole('region',{name:'Filtrar por cercanía'});
   await openFilters();
   const toggle=group.getByRole('switch',{name:'Cerca mío'});await expect(toggle).toHaveAttribute('aria-checked','false');
@@ -49,32 +49,24 @@ for(const width of [1440,390,320]){
   await expect(slider).toHaveAttribute('step','1');
   await expect(slider).toHaveAttribute('aria-valuetext','5 km');
   await expect(slider).toHaveCSS('height','32px');
-  if(width<=850){
-   await expect(results).toHaveText('532 cursos encontrados');
-   await drawer.getByRole('button',{name:/Ver resultados/}).click();
-   await expect(drawer).toHaveCount(0);
-  }
+  await expect(results).toHaveText('532 cursos encontrados');
+  await drawer.getByRole('button',{name:/Ver resultados/}).click();
+  await expect(drawer).toHaveCount(0);
   await expect(results).toHaveText(expected(5).courses.size+' cursos encontrados');
   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
   await openFilters();
-  if(width>850){
-   await slider.press('Home');
-   await expect(results).toHaveText(expected(1).courses.size+' cursos encontrados');
-   await slider.press('ArrowRight');
-   await expect(results).toHaveText(expected(2).courses.size+' cursos encontrados');
-   await slider.press('ArrowRight');
-   await expect(results).toHaveText(expected(3).courses.size+' cursos encontrados');
-   await slider.press('End');
-   await expect(slider).toHaveValue('10');
-   await expect(card).toContainText('radio de 10 km');
-  }else{
-   // Cancelled edits must not change the active distance.
-   await slider.press('End');
-   await drawer.getByRole('button',{name:'Cerrar',exact:true}).click();await expect(drawer).toHaveCount(0);
-   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
-   await openFilters();await slider.press('End');
-   await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0);
-  }
+  // A draft is isolated from active filters at every breakpoint.
+  await slider.press('Home');
+  await slider.press('ArrowRight');
+  await slider.press('End');
+  await expect(slider).toHaveValue('10');
+  await expect(results).toHaveText(expected(5).courses.size+' cursos encontrados');
+  if(width<=850)await drawer.getByRole('button',{name:'Cerrar',exact:true}).click();
+  else await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 5 km');
+  await openFilters();await slider.press('End');
+  await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 10 km');
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Mapa',exact:true}).click();
@@ -92,7 +84,7 @@ for(const width of [1440,390,320]){
    await openFilters();
    await slider.press('Home');
    for(let i=1;i<n;i++)await slider.press('ArrowRight');
-   if(width<=850){await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0)}
+   await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0)
    await expect(results).toHaveText(expected(n).courses.size+' cursos encontrados');
    await expect(map).toHaveAttribute('data-map-zoom',zoom!);
    await expect(circle).toHaveAttribute('data-test-original','yes');
@@ -179,6 +171,7 @@ test('denied location never changes results, requests only after explicit opt-in
  await page.goto('/#/cursos?anio=todos');
  await expect(page.locator('.results-heading p')).toHaveText('532 cursos encontrados');
  expect(await page.evaluate(()=>(window as any).geoCalls)).toBe(0);
+ await page.getByRole('button',{name:/^Más filtros/}).click();
  await page.getByRole('switch',{name:'Cerca mío'}).click();
  await expect(page.getByRole('status').filter({hasText:'No tenemos permiso'})).toBeVisible();
  await expect(page.getByRole('switch',{name:'Cerca mío'})).toHaveAttribute('aria-checked','false');
@@ -192,11 +185,12 @@ test('nearby map uses the same five kilometre initial frame and preserves manual
  await page.goto('/#/cursos?anio=todos&vista=mapa');
  const map=page.getByRole('region',{name:'Mapa de cursos'});
  const slider=page.getByRole('slider',{name:'Distancia'});
- await page.getByRole('switch',{name:'Cerca mío'}).click();
- await expect(slider).toHaveValue('5');
+ const open=()=>page.locator('.catalogue-toolbar-controls').getByRole('button',{name:/^Más filtros/}).click(),apply=()=>page.locator('.catalogue-advanced-menu').getByRole('button',{name:/Ver resultados/}).click();
+ await open();await page.getByRole('switch',{name:'Cerca mío'}).click();
+ await expect(slider).toHaveValue('5');await apply();
  await expect(map.locator('.near-radius-circle')).toBeVisible();
  const initialZoom=await map.getAttribute('data-map-zoom');
- await slider.press('End');
+ await open();await slider.press('End');await apply();
  await expect(map).toHaveAttribute('data-map-zoom',initialZoom!);
  await page.getByRole('button',{name:'Lista',exact:true}).click();
  await page.getByRole('button',{name:'Mapa',exact:true}).click();
@@ -205,6 +199,6 @@ test('nearby map uses the same five kilometre initial frame and preserves manual
  await map.locator('.leaflet-control-zoom-in').click();
  await expect.poll(async()=>Number(await map.getAttribute('data-map-zoom'))).toBeGreaterThan(Number(initialZoom));
  const manualZoom=await map.getAttribute('data-map-zoom');
- await slider.press('Home');
+ await open();await slider.press('Home');await apply();
  await expect(map).toHaveAttribute('data-map-zoom',manualZoom!);
 });

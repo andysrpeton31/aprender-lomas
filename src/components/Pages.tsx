@@ -23,8 +23,9 @@ import type {Course,Contact,Institution,DetailSection} from "../data/types";
 import {rememberResults,replaceCatalogue,readResults} from "../data/navigation";
 import {catalog,institutionRoute,norm} from "../routes";
 import {AddressCard,InstitutionAddress,addressLocation} from "./AddressCard";
-import {FilterDropdown,FilterSheet,FilterIcon,FadingFilterScroll,useCompactFilters} from "./FilterControls";
+import {FilterDropdown,FilterSheet,FilterIcon,AdvancedFilterPopover,useCompactFilters} from "./FilterControls";
 import {CourseDescription,RequirementList,CourseFacts} from "./CourseDetails";
+import {normalizeSearch} from "../data/search";
 import {emptyFilters,filterCount,matchesFilters,durationRanges,type CourseFilters} from "../data/filters";
 
 export function SectionHeading({title,description,href,action}:{title:string;description?:string;href:string;action:string}){
@@ -45,16 +46,27 @@ const areas=data.categories.map(c=>c.name);
 const localitiesList=Object.keys(localityCourses);
 const modalities=["Presencial","Virtual","Híbrida"].filter(m=>data.courses.some(c=>courseFacts(details.courses[c.url]).modality===m));
 const years=[...new Set(data.courses.map(courseEdition).filter((y):y is number=>y!==null))].sort((a,b)=>b-a).map(String);
-function CourseFilterControls({filters,onChange,inline=false,additional=false,all=false,edition,onEdition}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void;inline?:boolean;additional?:boolean;all?:boolean;edition:number|null;onEdition:(v:number|null)=>void}){
- const main=!additional||all,extra=additional||all;
- return <div className="course-filter-controls">
- {main&&<><FilterDropdown label="Área temática" values={filters.area} onChange={area=>onChange({...filters,area})} options={areas} placeholder="Todas las áreas" multi inline={inline}/>
- <FilterDropdown label="Localidad" values={filters.locality?[filters.locality]:[]} onChange={v=>onChange({...filters,locality:v[0]||""})} options={localitiesList} placeholder="Todas las localidades" inline={inline}/>
- <FilterDropdown label="Modalidad" values={filters.modality} onChange={modality=>onChange({...filters,modality})} options={modalities} placeholder="Todas las modalidades" multi inline={inline}/></>}
- {extra&&<><FilterDropdown label="Institución" values={filters.institution} onChange={institution=>onChange({...filters,institution})} options={names} placeholder="Todas las instituciones" multi inline={inline}/>
- <FilterDropdown label="Tipo de formación" values={filters.type} onChange={type=>onChange({...filters,type})} options={types} placeholder="Todos los tipos" multi inline={inline}/>
- <FilterDropdown label="Año" values={edition?[String(edition)]:[]} onChange={v=>onEdition(v.length?Number(v[0]):null)} options={years} placeholder="Todos los años" inline={inline}/>
- <FilterDropdown label="Carga horaria" values={filters.duration} onChange={duration=>onChange({...filters,duration})} options={durationRanges.map(r=>r.label)} placeholder="Todas las duraciones" multi inline={inline}/></>}
+function AdvancedCourseFilters({filters,onChange,edition,onEdition,near,desktop}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void;edition:number|null;onEdition:(v:number|null)=>void;near:ReturnType<typeof useNearState>;desktop:boolean}){
+ const [query,setQuery]=useState("");
+ const q=normalizeSearch(query.trim());
+ const groups=[
+  {label:"Área temática",values:filters.area,options:areas,placeholder:"Todas las áreas",multi:true,onChange:(area:string[])=>onChange({...filters,area})},
+  {label:"Localidad",values:filters.locality?[filters.locality]:[],options:localitiesList,placeholder:"Todas las localidades",onChange:(v:string[])=>onChange({...filters,locality:v[0]||""})},
+  {label:"Modalidad",values:filters.modality,options:modalities,placeholder:"Todas las modalidades",multi:true,onChange:(modality:string[])=>onChange({...filters,modality})},
+  {label:"Institución",values:filters.institution,options:names,placeholder:"Todas las instituciones",multi:true,onChange:(institution:string[])=>onChange({...filters,institution})},
+  {label:"Tipo de formación",values:filters.type,options:types,placeholder:"Todos los tipos",multi:true,onChange:(type:string[])=>onChange({...filters,type})},
+  {label:"Año",values:edition?[String(edition)]:[],options:years,placeholder:"Todos los años",onChange:(v:string[])=>onEdition(v.length?Number(v[0]):null)},
+  {label:"Carga horaria",values:filters.duration,options:durationRanges.map(r=>r.label),placeholder:"Todas las duraciones",multi:true,onChange:(duration:string[])=>onChange({...filters,duration})}
+ ];
+ const shown=groups.filter(g=>!q||normalizeSearch(g.label).includes(q)||g.options.some(o=>normalizeSearch(o).includes(q)));
+ const showNear=!q||normalizeSearch("Cerca mío ubicación distancia radio km").includes(q);
+ return <div className="catalogue-advanced">
+  <div className="filter-option-search-wrap catalogue-advanced-search"><input type="search" className="filter-option-search" aria-label="Buscar filtros" placeholder="Buscar filtro u opción" value={query} onChange={e=>setQuery(e.target.value)}/><Icon name="search" className="filter-symbol"/></div>
+  <div className="catalogue-advanced-groups">
+   {showNear&&<CourseNearFilter state={near} inline/>}
+   {shown.map(g=><FilterDropdown key={g.label} {...g} inline initialOpen={desktop&&g.label==="Área temática"} forceOpen={!!q} externalQuery={q&&!normalizeSearch(g.label).includes(q)?query.trim():""}/>)}
+   {!showNear&&!shown.length&&<p className="choice-empty" role="status">No encontramos filtros.</p>}
+  </div>
  </div>
 }
 function ActiveFilters({filters,onChange,query,onClearQuery,edition,onClearEdition,onClearAll}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void;query:string;onClearQuery:()=>void;edition:number|null;onClearEdition:()=>void;onClearAll?:()=>void}){
@@ -83,7 +95,7 @@ function CourseMapView({courses,onList}:{courses:Course[];onList:()=>void}){
 export function CataloguePage({params}:{params:URLSearchParams}){
  const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||"",modality:params.getAll("modalidad").filter(v=>modalities.includes(v)),duration:params.getAll("horas").filter(v=>durationRanges.some(r=>r.label===v))})),[page,setPage]=useState(()=>Math.max(1,Number(params.get("pagina"))||1));
  const [view,setView]=useState<"list"|"map">(params.get("vista")==="mapa"?"map":"list");
- const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>params.get("anio")==="todos"?null:/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):latestEdition(data.courses)),[draftEdition,setDraftEdition]=useState<number|null>(null),[more,setMore]=useState(false);const compact=useCompactFilters(),moreId=useId();
+ const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>params.get("anio")==="todos"?null:/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):latestEdition(data.courses)),[draftEdition,setDraftEdition]=useState<number|null>(null);const compact=useCompactFilters();
  const near=useNear(),draftNear=useNearState(true);const previousNear=useRef(near.area);
  const catalogueShell=useRef<HTMLElement>(null),catalogueSearch=useRef<HTMLDivElement>(null);
  useLayoutEffect(()=>{
@@ -92,7 +104,7 @@ export function CataloguePage({params}:{params:URLSearchParams}){
   measure();const observer=new ResizeObserver(measure);observer.observe(head);
   return()=>observer.disconnect();
  },[]);
- useEffect(()=>{if(!compact){setDraft(null);draftNear.disable()}},[compact]);
+ useEffect(()=>{setDraft(null);draftNear.disable()},[compact]);
  useEffect(()=>{if(previousNear.current!==near.area){setPage(1);previousNear.current=near.area}},[near.area]);
  const candidates=useMemo(()=>data.courses.filter(c=>(!near.area||near.courseDistances.has(c.url))&&(edition===null||courseEdition(c)===edition)&&matchesFilters(c,filters,localityCourses,details.courses[c.url])),[near.area,near.courseDistances,edition,filters]);
  const filtered=useMemo(()=>{const found=courseSearch(candidates,query);return near.area?[...found].sort((a,b)=>near.courseDistances.get(a.url)!-near.courseDistances.get(b.url)!):found},[candidates,query,near.area,near.courseDistances]);
@@ -105,35 +117,36 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters());near.disable();};
  const clearEdition=()=>{setEdition(null);setPage(1)};
  const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
- const search=<div className="catalogue-search-row"><div className="field catalogue-search"><span>Buscar curso</span><Autocomplete hideEmpty value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={near.entries(courseEntries)} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div></div>;
+ const search=<div className="catalogue-search"><Autocomplete hideEmpty value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={near.entries(courseEntries)} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
  const heading=filters.area.length===1?filters.area[0]:edition&&params.get("anio")&&params.get("anio")!=="todos"?"Cursos "+edition:"Cursos";
- const chooseEdition=(v:number|null)=>{setEdition(v);setPage(1)};
- const mobileFilterCount=filterCount(filters)+Number(!!near.area);
+ const activeCount=filterCount(filters)+Number(!!near.area);
+ const openMore=()=>{draftNear.adopt(near.area,near.radius);setDraft(filters);setDraftEdition(edition)};
+ const closeMore=()=>{draftNear.disable();setDraft(null)};
+ const clearMore=()=>{draftNear.disable();setDraft(emptyFilters());setDraftEdition(null)};
+ const applyMore=()=>{if(!draft)return;near.adopt(draftNear.area,draftNear.radius);draftNear.disable();changeFilters(draft);setEdition(draftEdition);setDraft(null)};
+ const advanced=draft?<AdvancedCourseFilters filters={draft} onChange={setDraft} edition={draftEdition} onEdition={setDraftEdition} near={draftNear} desktop={!compact}/>:null;
  return <><PageTitle entity={filters.area.length===1?"areas":filters.locality?"localities":"courses"} title={heading} crumbs={heading!=="Cursos"?[{label:"Cursos",href:catalog()}]:undefined} description="Encontrá cursos y propuestas de formación en Lomas de Zamora."/>
- <section ref={catalogueShell} className="container section catalogue-shell" data-view={view}>
+ <section ref={catalogueShell} className="container section catalogue-shell catalogue-horizontal" data-view={view}>
   <div ref={catalogueSearch} className="catalogue-search-head">
-   {search}
-   {compact&&<div className="mobile-filter-toolbar"><div className="mobile-filter-row"><FilterDropdown label="Localidad" values={filters.locality?[filters.locality]:[]} onChange={v=>changeFilters({...filters,locality:v[0]||""})} options={localitiesList} placeholder="Todas las localidades" compact/><Button type="button" variant="tertiary" className={"mobile-more-filters"+(mobileFilterCount?" filter-mobile-active":"")} aria-haspopup="dialog" aria-expanded={!!draft} onClick={()=>{draftNear.adopt(near.area,near.radius);setDraft(filters);setDraftEdition(edition)}}><span>Más filtros{mobileFilterCount>0?" ("+mobileFilterCount+")":""}</span><FilterIcon name="tune"/></Button></div></div>}
+   <div className="catalogue-search-row">
+    {search}
+    <div className={"catalogue-toolbar-filters"+(compact?" mobile-filter-toolbar":"")}>
+     <div className={"catalogue-toolbar-controls"+(compact?" mobile-filter-row":"")}>
+      <FilterDropdown catalogue hideLabel label="Área temática" values={filters.area} onChange={area=>changeFilters({...filters,area})} options={areas} placeholder="Área temática" multi/>
+      <FilterDropdown catalogue hideLabel label="Localidad" values={filters.locality?[filters.locality]:[]} onChange={v=>changeFilters({...filters,locality:v[0]||""})} options={localitiesList} placeholder="Localidad"/>
+      <AdvancedFilterPopover open={!!draft} onOpen={openMore} onClose={closeMore} onApply={applyMore} onClear={clearMore} count={draftCount} activeCount={activeCount} applyDisabled={draftNear.pending} mobile={compact}>{!compact&&advanced}</AdvancedFilterPopover>
+     </div>
+    </div>
+   </div>
    <ActiveFilters filters={filters} onChange={changeFilters} query={query} onClearQuery={()=>{setQuery("");setPage(1)}} edition={edition} onClearEdition={clearEdition} onClearAll={clear}/>
   </div>
   <div className="catalogue-layout">
-   {!compact&&<aside className="filter-sidebar" aria-label="Filtrar cursos">
-    <h2>Filtrar cursos</h2>
-    <FadingFilterScroll className="filter-sidebar-scroll">
-    <CourseNearFilter state={near}/>
-    <CourseFilterControls filters={filters} onChange={changeFilters} edition={edition} onEdition={chooseEdition}/>
-    <div className="more-filters" data-expanded={more}>
-     <button type="button" className="more-filters-trigger" aria-expanded={more} aria-controls={moreId} onClick={()=>setMore(v=>!v)}><span>Más filtros</span><Icon name="expand_more" className="more-filters-chevron"/></button>
-     <div id={moreId} className="more-filters-content" hidden={!more}>{more&&<CourseFilterControls filters={filters} onChange={changeFilters} additional edition={edition} onEdition={chooseEdition}/>}</div>
-    </div>
-    </FadingFilterScroll>
-   </aside>}
    <div className="results" id="resultados">
    
  <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p><div className="result-view-switch" role="group" aria-label="Vista de resultados"><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>Lista</button><button type="button" aria-pressed={view==="map"} onClick={()=>setView("map")}>Mapa</button></div></div>{view==="map"&&(filtered.length>0||near.area)&&<CourseMapView courses={filtered} onList={()=>setView("list")}/>}
  {filtered.length?(view==="map"?null:<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c} distance={near.area?near.courseDistances.get(c.url):undefined}/>)}</div>):view==="map"&&near.area?null:<><Empty title="No encontramos cursos" description="No encontramos coincidencias con los criterios seleccionados."><Button onClick={clear}>Limpiar filtros</Button>{edition&&<Button variant="tertiary" onClick={()=>chooseEdition(null)}>Buscar en todos los años</Button>}</Empty>{alternatives&&(alternatives.courses.length>0||alternatives.institutions.length>0||alternatives.terms.length>0)&&<section className="related-search"><h2>Alternativas relacionadas</h2><p>No son coincidencias exactas de tu búsqueda.</p>{alternatives.terms.map(t=><Button key={t} variant="tertiary" onClick={()=>{setQuery(t);setPage(1)}}>Buscar {t}</Button>)}{alternatives.institutions.map(i=><a key={i.id} href={i.href}>{i.title}</a>)}{view==="list"&&<div className="course-grid listing-grid">{alternatives.courses.map(c=><CourseCard key={c.url} course={c} distance={near.area?near.courseDistances.get(c.url):undefined}/>)}</div>}</section>}</>}
  {view==="list"&&pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></div></section>
- {compact&&draft&&<FilterSheet onClose={()=>{draftNear.disable();setDraft(null)}} onClear={()=>{draftNear.disable();setDraft(emptyFilters());setDraftEdition(null)}} onApply={()=>{near.adopt(draftNear.area,draftNear.radius);draftNear.disable();changeFilters(draft);setEdition(draftEdition);setDraft(null)}} applyDisabled={draftNear.pending} count={draftCount}><CourseNearFilter state={draftNear} inline/><CourseFilterControls filters={draft} onChange={setDraft} edition={draftEdition} onEdition={setDraftEdition} inline all/></FilterSheet>}</>;
+ {compact&&draft&&<FilterSheet onClose={closeMore} onClear={clearMore} onApply={applyMore} applyDisabled={draftNear.pending} count={draftCount}>{advanced}</FilterSheet>}</>;
 }
 function contactUrl(c:Contact){
  if(c.url&&/^https?:\/\//i.test(c.url))return c.url;

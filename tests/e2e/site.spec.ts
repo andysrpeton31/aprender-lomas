@@ -463,23 +463,18 @@ test('catalogue A places search and chips above filters and results',async({page
   expect(Math.abs(a!.width-c!.width)).toBeLessThan(2);
   expect(Math.abs(a!.x-c!.x)).toBeLessThan(2);
   expect(b!.y).toBeGreaterThanOrEqual(a!.y+a!.height);expect(d!.y).toBeGreaterThanOrEqual(b!.y+b!.height);
+  await expect(page.locator('.filter-sidebar')).toHaveCount(0);
+  const toolbar=page.locator('.catalogue-toolbar-controls'),more=toolbar.getByRole('button',{name:/^Más filtros/});
+  await expect(toolbar.getByRole('button')).toHaveCount(3);
   if(width>850){
-   const sidebar=page.locator('.filter-sidebar'),more=sidebar.getByRole('button',{name:'Más filtros',exact:true});
-   await expect(sidebar.getByRole('heading',{name:'Filtrar cursos'})).toBeVisible();
-   await expect(sidebar.getByRole('combobox')).toHaveCount(0);
-   await expect(more).toHaveAttribute('aria-expanded','false');
-   await more.click();await expect(more).toHaveAttribute('aria-expanded','true');
-   const extra=sidebar.locator('.more-filters-content');
-   await expect(extra.getByRole('button')).toHaveCount(4);await expect(extra.getByRole('button',{name:'Año',exact:true})).toBeVisible();
-   await expect(sidebar.locator('.more-filters')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-   await expect(sidebar.locator('.more-filters')).toHaveCSS('border-top-width','0px');
-   await expect(extra).toHaveCSS('padding-left','0px');await expect(extra).toHaveCSS('padding-right','0px');
-   await expect(more).toHaveCSS('padding-left','16px');await expect(more).toHaveCSS('padding-right','16px');
-   await page.mouse.move(0,0);await expect(more).toHaveCSS('background-color','rgb(255, 255, 255)');
-   const [mainInput,extraInput]=await Promise.all([sidebar.getByRole('button',{name:'Área temática',exact:true}).boundingBox(),extra.getByRole('button',{name:'Institución',exact:true}).boundingBox()]);
-   expect(mainInput!.x).toBeCloseTo(extraInput!.x,0);expect(mainInput!.width).toBeCloseTo(extraInput!.width,0);
-   await more.click();await expect(extra).toBeHidden();
-  }else{await expect(page.locator('.filter-sidebar')).toHaveCount(0);await expect(page.locator('.mobile-filter-toolbar')).toBeVisible()}
+   const searchControl=search.locator('.search-control'),area=toolbar.getByRole('button',{name:'Área temática',exact:true});
+   expect(Math.abs((await searchControl.boundingBox())!.y-(await area.boundingBox())!.y)).toBeLessThanOrEqual(1);
+   await more.click();
+   const panel=page.getByRole('region',{name:'Filtrar cursos'});
+   await expect(panel.getByRole('searchbox',{name:'Buscar filtros'})).toBeVisible();
+   await expect(panel.getByRole('button',{name:'Año',exact:true})).toBeVisible();
+   await more.click();await expect(panel).toHaveCount(0);
+  }else await expect(page.locator('.mobile-filter-toolbar')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   const view=page.getByRole('group',{name:'Vista de resultados'});await expect(view.getByRole('button',{name:'Lista'})).toBeVisible();
   await search.getByRole('button',{name:'Limpiar búsqueda'}).click();
@@ -951,13 +946,13 @@ test('Material Symbols are registered SVGs with visible glyphs on desktop and mo
 
 
 for(const width of [320,390,768]){
- test('mobile catalogue two equal controls and complete synced filter drawer '+width,async({page})=>{
+ test('mobile catalogue three equal controls and complete synced filter drawer '+width,async({page})=>{
   await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
-  const row=page.locator('.mobile-filter-row'),search=page.locator('.catalogue-search-row');
-  await expect(row.getByRole('button')).toHaveCount(2);
+  const row=page.locator('.mobile-filter-row'),search=page.locator('.catalogue-search .search-control');
+  await expect(row.getByRole('button')).toHaveCount(3);
   const locality=row.getByRole('button',{name:'Localidad',exact:true}),more=row.getByRole('button',{name:/^Más filtros/});
   const [a,b,c]=await Promise.all([locality.boundingBox(),more.boundingBox(),search.boundingBox()]);
-  expect(a!.x).toBeCloseTo(c!.x,0);expect(b!.x+b!.width).toBeCloseTo(c!.x+c!.width,0);
+  expect((await row.getByRole('button',{name:'Área temática',exact:true}).boundingBox())!.x).toBeCloseTo(c!.x,0);expect(b!.x+b!.width).toBeCloseTo(c!.x+c!.width,0);
   expect(a!.width).toBeCloseTo(b!.width,0);expect(a!.height).toBe(52);expect(b!.height).toBe(52);
   expect(a!.y).toBeCloseTo(b!.y,0);expect(a!.y).toBeGreaterThanOrEqual(c!.y+c!.height);
   expect(await row.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
@@ -1179,12 +1174,9 @@ test('design 2: blue actions, cream editorial cards and concentric segment at de
 test('Design 2 handoff: sidebar, selectors, real thematic icons and institutional metadata',async({page})=>{
  for(const width of [1440,900,768,390,320]){
   await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
-  const sidebar=page.locator('.filter-sidebar');
-  if(width>850){
-   await expect(sidebar).toHaveCSS('width',width>1020?'336px':'288px');
-   const selector=sidebar.getByRole('button',{name:'Área temática',exact:true});
-   await expect(selector.locator('[data-icon=expand_more]')).toHaveCSS('color','rgb(32, 43, 61)');
-  }else await expect(sidebar).toHaveCount(0);
+  await expect(page.locator('.filter-sidebar')).toHaveCount(0);
+  const selector=page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Área temática',exact:true});
+  await expect(selector.locator('[data-icon=expand_more]')).toHaveCSS('color','rgb(32, 43, 61)');
   await expect(page.locator('.header')).toHaveCSS('border-bottom-left-radius','0px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   await page.goto('/#/areas');
@@ -1270,19 +1262,21 @@ test('Design 2 inputs use one continuous active stroke, neutral search glyphs an
  };
  await search.getByRole('combobox').focus();await expectStroke(search);
  await expect(search.locator('[data-icon=search]')).toHaveCSS('color','rgb(86, 97, 112)');
- const selector=page.locator('.filter-sidebar').getByRole('button',{name:'Área temática',exact:true});
+ const selector=page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Área temática',exact:true});
  await selector.click();await expectStroke(selector);
  const input=page.getByRole('searchbox',{name:'Buscar opciones de Área temática'});
  await input.focus();await expectStroke(input);
  await expect(input.locator('..').locator('[data-icon=search]')).toHaveCSS('color','rgb(86, 97, 112)');
  await page.keyboard.press('Escape');
- const near=page.locator('.filter-sidebar .near-toggle-card');
+ await page.getByRole('button',{name:/^Más filtros/}).click();
+ const near=page.locator('.catalogue-advanced-menu .near-toggle-card');
  await expect(near).toHaveCSS('color','rgb(32, 43, 61)');
  await expect(near.locator('.near-toggle-description')).toHaveCSS('color','rgb(32, 43, 61)');
  await expect(near.locator('strong')).toHaveText('5 km');await expect(near.locator('strong')).toHaveCSS('font-weight','700');
  await near.click();await expect(near).toHaveAttribute('aria-checked','true');await expect(near).toHaveCSS('color','rgb(32, 43, 61)');
  await expect(page.getByRole('slider',{name:'Distancia'})).toBeVisible();
  await page.getByRole('slider',{name:'Distancia'}).press('ArrowRight');await expect(near.locator('strong')).toHaveText('6 km');
+ await page.keyboard.press('Escape');
  await page.goto('/#/instituciones');
  await expect(page.locator('.leaflet-control-zoom a')).toHaveCount(2);
  for(const control of await page.locator('.leaflet-control-zoom a').all()){
@@ -1325,7 +1319,7 @@ test('Design 2 dropdown footer, navigation hover and independent map text action
   await map.click();await expect(row).toHaveClass(/is-selected/);
  }
  await page.setViewportSize({width:1440,height:1000});await page.goto('/#/cursos');
- await page.locator('.filter-sidebar').getByRole('button',{name:'Área temática',exact:true}).click();
+ await page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Área temática',exact:true}).click();
  const menu=page.locator('.filter-menu');
  await expect(menu).toHaveCSS('border-radius','16px');
  await expect(menu.getByRole('searchbox')).toHaveCSS('border-radius','8px');

@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useId,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useLayoutEffect,useId,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent as ReactPointerEvent,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {Button} from "./UI";
 import {iconMask,type MaterialIconName} from "./materialIcons";
@@ -18,29 +18,75 @@ export function useCompactFilters(){
  return compact;
 }
 type ChoicesProps={label:string;options:string[];values:string[];onChange:(v:string[])=>void;placeholder:string;multi?:boolean;allowEmpty?:boolean};
-function ChoiceList({label,options,values,onChange,placeholder,multi=false,allowEmpty=true,onDone}:{onDone?:()=>void}&ChoicesProps){
+function ChoiceList({label,options,values,onChange,placeholder,multi=false,allowEmpty=true,onDone,externalQuery=""}:{onDone?:()=>void;externalQuery?:string}&ChoicesProps){
  const id=useId(),[query,setQuery]=useState("");
- const shown=options.filter(o=>normalizeSearch(o).includes(normalizeSearch(query)));
+ const shown=options.filter(o=>normalizeSearch(o).includes(normalizeSearch(query))&&normalizeSearch(o).includes(normalizeSearch(externalQuery)));
  const choose=(option:string)=>{onChange(multi?(values.includes(option)?values.filter(v=>v!==option):[...values,option]):option?[option]:[]);if(!multi)onDone?.()};
  return <div className="filter-choices">
   {options.length>9&&<div className="filter-option-search-wrap"><input type="search" className="filter-option-search" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-symbol" aria-hidden="true" data-icon="search" style={iconMask("search")}/></div>}
   <div className="choice-options" role="group" aria-label={"Opciones de "+label}>
-   {!multi&&allowEmpty&&<label className="choice-option"><span>{placeholder}</span><input type="radio" name={id} checked={!values.length} onChange={()=>choose("")}/><ChoiceMark multi={false} checked={!values.length}/></label>}
+   {!multi&&allowEmpty&&!externalQuery&&<label className="choice-option"><span>{placeholder}</span><input type="radio" name={id} checked={!values.length} onChange={()=>choose("")}/><ChoiceMark multi={false} checked={!values.length}/></label>}
    {shown.map(option=><label className="choice-option" key={option}><span>{option}</span><input type={multi?"checkbox":"radio"} name={multi?undefined:id} checked={values.includes(option)} onChange={()=>choose(option)}/><ChoiceMark multi={multi} checked={values.includes(option)}/></label>)}
    {!shown.length&&<p className="choice-empty">No encontramos opciones.</p>}
   </div>
  </div>
 }
-export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:boolean}){
- const {label,values,placeholder,inline=false,multi=false,compact=false}=props,[open,setOpen]=useState(false),[draft,setDraft]=useState<string[]>([]);
+
+// Catalogue triggers use viewport-aligned menus, with a 50px bottom margin
+// consistent with the site's dropdown geometry and a 16px horizontal safe inset.
+function useCataloguePanel(trigger:RefObject<HTMLButtonElement|null>,open:boolean,preferredWidth:number,endAligned=false){
+ const [style,setStyle]=useState<CSSProperties>({});
+ useLayoutEffect(()=>{
+  if(!open||!trigger.current)return;
+  const target=trigger.current;
+  const initial=target.getBoundingClientRect();
+  if(innerHeight-initial.bottom-56<240&&initial.top>32)window.scrollBy({top:initial.top-16,behavior:"instant"});
+  const place=()=>{
+   const rect=target.getBoundingClientRect(),v=window.visualViewport;
+   const left=(v?.offsetLeft??0)+16,right=(v?.offsetLeft??0)+(v?.width??innerWidth)-16,bottom=(v?.offsetTop??0)+(v?.height??innerHeight)-50;
+   const forward=right-rect.left,backward=rect.right-left;
+   const alignEnd=endAligned||forward<preferredWidth&&backward>forward;
+   const available=alignEnd?backward:forward;
+   const width=Math.max(0,Math.min(Math.max(rect.width,preferredWidth),available));
+   setStyle({position:"fixed",left:alignEnd?rect.right-width:rect.left,right:"auto",top:rect.bottom+6,bottom:"auto",width,maxHeight:Math.max(0,bottom-rect.bottom-6)});
+  };
+  place();window.addEventListener("scroll",place,true);window.addEventListener("resize",place);window.visualViewport?.addEventListener("resize",place);
+  return()=>{window.removeEventListener("scroll",place,true);window.removeEventListener("resize",place);window.visualViewport?.removeEventListener("resize",place)};
+ },[trigger,open,preferredWidth,endAligned]);
+ return style;
+}
+export function AdvancedFilterPopover({open,onOpen,onClose,onApply,onClear,count,activeCount,applyDisabled,children,mobile}:{open:boolean;onOpen:()=>void;onClose:()=>void;onApply:()=>void;onClear:()=>void;count:number;activeCount:number;applyDisabled:boolean;children:ReactNode;mobile:boolean}){
+ const anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),id=useId();
+ const style=useCataloguePanel(trigger,open&&!mobile,728,true);
+ const closeRef=useRef(onClose);closeRef.current=onClose;
+ useEffect(()=>{
+  if(!open||mobile)return;
+  const outside=(event:PointerEvent)=>{if(!anchor.current?.contains(event.target as Node))closeRef.current()};
+  const escape=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();closeRef.current();trigger.current?.focus({preventScroll:true})}};
+  document.addEventListener("pointerdown",outside);document.addEventListener("keydown",escape);
+  return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",escape)};
+ },[open,mobile]);
+ return <div className="filter-control catalogue-more-control" ref={anchor}>
+  <button ref={trigger} type="button" className={"filter-trigger catalogue-more-trigger"+(activeCount?" has-value":"")+(open?" is-open":"")} aria-expanded={open} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} onClick={()=>open?onClose():onOpen()}><span>Más filtros{activeCount?" ("+activeCount+")":""}</span><FilterIcon name="chevron"/></button>
+  {open&&!mobile&&<div id={id} role="region" aria-label="Filtrar cursos" className="filter-menu catalogue-advanced-menu" style={style}>
+   <FadingFilterScroll className="catalogue-advanced-scroll">{children}</FadingFilterScroll>
+   <div className="filter-menu-actions catalogue-advanced-actions"><Button variant="tertiary" onClick={onClear}>Limpiar</Button><Button disabled={applyDisabled} onClick={()=>{onApply();trigger.current?.focus({preventScroll:true})}}>Ver resultados ({count})</Button></div>
+  </div>}
+ </div>
+}
+
+export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:boolean;catalogue?:boolean;hideLabel?:boolean;initialOpen?:boolean;externalQuery?:string;forceOpen?:boolean}){
+ const {label,values,placeholder,inline=false,multi=false,compact=false,catalogue=false,hideLabel=false,initialOpen=false,externalQuery="",forceOpen=false}=props,[open,setOpen]=useState(initialOpen),[draft,setDraft]=useState<string[]>([]);
  const mobile=useCompactFilters(),id=useId(),anchor=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),panel=useRef<HTMLDivElement>(null);
- const geometry=useDropdownGeometry(trigger,panel,".choice-option",open&&!mobile&&!inline,6,360);
+ const geometry=useDropdownGeometry(trigger,panel,".choice-option",open&&!mobile&&!inline&&!catalogue,6,360);
  // A catalogue sidebar can scroll independently when expanded. Position the
  // dropdown against its trigger in viewport coordinates so it isn't clipped.
+ const preferredWidth=Math.min(600,Math.max(256,...props.options.map(option=>Math.ceil(option.length*8.1+66))));
+ const catalogueStyle=useCataloguePanel(trigger,open&&!mobile&&!inline&&catalogue,preferredWidth);
  const [floatingStyle,setFloatingStyle]=useState<CSSProperties>({});
  useLayoutEffect(()=>{
   const target=trigger.current;
-  if(!open||mobile||inline||!target?.closest(".catalogue-shell .filter-sidebar")){setFloatingStyle({});return}
+  if(!open||mobile||inline||catalogue||!target?.closest(".catalogue-shell .filter-sidebar")){setFloatingStyle({});return}
   const place=()=>{
    const rect=target.getBoundingClientRect();
    setFloatingStyle({position:"fixed",left:rect.left,right:"auto",width:rect.width,
@@ -49,7 +95,7 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
   place();window.addEventListener("scroll",place,true);window.addEventListener("resize",place);
   window.visualViewport?.addEventListener("resize",place);
   return()=>{window.removeEventListener("scroll",place,true);window.removeEventListener("resize",place);window.visualViewport?.removeEventListener("resize",place)};
- },[open,mobile,inline,geometry.above]);
+ },[open,mobile,inline,catalogue,geometry.above]);
  const close=(restore=false)=>{setOpen(false);if(restore)trigger.current?.focus({preventScroll:true})};
  const previousMobile=useRef(mobile);
  useEffect(()=>{if(previousMobile.current!==mobile){setOpen(false);previousMobile.current=mobile}},[mobile]);
@@ -64,13 +110,13 @@ export function FilterDropdown(props:ChoicesProps&{inline?:boolean;compact?:bool
  const begin=()=>{if(open){close();return}setDraft([...values]);setOpen(true)};
  const apply=()=>{props.onChange(draft);close(true)};
  return <div className={"filter-control"+(inline?" inline":"")}>
-  {inline?<><button type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-expanded={open} aria-label={label} onClick={()=>setOpen(v=>!v)}><span>{label}{values.length?" ("+values.length+")":""}</span><FilterIcon name="chevron"/></button>{open&&<ChoiceList {...props}/>}</>:<>
-   {!compact&&<span className="filter-label">{label}</span>}
+  {inline?<><button type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-expanded={open||forceOpen} aria-label={label} onClick={()=>setOpen(v=>!v)}><span>{label}{values.length?" ("+values.length+")":""}</span><FilterIcon name="chevron"/></button>{(open||forceOpen)&&<ChoiceList {...props} externalQuery={externalQuery}/>}</>:<>
+   {!compact&&!hideLabel&&<span className="filter-label">{label}</span>}
    <div ref={anchor} className="filter-anchor" onBlur={e=>{if(!mobile&&open&&e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close()}}>
     <button ref={trigger} type="button" className={"filter-trigger"+(values.length?" has-value":"")+(open?" is-open":"")} aria-label={label} aria-haspopup={mobile?"dialog":undefined} aria-controls={open&&!mobile?id:undefined} aria-expanded={open} onClick={begin}>
      <span>{triggerText}</span><FilterIcon name="chevron"/>
     </button>
-    {open&&!mobile&&<div ref={panel} id={id} className={"filter-menu viewport-dropdown"+(geometry.above?" opens-up":"")+(geometry.height<geometry.minimum?" compact-menu":"")} style={{maxHeight:geometry.height,...floatingStyle}}>
+    {open&&!mobile&&<div ref={panel} id={id} className={"filter-menu viewport-dropdown"+(catalogue?" catalogue-quick-menu":"")+(geometry.above&&!catalogue?" opens-up":"")+(!catalogue&&geometry.height<geometry.minimum?" compact-menu":"")} style={catalogue?catalogueStyle:{maxHeight:geometry.height,...floatingStyle}}>
      <ChoiceList {...props} values={multi?draft:values} onChange={multi?setDraft:props.onChange} onDone={()=>close(true)}/>
      {multi&&<div className="filter-menu-actions"><Button onClick={apply}>Confirmar ({draft.length})</Button><Button variant="tertiary" onClick={()=>setDraft([])}>Limpiar</Button></div>}
     </div>}

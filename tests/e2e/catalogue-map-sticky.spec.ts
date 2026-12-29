@@ -7,7 +7,7 @@ test('course map fills the space below the sticky controls and retains an access
   const map=page.getByRole('region',{name:'Mapa de cursos'}),head=page.locator('.catalogue-search-head'),heading=page.locator('.results-heading'),footer=page.locator('.site-footer');
   await expect(map).toBeVisible();
   await expect(footer).toBeVisible();
-  const workspace=await page.locator('.catalogue-shell').evaluate(e=>e.getBoundingClientRect().top+scrollY);
+  const workspace=await head.evaluate(e=>e.getBoundingClientRect().top+scrollY);
   await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),workspace);
   await expect.poll(async()=>Math.abs((await head.boundingBox())!.y)).toBeLessThanOrEqual(2);
   const first=(await map.boundingBox())!,controls=(await heading.boundingBox())!;
@@ -27,7 +27,7 @@ test('course map fills the space below the sticky controls and retains an access
  }
 });
 
-test('map footer stays beneath the tallest content column, expanded or collapsed, at every scroll position',async({page})=>{
+test('map footer stays beneath map and note; overlay never resizes the map',async({page})=>{
  for(const width of [1759,1440,1024,768,390,320]){
   await page.setViewportSize({width,height:814});
   await page.goto('/#/cursos?anio=todos&vista=mapa');
@@ -52,14 +52,13 @@ test('map footer stays beneath the tallest content column, expanded or collapsed
   const mapHeight=(await map.boundingBox())!.height;
   if(width>850){
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-   const more=page.locator('.filter-sidebar').getByRole('button',{name:'Más filtros',exact:true});
+   const more=page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Más filtros',exact:true});
    await more.click();
    await expect(more).toHaveAttribute('aria-expanded','true');
-   await expect.poll(async()=> (await geometry()).height).toBeGreaterThan(collapsed);
+   await expect(page.getByRole('region',{name:'Filtrar cursos'})).toBeVisible();
+   await expect.poll(async()=>Math.abs((await geometry()).height-collapsed)).toBeLessThanOrEqual(1);
    expect(Math.abs((await map.boundingBox())!.height-mapHeight)).toBeLessThanOrEqual(1);
-   await verify();
-   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-   await more.click();
+   await page.keyboard.press('Escape');
    await expect(more).toHaveAttribute('aria-expanded','false');
    await expect.poll(async()=>Math.abs((await shell.boundingBox())!.height-collapsed)).toBeLessThanOrEqual(1);
    expect(Math.abs((await map.boundingBox())!.height-mapHeight)).toBeLessThanOrEqual(1);

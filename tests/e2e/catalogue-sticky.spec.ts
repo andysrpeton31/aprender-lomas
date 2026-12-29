@@ -11,17 +11,16 @@ test('catalogue filters, search, chips and results switch stay pinned while card
   await page.evaluate(y=>window.scrollTo({top:y+220,behavior:'instant'}),start);
   await expect.poll(async()=>Math.abs((await head.boundingBox())!.y)).toBeLessThanOrEqual(1);
   const a=(await head.boundingBox())!,b=(await count.boundingBox())!,c=(await card.boundingBox())!;
-  expect(Math.abs(b.y-a.y-a.height)).toBeLessThanOrEqual(1);
+  expect(b.y-a.y-a.height).toBeGreaterThanOrEqual(0);expect(b.y-a.y-a.height).toBeLessThanOrEqual(8);
   expect((await page.locator('.catalogue-search-row').boundingBox())!.y-a.y).toBeGreaterThanOrEqual(16);
   await expect(head.locator('.active-filters-row')).toBeInViewport();
   await page.evaluate(y=>window.scrollTo({top:y+480,behavior:'instant'}),start);
   expect(Math.abs((await head.boundingBox())!.y-a.y)).toBeLessThanOrEqual(1);
   expect(Math.abs((await count.boundingBox())!.y-b.y)).toBeLessThanOrEqual(1);
   expect((await card.boundingBox())!.y).toBeLessThan(c.y-100);
+  await expect(page.locator('.filter-sidebar')).toHaveCount(0);
   if(width>850){
-   const sidebar=page.locator('.filter-sidebar');
-   expect(Math.abs((await sidebar.boundingBox())!.y-a.height-8)).toBeLessThanOrEqual(2);
-   await sidebar.getByRole('button',{name:'Área temática',exact:true}).click();
+   await head.getByRole('button',{name:'Área temática',exact:true}).click();
    const menu=page.locator('.filter-menu');await expect(menu).toBeVisible();
    await expect(menu.getByRole('button',{name:'Confirmar (0)'})).toBeInViewport();
    await page.keyboard.press('Escape');

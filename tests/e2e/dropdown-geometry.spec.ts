@@ -24,78 +24,47 @@ async function checkDown(page:Page,anchor:Locator,panel:Locator,gap:number){
  }).toBeGreaterThanOrEqual(49);
 }
 
-test('desktop dropdown has a normal cap, snapshots available room, and only remeasures on reopening',async({page})=>{
- await page.setViewportSize({width:1440,height:1200});
- await page.goto('/#/cursos?anio=todos');
- const area=page.getByRole('button',{name:'Área temática',exact:true});
- await area.scrollIntoViewIfNeeded();await fitBelow(page,area,400,6);await area.click();
- const panel=page.locator('.filter-menu');
- await checkDown(page,area,panel,6);
- await expect(panel).toHaveCSS('max-height','360px');
- expect((await panel.boundingBox())!.height).toBeCloseTo(360,0);
- const list=panel.locator('.choice-options');
- const minimum=Math.ceil(await panel.evaluate(el=>{
-  const list=el.querySelector('.choice-options')!;
-  const second=list.querySelectorAll('.choice-option')[1];
-  return el.getBoundingClientRect().height-list.getBoundingClientRect().height+
-   second.getBoundingClientRect().bottom-list.getBoundingClientRect().top;
- }));
- expect(minimum).toBeGreaterThan(200);expect(minimum).toBeLessThan(250);
- await page.keyboard.press('Escape');
- await fitBelow(page,area,minimum+2,6);
- await area.click();await checkDown(page,area,panel,6);
- const initial=(await panel.boundingBox())!;
- expect(Math.abs(initial.height-minimum-2)).toBeLessThanOrEqual(2);
- expect(await panel.locator('.choice-options').evaluate(el=>el.scrollHeight>el.clientHeight)).toBeTruthy();
- await expect(panel.getByRole('button',{name:'Confirmar (0)'})).toBeInViewport();
- const listBox=(await list.boundingBox())!,second=(await list.locator('.choice-option').nth(1).boundingBox())!;
- expect(second.y+second.height).toBeLessThanOrEqual(listBox.y+listBox.height+1);
- expect(page.viewportSize()!.height-initial.y-initial.height).toBeLessThanOrEqual(51);
- await page.evaluate(()=>window.scrollBy(0,100));
- await expect.poll(async()=>Math.abs((await panel.boundingBox())!.y-initial.y+100)).toBeLessThanOrEqual(2);
- expect((await panel.boundingBox())!.height).toBeCloseTo(initial.height,0);
- await expect(panel).not.toHaveClass(/opens-up/);
- await page.keyboard.press('Escape');await area.click();
- await checkDown(page,area,panel,6);
- expect((await panel.boundingBox())!.height).toBeGreaterThan(initial.height+95);
- await page.keyboard.press('Escape');
- await page.evaluate(()=>window.scrollTo(0,0));
- // Leave less than the measured two-option minimum below.
- await fitBelow(page,area,minimum-4,6);await area.click();
- await checkUp(page,area,panel,6);
- await expect(panel.getByRole('button',{name:'Confirmar (0)'})).toBeInViewport();
- const flippedHeight=(await panel.boundingBox())!.height;
- await page.evaluate(()=>window.scrollBy(0,30));
- await expect(panel).toHaveClass(/opens-up/);
- expect((await panel.boundingBox())!.height).toBeCloseTo(flippedHeight,0);
- await page.keyboard.press('Escape');
- await fitBelow(page,area,100,6);await area.click();
- await checkUp(page,area,panel,6);
- await panel.getByRole('button',{name:'Limpiar',exact:true}).click();
- await page.keyboard.press('Escape');
- await expect(panel).toHaveCount(0);
+test('catalogue quick menus expand from the available edge and keep a viewport-safe height',async({page})=>{
+ for(const width of [1440,1024,900]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
+  const toolbar=page.locator('.catalogue-toolbar-controls');
+  for(const name of ['Área temática','Localidad']){
+   const trigger=toolbar.getByRole('button',{name,exact:true});
+   await trigger.click();
+   const panel=page.locator('.catalogue-quick-menu');
+   await checkDown(page,trigger,panel,6);
+   const a=(await trigger.boundingBox())!,p=(await panel.boundingBox())!;
+   expect(Math.min(Math.abs(p.x-a.x),Math.abs(p.x+p.width-a.x-a.width))).toBeLessThanOrEqual(2);
+   expect(p.x).toBeGreaterThanOrEqual(15);expect(p.x+p.width).toBeLessThanOrEqual(width-15);
+   expect(p.width).toBeGreaterThanOrEqual(a.width-1);
+   await page.keyboard.press('Escape');
+  }
+ }
 });
 
-
-test('short modality dropdown fits below without reserving search-box height',async({page})=>{
- await page.setViewportSize({width:1440,height:1200});
- await page.goto('/#/cursos?anio=todos');
- const anchor=page.getByRole('button',{name:'Modalidad',exact:true});
- await anchor.scrollIntoViewIfNeeded();await fitBelow(page,anchor,400,6);await anchor.click();
- const panel=page.locator('.filter-menu');
- await checkDown(page,anchor,panel,6);
- const natural=(await panel.boundingBox())!.height;
- expect(natural).toBeLessThan(220);
- await expect(panel.locator('.choice-option')).toHaveCount(2);
- await expect(panel.locator('.filter-option-search')).toHaveCount(0);
- await page.keyboard.press('Escape');
- await fitBelow(page,anchor,Math.ceil(natural)+2,6);await anchor.click();
- await checkDown(page,anchor,panel,6);
- expect((await panel.boundingBox())!.height).toBeCloseTo(natural,0);
- await expect(panel.getByRole('button',{name:'Confirmar (0)'})).toBeInViewport();
- await page.keyboard.press('Escape');
- await fitBelow(page,anchor,Math.floor(natural)-4,6);await anchor.click();
- await checkUp(page,anchor,panel,6);
+test('advanced dropdown opens down and left from right edge, search and actions remain accessible',async({page})=>{
+ for(const width of [1440,1024,900]){
+  await page.setViewportSize({width,height:700});await page.goto('/#/cursos?anio=todos');
+  const trigger=page.locator('.catalogue-toolbar-controls').getByRole('button',{name:/Más filtros/});
+  await trigger.click();
+  const panel=page.locator('.catalogue-advanced-menu');
+  await checkDown(page,trigger,panel,6);
+  const a=(await trigger.boundingBox())!,p=(await panel.boundingBox())!;
+  expect(Math.abs(p.x+p.width-a.x-a.width)).toBeLessThanOrEqual(2);
+  expect(p.x).toBeGreaterThanOrEqual(15);
+  expect(p.width).toBeGreaterThan(a.width*2);
+  await expect(panel.getByRole('button',{name:/Ver resultados/})).toBeInViewport();
+  await expect(panel.getByRole('searchbox',{name:'Buscar filtros'})).toBeInViewport();
+  const options=panel.getByRole('group',{name:'Opciones de Área temática'});
+  const [first,second]=await Promise.all([options.locator('.choice-option').nth(0).boundingBox(),options.locator('.choice-option').nth(1).boundingBox()]);
+  expect(first!.y).toBeCloseTo(second!.y,0);expect(second!.x).toBeGreaterThan(first!.x);
+  await panel.getByRole('searchbox',{name:'Buscar filtros'}).fill('gastronomía');
+  await expect(panel.getByRole('checkbox',{name:'Gastronomía',exact:true})).toBeVisible();
+  await panel.getByRole('checkbox',{name:'Gastronomía',exact:true}).check();
+  await panel.getByRole('button',{name:/Ver resultados/}).click();
+  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toBeVisible();
+  await expect(panel).toHaveCount(0);
+ }
 });
 
 for(const width of [1440,768,390]){
