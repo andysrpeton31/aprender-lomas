@@ -744,3 +744,8 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
 /* Keep the More label regular even with an active selection. */
 .catalogue-toolbar-controls .filter-trigger.catalogue-more-trigger>.filter-trigger-text,
 .catalogue-toolbar-controls .filter-trigger.catalogue-more-trigger.has-value>.filter-trigger-text{font-weight:400}
+
+/* Reserve the same label and counter width before and after font loading or selection. */
+.catalogue-toolbar-controls .filter-trigger.catalogue-more-trigger>.filter-trigger-text{flex:0 0 auto;inline-size:5.5em;font-weight:400}
+.catalogue-toolbar-controls .catalogue-more-trigger>.filter-count-badge{inline-size:22px}
+@media(max-width:720px){.catalogue-toolbar-controls .catalogue-more-trigger>.filter-count-badge{inline-size:18px}}

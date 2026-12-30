@@ -122,10 +122,10 @@ test('quick dropdown holds its opening height on page scroll and uses L search; 
 test('search icons sit at the right and share the exact vertical center of L inputs',async({page})=>{
  const check=async(input:Locator,icon:Locator)=>{
   await expect(input).toBeVisible();await expect(icon).toBeVisible();
-  const a=(await input.boundingBox())!,b=(await icon.boundingBox())!;
-  expect(Math.abs(a.y+a.height/2-(b.y+b.height/2))).toBeLessThanOrEqual(1);
-  expect(a.x+a.width-b.x-b.width).toBeGreaterThanOrEqual(0);
-  expect(a.x+a.width-b.x-b.width).toBeLessThanOrEqual(16);
+  const geometry=await input.evaluate(el=>{const wrap=el.matches('.search-control')?el:el.parentElement!;const a=el.getBoundingClientRect(),b=wrap.querySelector('[data-icon=search]')!.getBoundingClientRect();return {centerDelta:Math.abs(a.y+a.height/2-b.y-b.height/2),rightInset:a.right-b.right}});
+  expect(geometry.centerDelta).toBeLessThanOrEqual(1);
+  expect(geometry.rightInset).toBeGreaterThanOrEqual(0);
+  expect(geometry.rightInset).toBeLessThanOrEqual(16);
  };
  for(const width of [1440,768,390]){
   await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
