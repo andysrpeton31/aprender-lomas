@@ -61,7 +61,7 @@ function AdvancedCourseFilters({filters,onChange,edition,onEdition,near,desktop}
  const shown=groups.filter(g=>!q||normalizeSearch(g.label).includes(q)||g.options.some(o=>normalizeSearch(o).includes(q)));
  const showNear=!q||normalizeSearch("Cerca mío ubicación distancia radio km").includes(q);
  return <div className="catalogue-advanced">
-  <div className="filter-option-search-wrap catalogue-advanced-search"><input type="search" className="filter-option-search" aria-label="Buscar filtros" placeholder="Buscar filtro u opción" value={query} onChange={e=>setQuery(e.target.value)}/><Icon name="search" className="filter-symbol"/></div>
+  <div className="filter-option-search-wrap catalogue-advanced-search"><input type="search" className="filter-option-search input-m" aria-label="Buscar filtros" placeholder="Buscar filtro u opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-option-search-icon"><Icon name="search"/></span></div>
   <div className="catalogue-advanced-groups">
    {showNear&&<CourseNearFilter state={near} inline/>}
    {shown.map(g=><FilterDropdown key={g.label} {...g} inline initialOpen={desktop&&g.label==="Área temática"} forceOpen={!!q} externalQuery={q&&!normalizeSearch(g.label).includes(q)?query.trim():""}/>)}
@@ -116,7 +116,7 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const changeFilters=(next:CourseFilters)=>{setFilters(next);setPage(1)};
  const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters());near.disable();};
  const clearEdition=()=>{setEdition(null);setPage(1)};
- const go=(p:number)=>{setPage(p);document.getElementById("resultados")?.scrollIntoView()};
+
  const search=<div className="catalogue-search"><Autocomplete hideEmpty value={query} onChange={v=>{setQuery(v);setPage(1)}} entries={near.entries(courseEntries)} label="Buscar por curso o tema" placeholder="Nombre del curso" onSubmit={()=>setPage(1)}/></div>;
  const heading=filters.area.length===1?filters.area[0]:edition&&params.get("anio")&&params.get("anio")!=="todos"?"Cursos "+edition:"Cursos";
  const chooseEdition=(v:number|null)=>{setEdition(v);setPage(1)};
@@ -145,8 +145,8 @@ export function CataloguePage({params}:{params:URLSearchParams}){
    <div className="results" id="resultados">
    
  <div className="results-heading"><p aria-live="polite">{filtered.length} {filtered.length===1?"curso encontrado":"cursos encontrados"}</p><div className="result-view-switch" role="group" aria-label="Vista de resultados"><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>Lista</button><button type="button" aria-pressed={view==="map"} onClick={()=>setView("map")}>Mapa</button></div></div>{view==="map"&&(filtered.length>0||near.area)&&<CourseMapView courses={filtered} onList={()=>setView("list")}/>}
- {filtered.length?(view==="map"?null:<div className="course-grid listing-grid">{filtered.slice((page-1)*12,page*12).map(c=><CourseCard key={c.url} course={c} distance={near.area?near.courseDistances.get(c.url):undefined}/>)}</div>):view==="map"&&near.area?null:<><Empty title="No encontramos cursos" description="No encontramos coincidencias con los criterios seleccionados."><Button onClick={clear}>Limpiar filtros</Button>{edition&&<Button variant="tertiary" onClick={()=>chooseEdition(null)}>Buscar en todos los años</Button>}</Empty>{alternatives&&(alternatives.courses.length>0||alternatives.institutions.length>0||alternatives.terms.length>0)&&<section className="related-search"><h2>Alternativas relacionadas</h2><p>No son coincidencias exactas de tu búsqueda.</p>{alternatives.terms.map(t=><Button key={t} variant="tertiary" onClick={()=>{setQuery(t);setPage(1)}}>Buscar {t}</Button>)}{alternatives.institutions.map(i=><a key={i.id} href={i.href}>{i.title}</a>)}{view==="list"&&<div className="course-grid listing-grid">{alternatives.courses.map(c=><CourseCard key={c.url} course={c} distance={near.area?near.courseDistances.get(c.url):undefined}/>)}</div>}</section>}</>}
- {view==="list"&&pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}</div></div></section>
+ {filtered.length?(view==="map"?null:<div className="course-grid listing-grid">{filtered.slice(0,page*12).map(c=><CourseCard key={c.url} course={c} distance={near.area?near.courseDistances.get(c.url):undefined}/>)}</div>):view==="map"&&near.area?null:<><Empty title="No encontramos cursos" description="No encontramos coincidencias con los criterios seleccionados."><Button onClick={clear}>Limpiar filtros</Button>{edition&&<Button variant="tertiary" onClick={()=>chooseEdition(null)}>Buscar en todos los años</Button>}</Empty>{alternatives&&(alternatives.courses.length>0||alternatives.institutions.length>0||alternatives.terms.length>0)&&<section className="related-search"><h2>Alternativas relacionadas</h2><p>No son coincidencias exactas de tu búsqueda.</p>{alternatives.terms.map(t=><Button key={t} variant="tertiary" onClick={()=>{setQuery(t);setPage(1)}}>Buscar {t}</Button>)}{alternatives.institutions.map(i=><a key={i.id} href={i.href}>{i.title}</a>)}{view==="list"&&<div className="course-grid listing-grid">{alternatives.courses.map(c=><CourseCard key={c.url} course={c} distance={near.area?near.courseDistances.get(c.url):undefined}/>)}</div>}</section>}</>}
+ {view==="list"&&page<pages&&<div className="load-more"><Button variant="tertiary" onClick={()=>setPage(p=>p+1)}>Ver más</Button></div>}</div></div></section>
  {compact&&draft&&<FilterSheet onClose={closeMore} onClear={clearMore} onApply={applyMore} applyDisabled={draftNear.pending} count={draftCount}>{advanced}</FilterSheet>}</>;
 }
 function contactUrl(c:Contact){
@@ -222,13 +222,10 @@ export function LocalitiesPage(){return <><PageTitle entity="localities" title="
 export function AreasPage(){return <><PageTitle entity="areas" title="Áreas temáticas" description="Elegí un área y conocé todos sus cursos."/><section className="container section"><div className="area-grid">{data.categories.map(c=><AreaLink key={c.name} category={c}/>)}</div></section></>;}
 const localityOf=(i:Institution)=>details.institutions[i.url]?.subtitle||data.locations.find(l=>l.url===i.url)?.locality||"";
 function InstitutionAdvancedFilters({locality,onChange,near}:{locality:string;onChange:(v:string)=>void;near:ReturnType<typeof useNearState>}){
- const [query,setQuery]=useState("");const q=normalizeSearch(query.trim());
- const showNear=!q||normalizeSearch("Cerca mío ubicación distancia").includes(q);
- const showLocality=!q||normalizeSearch("Localidad").includes(q)||localitiesList.some(l=>normalizeSearch(l).includes(q));
- return <div className="catalogue-advanced"><div className="filter-option-search-wrap catalogue-advanced-search"><input type="search" className="filter-option-search" aria-label="Buscar filtros" placeholder="Buscar filtro u opción" value={query} onChange={e=>setQuery(e.target.value)}/><Icon name="search" className="filter-symbol"/></div><div className="catalogue-advanced-groups">
- {showNear&&<CourseNearFilter state={near} institutions/>}
- {showLocality&&<FilterDropdown inline label="Localidad" values={locality?[locality]:[]} onChange={v=>onChange(v[0]||"")} options={localitiesList} placeholder="Todas las localidades" forceOpen={!!q} externalQuery={q&&!normalizeSearch("Localidad").includes(q)?query.trim():""}/>}
- {!showNear&&!showLocality&&<p className="choice-empty" role="status">No encontramos filtros.</p>}</div></div>;
+ return <div className="catalogue-advanced"><div className="catalogue-advanced-groups">
+ <CourseNearFilter state={near} institutions/>
+ <FilterDropdown inline label="Localidad" values={locality?[locality]:[]} onChange={v=>onChange(v[0]||"")} options={localitiesList} placeholder="Todas las localidades"/>
+ </div></div>;
 }
 export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
  const [query,setQuery]=useState(""),[locality,setLocality]=useState(""),[page,setPage]=useState(1);
@@ -237,21 +234,21 @@ export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
  const shell=useRef<HTMLElement>(null),head=useRef<HTMLDivElement>(null);
  useLayoutEffect(()=>{const s=shell.current,h=head.current;if(!s||!h)return;const measure=()=>s.style.setProperty("--catalogue-search-height",h.getBoundingClientRect().height+"px");measure();const observer=new ResizeObserver(measure);observer.observe(h);return()=>observer.disconnect()},[]);
  useEffect(()=>{setDraft(null);draftNear.disable()},[compact]);
- useEffect(()=>{setPage(1)},[near.position]);
+ useEffect(()=>{setPage(1)},[near.area]);
  useEffect(()=>{if(mapFirst)setView("map")},[mapFirst]);
  const matched=useMemo(()=>directoryMatches(query),[query]);
- const matches=(i:Institution,l:string)=>matched.has(i.url)&&(!l||norm(localityOf(i)).includes(norm(l))||near.locations.some(x=>x.url===i.url&&norm(x.locality||"")===norm(l)));
- const filtered=data.institutions.filter(i=>matches(i,locality));if(near.position)filtered.sort((a,b)=>(near.siteDistances.get(a.url)??Infinity)-(near.siteDistances.get(b.url)??Infinity));
+ const matches=(i:Institution,l:string)=>matched.has(i.url)&&(!l||norm(localityOf(i)).includes(norm(l))||data.locations.some(x=>x.url===i.url&&norm(x.locality||"")===norm(l)));
+ const filtered=data.institutions.filter(i=>matches(i,locality)&&(!near.area||near.siteDistances.has(i.url)));if(near.position)filtered.sort((a,b)=>(near.siteDistances.get(a.url)??Infinity)-(near.siteDistances.get(b.url)??Infinity));
  const locations=useMemo(()=>near.locations.filter(l=>filtered.some(i=>i.url===l.url)),[near.locations,filtered.map(i=>i.url).join("|")]);
  const unlocated=filtered.filter(i=>!locations.some(l=>l.url===i.url)).length;
- const pages=Math.max(1,Math.ceil(filtered.length/12)),go=(p:number)=>{setPage(p);document.getElementById("instituciones-resultados")?.scrollIntoView()};
+ const pages=Math.max(1,Math.ceil(filtered.length/12));
  const changeLocality=(v:string)=>{setLocality(v);setPage(1)},changeQuery=(v:string)=>{setQuery(v);setPage(1)};
  const clear=()=>{changeQuery("");changeLocality("");near.disable()};
  const openMore=()=>{draftNear.adopt(near.position,near.radius);setDraft(locality)};
  const closeMore=()=>{draftNear.disable();setDraft(null)};
  const clearMore=()=>{draftNear.disable();setDraft("")};
  const applyMore=()=>{if(draft===null)return;changeLocality(draft);near.adopt(draftNear.position,draftNear.radius);closeMore()};
- const draftCount=draft===null?0:data.institutions.filter(i=>matches(i,draft)).length;
+ const draftCount=draft===null?0:data.institutions.filter(i=>matches(i,draft)&&(!draftNear.area||draftNear.siteDistances.has(i.url))).length;
  const advanced=draft!==null?<InstitutionAdvancedFilters locality={draft} onChange={setDraft} near={draftNear}/>:null;
  const chip=(text:string,label:string,remove:()=>void)=><button className="active-filter-chip" type="button" aria-label={label} onClick={remove}><span>{text}</span><FilterIcon name="close"/></button>;
  return <><PageTitle entity="institutions" title="Instituciones" description="Conocé las instituciones educativas y sus sedes."/>
@@ -262,11 +259,11 @@ export function InstitutionsPage({mapFirst=false}:{mapFirst?:boolean}){
  <FilterDropdown catalogue hideLabel label="Localidad" values={locality?[locality]:[]} onChange={v=>changeLocality(v[0]||"")} options={localitiesList} placeholder="Localidad"/>
  <AdvancedFilterPopover title="Filtrar instituciones" open={draft!==null} onOpen={openMore} onClose={closeMore} onApply={applyMore} onClear={clearMore} count={draftCount} activeCount={Number(!!locality)+Number(!!near.position)} applyDisabled={draftNear.pending} mobile={compact}>{!compact&&advanced}</AdvancedFilterPopover>
  </div></div></div>
- {(query.trim()||locality||near.position)&&<div className="active-filters-row"><div className="active-filters" aria-label="Filtros activos">{near.position&&chip("Cerca mío","Quitar filtro Cerca mío",near.disable)}{query.trim()&&chip('"'+query+'"',"Quitar búsqueda "+query,()=>changeQuery(""))}{locality&&chip(locality,"Quitar filtro "+locality,()=>changeLocality(""))}</div><button type="button" className="filter-reset-link" onClick={clear}>Limpiar filtros</button></div>}
+ {(query.trim()||locality||near.position)&&<div className="active-filters-row"><div className="active-filters" aria-label="Filtros activos">{near.position&&chip("Cerca mío · "+near.radius+" km","Quitar filtro Cerca mío",near.disable)}{query.trim()&&chip('"'+query+'"',"Quitar búsqueda "+query,()=>changeQuery(""))}{locality&&chip(locality,"Quitar filtro "+locality,()=>changeLocality(""))}</div><button type="button" className="filter-reset-link" onClick={clear}>Limpiar filtros</button></div>}
  </div><div className="catalogue-layout"><div className="results" id="instituciones-resultados">
  <div className="results-heading"><p className="directory-count" aria-live="polite">{filtered.length} {filtered.length===1?"institución encontrada":"instituciones encontradas"}</p><div className="result-view-switch" role="group" aria-label="Vista de resultados"><button type="button" aria-pressed={view==="list"} onClick={()=>setView("list")}>Lista</button><button type="button" aria-pressed={view==="map"} onClick={()=>setView("map")}>Mapa</button></div></div>
- {view==="map"&&(locations.length>0||near.position)?<section className="course-map-view" aria-label="Resultados en el mapa"><div className="course-results-map institution-results-map" id="directory-map"><InstitutionMap locations={locations} nearPoint={near.position}/></div>{unlocated>0&&<div className="course-map-note"><Icon name="info"/><div><p>{unlocated} {unlocated===1?"institución sin ubicación disponible":"instituciones sin ubicación disponibles"} en la lista.</p><button type="button" className="filter-reset-link" onClick={()=>setView("list")}>Ver resultados en lista</button></div></div>}</section>:view==="map"&&filtered.length?<Empty title="No hay sedes para mostrar" description="Los resultados actuales no tienen una ubicación publicada."><Button variant="tertiary" onClick={()=>setView("list")}>Ver en lista</Button></Empty>:filtered.length?<div className="directory-results listing-grid" aria-label="Listado de instituciones">{filtered.slice((page-1)*12,page*12).map(i=><div className="directory-entry" key={i.url} data-institution={i.url}><InstitutionCard variant="directory" institution={i} distance={near.position?near.siteDistances.get(i.url):undefined}/></div>)}</div>:<Empty title="No encontramos instituciones" description="Probá otro nombre o localidad."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
- {view==="list"&&pages>1&&<div className="pagination"><Button variant="tertiary" disabled={page===1} onClick={()=>go(page-1)}><Icon name="chevron_left"/> Anterior</Button>{[...new Set([1,Math.max(1,page-1),page,Math.min(pages,page+1),Math.min(pages,page+2),pages])].sort((a,b)=>a-b).map((p,i,a)=><span className="page-index" key={p}>{i>0&&p-a[i-1]>1&&<span aria-hidden="true">… </span>}<Button variant="tertiary" aria-current={p===page?"page":undefined} onClick={()=>go(p)}>{p}</Button></span>)}<Button variant="tertiary" disabled={page===pages} onClick={()=>go(page+1)}>Siguiente <Icon name="chevron_right"/></Button></div>}
+ {view==="map"&&(locations.length>0||near.position)?<section className="course-map-view" aria-label="Resultados en el mapa"><div className="course-results-map institution-results-map" id="directory-map"><InstitutionMap locations={locations} nearArea={near.area}/></div>{unlocated>0&&<div className="course-map-note"><Icon name="info"/><div><p>{unlocated} {unlocated===1?"institución sin ubicación disponible":"instituciones sin ubicación disponibles"} en la lista.</p><button type="button" className="filter-reset-link" onClick={()=>setView("list")}>Ver resultados en lista</button></div></div>}</section>:view==="map"&&filtered.length?<Empty title="No hay sedes para mostrar" description="Los resultados actuales no tienen una ubicación publicada."><Button variant="tertiary" onClick={()=>setView("list")}>Ver en lista</Button></Empty>:filtered.length?<div className="directory-results listing-grid" aria-label="Listado de instituciones">{filtered.slice(0,page*12).map(i=><div className="directory-entry" key={i.url} data-institution={i.url}><InstitutionCard variant="directory" institution={i} distance={near.position?near.siteDistances.get(i.url):undefined}/></div>)}</div>:<Empty title="No encontramos instituciones" description="Probá otro nombre o localidad."><Button onClick={clear}>Limpiar filtros</Button></Empty>}
+ {view==="list"&&page<pages&&<div className="load-more"><Button variant="tertiary" onClick={()=>setPage(p=>p+1)}>Ver más</Button></div>}
  </div></div></section>
  {compact&&draft!==null&&<FilterSheet title="Filtrar instituciones" onClose={closeMore} onClear={clearMore} onApply={applyMore} applyDisabled={draftNear.pending} count={draftCount}>{advanced}</FilterSheet>}</>;
 }

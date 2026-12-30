@@ -164,7 +164,7 @@ test('desktop custom multi-select combines filters and exposes removable active 
  await expect(page.getByRole('button',{name:'Quitar filtro Gastronomía'})).toHaveCount(0);
  await page.getByRole('button',{name:'Limpiar filtros'}).first().click();await expect(page.getByText('549 cursos encontrados')).toBeVisible();
  const card=page.locator('.course-card-link').first();await expect(card).toHaveCSS('background-color','rgb(255, 252, 241)');await card.hover();await expect(card).toHaveCSS('background-color','rgb(253, 248, 230)');
- const pagination=page.locator('.page-index .button').first();const b=await pagination.boundingBox();expect(b!.width).toBe(b!.height);
+ const more=page.locator('.load-more').getByRole('button',{name:'Ver más'});await expect(more).toBeVisible();await expect(page.locator('.listing-grid .course-card')).toHaveCount(12);await more.click();await expect(page.locator('.listing-grid .course-card')).toHaveCount(24);await expect(page.locator('.pagination')).toHaveCount(0);
  await card.click();await expect(page).toHaveURL(/#\/cursos\//);
 });
 test('mobile filters drawer applies selections, cancels drafts and follows a drag',async({page})=>{

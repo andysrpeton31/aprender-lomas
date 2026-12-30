@@ -1,6 +1,6 @@
 import {createContext,useContext,useId,useMemo,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {data,details} from "../data/content";
-import {nearbyLocations,siteDistances,allSiteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
+import {nearbyLocations,siteDistances,courseDistances,radiusOptions,validPoint,type GeoPoint,type NearArea,type Radius} from "../data/nearby";
 import type {SearchEntry} from "../data/search";
 import {normalizeSearch} from "../data/search";
 import {Icon} from "./UI";
@@ -26,9 +26,9 @@ export function useNearState(draft=false,scope:"courses"|"institutions"="courses
   },err=>fail(err.code===1?"No tenemos permiso para acceder a tu ubicación. Habilitalo en el navegador si querés usar Cerca mío.":"No pudimos obtener tu ubicación. Podés reintentar o seguir buscando."),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
   catch{fail("No pudimos acceder a tu ubicación. Podés seguir buscando sin este filtro.")}
  };
- const area=useMemo<NearArea|null>(()=>position&&scope==="courses"?{...position,radiusKm:radius}:null,[position,radius,scope]);
+ const area=useMemo<NearArea|null>(()=>position?{...position,radiusKm:radius}:null,[position,radius]);
  const locations=useMemo(()=>area?nearbyLocations(data.locations,area):data.locations,[area]);
- const sites=useMemo(()=>area?siteDistances(locations,area):position&&scope==="institutions"?allSiteDistances(locations,position):new Map<string,number>(),[area,locations,position,scope]);
+ const sites=useMemo(()=>area?siteDistances(locations,area):new Map<string,number>(),[area,locations]);
  const courses=useMemo(()=>courseDistances(data.courses,details.courses,sites),[sites]);
  const allowed=useMemo(()=>{
   const keys=new Set<string>();
@@ -64,7 +64,7 @@ export function CourseNearFilter({state,institutions=false}:{state:ReturnType<ty
   <div className="course-near-card" data-active={checked}>
    <button type="button" role="switch" aria-checked={checked} aria-label="Cerca mío" aria-describedby={descriptionId} className="near-toggle near-toggle-card" onClick={checked?state.disable:state.enable}>
     <span className="near-toggle-card-row"><Icon name="location_on"/><span>Cerca mío</span><span className="near-switch-track" aria-hidden="true"><span/></span></span>
-    <span id={descriptionId} className="near-toggle-description">{institutions?"Ordená las instituciones según la distancia a tu ubicación.":<>Encontrá cursos en un radio de <strong>{state.radius} km</strong> de tu ubicación.</>}</span>
+    <span id={descriptionId} className="near-toggle-description"><>Encontrá {institutions?"instituciones":"cursos"} en un radio de <strong>{state.radius} km</strong> de tu ubicación.</></span>
    </button>
    {state.area&&<div className="near-radius-slider">
     <span aria-hidden="true">1 km</span>

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync,readdirSync} from 'node:fs';
-import {siteDistances,allSiteDistances,courseDistances,formatDistance,type Radius} from '../../src/data/nearby';
+import {siteDistances,courseDistances,formatDistance,type Radius} from '../../src/data/nearby';
 const data=JSON.parse(readFileSync(new URL('../../src/data/catalog.json',import.meta.url),'utf8'));
 const root=new URL('../../src/data/details/',import.meta.url);
 const details=Object.assign({},...readdirSync(root).filter(p=>p.endsWith('.json')).map(p=>JSON.parse(readFileSync(new URL(p,root),'utf8')).courses||{}));
@@ -120,22 +120,22 @@ for(const width of [1440,390,320]){
   await expect(firstCourse.locator('.course-distance')).toHaveCSS('color','rgb(255, 255, 255)');
   await firstCourse.click();await page.goBack();
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
-  // The directory orders all institutions by proximity, regardless of the course radius.
+  // The directory has its own radius and filters institutions by proximity.
   await page.goto('/#/instituciones');
   const directory=page.locator('.institution-catalogue'),more=directory.getByRole('button',{name:'Más filtros',exact:true});
   await more.click();const panel=width>850?page.getByRole('region',{name:'Filtrar instituciones'}):page.getByRole('dialog',{name:'Filtrar instituciones'});
   const directoryToggle=panel.getByRole('switch',{name:'Cerca mío'});
   await expect(directoryToggle).toHaveAttribute('aria-checked','false');
   await directoryToggle.click();await expect(directoryToggle).toHaveAttribute('aria-checked','true');
-  await expect(panel.getByRole('slider')).toHaveCount(0);
+  const directorySlider=panel.getByRole('slider',{name:'Distancia'});await expect(directorySlider).toHaveValue('5');await directorySlider.press('End');await expect(directorySlider).toHaveValue('10');
   await panel.getByRole('button',{name:/Ver resultados/}).click();
   await expect(panel).toHaveCount(0);await expect(directory.getByRole('button',{name:'Quitar filtro Cerca mío'})).toBeVisible();
-  await expect(page.locator('.directory-count')).toHaveText(data.institutions.length+' instituciones encontradas');
+  const expectedSites=expected(10).sites;
+  await expect(page.locator('.directory-count')).toHaveText(data.institutions.filter((i:{url:string})=>expectedSites.has(i.url)).length+' instituciones encontradas');
   const directoryRows=page.locator('.directory-entry');
-  const expectedSites=allSiteDistances(data.locations,point);
   const displayed=await directoryRows.evaluateAll(rows=>rows.map(row=>({url:(row as HTMLElement).dataset.institution,text:row.querySelector('.institution-distance')?.textContent})));
   expect(displayed.length).toBeGreaterThan(0);
-  const sorted=data.institutions.map((i:{url:string})=>i.url).sort((a:string,b:string)=>(expectedSites.get(a)??Infinity)-(expectedSites.get(b)??Infinity));
+  const sorted=data.institutions.map((i:{url:string})=>i.url).filter((url:string)=>expectedSites.has(url)).sort((a:string,b:string)=>(expectedSites.get(a)??Infinity)-(expectedSites.get(b)??Infinity));
   expect(displayed.map(row=>row.url)).toEqual(sorted.slice(0,displayed.length));
   for(const row of displayed){const distance=expectedSites.get(row.url!);expect(row.text).toBe(distance===undefined?undefined:formatDistance(distance))}
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('color','rgb(255, 255, 255)');
@@ -143,8 +143,7 @@ for(const width of [1440,390,320]){
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('border-radius','4px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await directory.getByRole('button',{name:'Mapa',exact:true}).click();
-  await expect(page.locator('.institution-results-map .near-reference-point')).toBeVisible();
-  await expect(page.locator('.institution-results-map .near-radius-circle')).toHaveCount(0);
+  await expect(page.locator('.institution-results-map .near-radius-circle')).toBeVisible();
   await expect(page.getByRole('region',{name:'Mapa de instituciones formativas'})).toBeVisible();
   await directory.getByRole('button',{name:'Lista',exact:true}).click();
   await directory.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();

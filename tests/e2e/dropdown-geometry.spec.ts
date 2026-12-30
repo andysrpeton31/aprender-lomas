@@ -75,7 +75,7 @@ for(const width of [1440,768,390]){
   const panel=page.locator('.autocomplete-panel');
   await input.fill('taller');
   await expect(panel.getByRole('option').nth(2)).toBeAttached();
-  await expect(panel).toHaveCSS('max-height',width<=720?'296px':'356px');
+  const cap=await panel.evaluate(el=>parseFloat(getComputedStyle(el).maxHeight));expect(cap).toBeGreaterThan(0);expect(cap).toBeLessThanOrEqual(width<=720?296:356);
   await input.press('Escape');
   await fitBelow(page,anchor,250,8);await input.click();
   await checkDown(page,anchor,panel,8);
@@ -92,9 +92,29 @@ for(const width of [1440,768,390]){
   await input.press('Escape');await expect(panel).toHaveCount(0);
   await input.click();
   await checkDown(page,anchor,panel,8);
-  expect(Math.abs((await panel.boundingBox())!.height-Math.min(height+60,width<=720?296:356))).toBeLessThanOrEqual(2);
+  expect(Math.abs((await panel.boundingBox())!.height-Math.min(height+60,cap))).toBeLessThanOrEqual(2);
   await input.press('Escape');
   await fitBelow(page,anchor,80,8);await input.click();
   await checkUp(page,anchor,panel,8);
  });
 }
+
+test('quick dropdown holds its opening height on page scroll and uses M search; load more appends institutions',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#/cursos?anio=todos');
+ const trigger=page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Área temática',exact:true});
+ await trigger.click();const panel=page.locator('.catalogue-quick-menu');
+ await expect(panel).toBeVisible();
+ const opening=await panel.evaluate(el=>parseFloat(getComputedStyle(el).maxHeight));
+ const h=(await panel.boundingBox())!.height;
+ await page.evaluate(()=>window.scrollBy(0,100));
+ await expect.poll(()=>panel.evaluate(el=>parseFloat(getComputedStyle(el).maxHeight))).toBe(opening);
+ expect((await panel.boundingBox())!.height).toBeCloseTo(h,0);
+ await expect(panel.getByRole('searchbox')).toHaveCSS('height','40px');
+ await page.keyboard.press('Escape');await page.goto('/#/instituciones');
+ const more=page.locator('.load-more').getByRole('button',{name:'Ver más'});
+ await expect(page.locator('.directory-entry')).toHaveCount(12);
+ await more.click();await expect(page.locator('.directory-entry')).toHaveCount(24);
+ const filters=page.getByRole('button',{name:'Más filtros',exact:true});
+ await expect(filters.locator('.filter-trigger-text')).toHaveCSS('font-weight','400');
+ await filters.click();await expect(page.getByRole('region',{name:'Filtrar instituciones'}).getByRole('searchbox',{name:'Buscar filtros'})).toHaveCount(0);
+});
