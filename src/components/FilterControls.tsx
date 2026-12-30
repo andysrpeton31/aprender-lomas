@@ -23,7 +23,7 @@ function ChoiceList({label,options,values,onChange,placeholder,multi=false,allow
  const shown=options.filter(o=>normalizeSearch(o).includes(normalizeSearch(query))&&normalizeSearch(o).includes(normalizeSearch(externalQuery)));
  const choose=(option:string)=>{onChange(multi?(values.includes(option)?values.filter(v=>v!==option):[...values,option]):option?[option]:[]);if(!multi)onDone?.()};
  return <div className="filter-choices">
-  {options.length>9&&<div className="filter-option-search-wrap"><input type="search" className="filter-option-search input-m" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-option-search-icon filter-symbol" aria-hidden="true" data-icon="search" style={iconMask("search")}/></div>}
+  {options.length>9&&<div className="filter-option-search-wrap"><input type="search" className="filter-option-search input-l" aria-label={"Buscar opciones de "+label} placeholder="Buscar opción" value={query} onChange={e=>setQuery(e.target.value)}/><span className="filter-option-search-icon" aria-hidden="true"><span className="filter-symbol" data-icon="search" style={iconMask("search")}/></span></div>}
   <div className="choice-options" role="group" aria-label={"Opciones de "+label}>
    {!multi&&allowEmpty&&!externalQuery&&<label className="choice-option"><span>{placeholder}</span><input type="radio" name={id} checked={!values.length} onChange={()=>choose("")}/><ChoiceMark multi={false} checked={!values.length}/></label>}
    {shown.map(option=><label className="choice-option" key={option}><span>{option}</span><input type={multi?"checkbox":"radio"} name={multi?undefined:id} checked={values.includes(option)} onChange={()=>choose(option)}/><ChoiceMark multi={multi} checked={values.includes(option)}/></label>)}
@@ -46,7 +46,7 @@ function useCataloguePanel(trigger:RefObject<HTMLButtonElement|null>,panel:RefOb
   const width=Math.max(0,Math.min(Math.max(initial.width,preferredWidth),alignEnd?backward:forward));
   // Measure at the actual menu width before paint (long options may wrap).
   const previousWidth=menu.style.width;menu.style.width=width+"px";
-  const limits=endAligned?{minimum:menu.querySelector(".catalogue-advanced-search")?176:112,maximum:420}:measureDropdownRows(menu,".choice-option");
+  const limits=endAligned?{minimum:menu.querySelector(".catalogue-advanced-search")?188:112,maximum:420}:measureDropdownRows(menu,".choice-option");
   menu.style.width=previousWidth;
   const viewportTop=v?.offsetTop??0,viewportBottom=viewportTop+(v?.height??innerHeight);
   const below=Math.max(0,Math.floor(viewportBottom-50-initial.bottom-6));

@@ -70,7 +70,7 @@ for(const width of [1440,390,320]){
   await expect(page.getByRole('button',{name:'Quitar filtro Cerca mío'})).toHaveText('Cerca mío · 10 km');
   await expect(results).toHaveText(expected(10).courses.size+' cursos encontrados');
   await page.getByRole('button',{name:'Mapa',exact:true}).click();
-  const map=page.getByRole('region',{name:'Mapa de cursos'});
+  const map=page.locator('.course-results-map .map');
   await expect(map).toBeVisible();
   const circle=map.locator('.near-radius-circle');
   await expect(circle).toBeVisible();
@@ -81,9 +81,13 @@ for(const width of [1440,390,320]){
   await circle.evaluate(el=>el.setAttribute('data-test-original','yes'));
   await map.locator('.leaflet-tile-pane').evaluate(el=>el.setAttribute('data-test-original','yes'));
   const setDistance=async(n:Radius)=>{
+   const prior=await results.textContent();
    await openFilters();
    await slider.press('Home');
    for(let i=1;i<n;i++)await slider.press('ArrowRight');
+   await expect.poll(async()=>Math.abs((await geometry()).width-at10.width*n/10)).toBeLessThanOrEqual(2);
+   await expect(results).toHaveText(prior!);
+   await expect(circle).toHaveAttribute('data-test-original','yes');
    await drawer.getByRole('button',{name:/Ver resultados/}).click();await expect(drawer).toHaveCount(0)
    await expect(results).toHaveText(expected(n).courses.size+' cursos encontrados');
    await expect(map).toHaveAttribute('data-map-zoom',zoom!);
@@ -115,7 +119,9 @@ for(const width of [1440,390,320]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.getByRole('button',{name:'Lista',exact:true}).click();
   const firstCourse=page.locator('.course-card .course-card-link').first();
-  await expect(firstCourse.locator('.course-distance')).toBeVisible();
+  await expect(firstCourse.locator('.course-attributes > .course-distance:last-child')).toBeVisible();
+  await expect(firstCourse.locator('.course-card-institution .course-distance')).toHaveCount(0);
+  await expect(firstCourse.locator('.course-distance')).toHaveCSS('min-height','26px');
   await expect(firstCourse.locator('.course-distance')).toHaveCSS('background-color','rgb(23, 104, 212)');
   await expect(firstCourse.locator('.course-distance')).toHaveCSS('color','rgb(255, 255, 255)');
   await firstCourse.click();await page.goBack();
@@ -138,12 +144,21 @@ for(const width of [1440,390,320]){
   const sorted=data.institutions.map((i:{url:string})=>i.url).filter((url:string)=>expectedSites.has(url)).sort((a:string,b:string)=>(expectedSites.get(a)??Infinity)-(expectedSites.get(b)??Infinity));
   expect(displayed.map(row=>row.url)).toEqual(sorted.slice(0,displayed.length));
   for(const row of displayed){const distance=expectedSites.get(row.url!);expect(row.text).toBe(distance===undefined?undefined:formatDistance(distance))}
+  await expect(directoryRows.first().locator('.institution-card-chips > .institution-distance:last-child')).toBeVisible();
+  await expect(directoryRows.first().locator('.institution-card-address .institution-distance')).toHaveCount(0);
+  await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('min-height','26px');
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('background-color','rgb(23, 104, 212)');
   await expect(directoryRows.first().locator('.institution-distance')).toHaveCSS('border-radius','4px');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await directory.getByRole('button',{name:'Mapa',exact:true}).click();
-  await expect(page.locator('.institution-results-map .near-radius-circle')).toBeVisible();
+  const directoryCircle=page.locator('.institution-results-map .near-radius-circle');await expect(directoryCircle).toBeVisible();
+  const circleWidth=()=>directoryCircle.evaluate(el=>(el as SVGGraphicsElement).getBBox().width);
+  const directoryAt10=await circleWidth();
+  await more.click();await directorySlider.press('Home');
+  await expect.poll(async()=>Math.abs(await circleWidth()-directoryAt10/10)).toBeLessThanOrEqual(2);
+  await page.keyboard.press('Escape');await expect(panel).toHaveCount(0);
+  await expect.poll(async()=>Math.abs(await circleWidth()-directoryAt10)).toBeLessThanOrEqual(2);
   await expect(page.getByRole('region',{name:'Mapa de instituciones formativas'})).toBeVisible();
   await directory.getByRole('button',{name:'Lista',exact:true}).click();
   await directory.getByRole('button',{name:'Quitar filtro Cerca mío'}).click();
@@ -182,7 +197,7 @@ test('nearby map uses the same five kilometre initial frame and preserves manual
  const slider=page.getByRole('slider',{name:'Distancia'});
  const open=()=>page.locator('.catalogue-toolbar-controls').getByRole('button',{name:/^Más filtros/}).click(),apply=()=>page.locator('.catalogue-advanced-menu').getByRole('button',{name:/Ver resultados/}).click();
  await open();await page.getByRole('switch',{name:'Cerca mío'}).click();
- await expect(slider).toHaveValue('5');await apply();
+ await expect(slider).toHaveValue('5');await expect(map.locator('.near-radius-circle')).toBeVisible();await apply();
  await expect(map.locator('.near-radius-circle')).toBeVisible();
  const initialZoom=await map.getAttribute('data-map-zoom');
  await open();await slider.press('End');await apply();

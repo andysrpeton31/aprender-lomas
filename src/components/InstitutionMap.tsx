@@ -19,6 +19,7 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
  const nearView=useRef<{lat:number;lng:number}|null>(null);
  const nearCircle=useRef<L.Circle|null>(null);
  const selectRef=useRef(onSelect);selectRef.current=onSelect;
+ const nearLat=nearArea?.lat,nearLng=nearArea?.lng;
  useEffect(()=>{
    if(!ref.current)return;
    const animate=!preview&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -139,8 +140,8 @@ export default function InstitutionMap({locations,preview=false,selectedUrl,sele
    const rememberMap=()=>{if(!nearArea&&coursesByLocation&&isCatalogue(mapHash)&&location.hash===mapHash){const center=map.getCenter();history.replaceState({...history.state,map:{hash:mapHash,lat:center.lat,lng:center.lng,zoom:map.getZoom()}},"",location.href);rememberResults()}};
    map.on("moveend zoomend",rememberMap);
    return ()=>{map.off("moveend zoomend",rememberMap);group.remove()};
- },[locations,preview,coursesByLocation,nearArea]);
- // The institutional directory ranks the full list and shows the reference point, not a radius.
+ },[locations,preview,coursesByLocation,nearLat,nearLng]);
+ // An optional reference point can be shown independently of the radius.
  useEffect(()=>{
   if(!live.current||!nearPoint||preview)return;
   const point=L.circleMarker([nearPoint.lat,nearPoint.lng],{radius:7,color:"#fff",weight:2,fillColor:"#1768d4",fillOpacity:1,className:"near-reference-point",interactive:false}).addTo(live.current.map);

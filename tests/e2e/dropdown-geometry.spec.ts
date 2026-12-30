@@ -99,7 +99,7 @@ for(const width of [1440,768,390]){
  });
 }
 
-test('quick dropdown holds its opening height on page scroll and uses M search; load more appends institutions',async({page})=>{
+test('quick dropdown holds its opening height on page scroll and uses L search; load more appends institutions',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/cursos?anio=todos');
  const trigger=page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Área temática',exact:true});
  await trigger.click();const panel=page.locator('.catalogue-quick-menu');
@@ -109,7 +109,7 @@ test('quick dropdown holds its opening height on page scroll and uses M search; 
  await page.evaluate(()=>window.scrollBy(0,100));
  await expect.poll(()=>panel.evaluate(el=>parseFloat(getComputedStyle(el).maxHeight))).toBe(opening);
  expect((await panel.boundingBox())!.height).toBeCloseTo(h,0);
- await expect(panel.getByRole('searchbox')).toHaveCSS('height','40px');
+ await expect(panel.getByRole('searchbox')).toHaveCSS('height','52px');
  await page.keyboard.press('Escape');await page.goto('/#/instituciones');
  const more=page.locator('.load-more').getByRole('button',{name:'Ver más'});
  await expect(page.locator('.directory-entry')).toHaveCount(12);
@@ -117,4 +117,29 @@ test('quick dropdown holds its opening height on page scroll and uses M search; 
  const filters=page.getByRole('button',{name:'Más filtros',exact:true});
  await expect(filters.locator('.filter-trigger-text')).toHaveCSS('font-weight','400');
  await filters.click();await expect(page.getByRole('region',{name:'Filtrar instituciones'}).getByRole('searchbox',{name:'Buscar filtros'})).toHaveCount(0);
+});
+
+test('search icons sit at the right and share the exact vertical center of L inputs',async({page})=>{
+ const check=async(input:Locator,icon:Locator)=>{
+  await expect(input).toBeVisible();await expect(icon).toBeVisible();
+  const a=(await input.boundingBox())!,b=(await icon.boundingBox())!;
+  expect(Math.abs(a.y+a.height/2-(b.y+b.height/2))).toBeLessThanOrEqual(1);
+  expect(a.x+a.width-b.x-b.width).toBeGreaterThanOrEqual(0);
+  expect(a.x+a.width-b.x-b.width).toBeLessThanOrEqual(16);
+ };
+ for(const width of [1440,768,390]){
+  await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
+  const control=page.locator('.catalogue-search .search-control');
+  await check(control,control.locator('[data-icon=search]'));
+  await page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Área temática',exact:true}).click();
+  const options=page.getByRole('searchbox',{name:'Buscar opciones de Área temática'});
+  await expect(options).toHaveCSS('height','52px');
+  await check(options,options.locator('..').locator('[data-icon=search]'));
+  await page.keyboard.press('Escape');
+  if(width<=850)await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.locator('.catalogue-toolbar-controls').getByRole('button',{name:'Más filtros',exact:true}).click();
+  const advanced=page.getByRole('searchbox',{name:'Buscar filtros'});
+  await expect(advanced).toHaveCSS('height','52px');
+  await check(advanced,advanced.locator('..').locator('[data-icon=search]'));
+ }
 });

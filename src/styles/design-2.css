@@ -438,10 +438,8 @@ select:focus,.filter-option-search:focus,.filter-menu .filter-option-search:focu
 .filter-trigger.has-value>span:first-child,.mobile-more-filters.filter-mobile-active>span:first-child{font-weight:700}
 /* Inline callout: one-piece blue chip with a small left-pointing tooltip tip. */
 .card-address.has-distance{display:block}
-.distance-chip{position:relative;display:inline-block;vertical-align:baseline;white-space:nowrap;overflow-wrap:normal;margin-inline-start:7px;padding:2px 6px;border-radius:4px;background:var(--retro-action);color:white;font-size:12px;font-weight:650;line-height:16px}
+.distance-chip{position:relative;display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 auto;min-height:26px;white-space:nowrap;overflow-wrap:normal;margin-inline-start:5px;padding:5px 10px;border-radius:4px;background:var(--retro-action);color:white;font-size:12px;font-weight:650;line-height:16px}
 .distance-chip::before{content:"";position:absolute;left:-5px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:5px solid var(--retro-action)}
-.card-address>.distance-chip{overflow-wrap:normal}
-.course-card-institution .distance-chip{margin-block-start:2px}
 
 /* Site is institutional metadata, never part of the name or a course-card row. */
 .card-title-meta>.institution-site{font-size:18px;line-height:24px;font-weight:400;color:var(--site-muted);overflow-wrap:anywhere;text-transform:uppercase}
@@ -732,13 +730,15 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
 .institution-context .institution-context-link{margin-top:12px}
 .load-more{display:flex;justify-content:center;margin-top:24px}
 .load-more .button{min-width:144px}
-/* Inputs L/M/S: M is used for searches inside dropdowns. S is reserved. */
+/* Inputs L/M/S: search fields use L, M/S remain reserved. */
 .search-control:not(.hero-search){min-height:var(--input-height-l);height:var(--input-height-l)}
 .filter-option-search.input-m,.filter-menu .filter-option-search.input-m{height:var(--input-height-m);min-height:var(--input-height-m);font-size:14px;line-height:20px}
 .filter-option-search.input-s,.filter-menu .filter-option-search.input-s{height:var(--input-height-s);min-height:var(--input-height-s);font-size:13px;line-height:18px}
-.filter-option-search-wrap .filter-option-search{padding-inline:38px 12px}
-.filter-option-search-wrap>.filter-option-search-icon{position:absolute;left:12px;right:auto;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:20px;height:20px;color:var(--site-muted);pointer-events:none}
-.filter-option-search-icon>[data-icon="search"],.search-control>.autocomplete-symbol[data-icon="search"]{display:block;width:20px;height:20px;flex:none;align-self:center;color:var(--site-muted)}
+.filter-option-search.input-l,.filter-menu .filter-option-search.input-l{height:var(--input-height-l);min-height:var(--input-height-l);font-size:15px;line-height:22px}
+.filter-option-search-wrap .filter-option-search{padding-inline:14px 42px}
+.filter-option-search-wrap>.filter-option-search-icon{position:absolute;left:auto;right:14px;top:0;transform:none;display:grid;place-items:center;width:20px;height:var(--input-height-l);color:var(--site-muted);pointer-events:none}
+.filter-option-search-icon>[data-icon="search"],.search-control>.autocomplete-symbol[data-icon="search"],.help-search>[data-icon="search"]{display:block;width:20px;height:20px;flex:none;align-self:center;color:var(--site-muted)}
+.search-control>.autocomplete-symbol[data-icon="search"],.help-search>[data-icon="search"]{order:2}
 .search-control:not(.hero-search){display:flex;align-items:center;gap:8px;padding-inline:14px}
 
 /* Keep the More label regular even with an active selection. */
