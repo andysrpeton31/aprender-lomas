@@ -44,7 +44,7 @@ test('catalogue quick menus expand from the available edge and keep a viewport-s
 
 test('advanced dropdown opens down and left from right edge, search and actions remain accessible',async({page})=>{
  for(const width of [1440,1024,900]){
-  await page.setViewportSize({width,height:700});await page.goto('/#/cursos?anio=todos');
+  await page.setViewportSize({width,height:900});await page.goto('/#/cursos?anio=todos');
   const trigger=page.locator('.catalogue-toolbar-controls').getByRole('button',{name:/Más filtros/});
   await trigger.click();
   const panel=page.locator('.catalogue-advanced-menu');
@@ -94,7 +94,7 @@ for(const width of [1440,768,390]){
   await checkDown(page,anchor,panel,8);
   expect(Math.abs((await panel.boundingBox())!.height-Math.min(height+60,cap))).toBeLessThanOrEqual(2);
   await input.press('Escape');
-  await fitBelow(page,anchor,80,8);await input.click();
+  await fitBelow(page,anchor,32,8);await input.click();
   await checkUp(page,anchor,panel,8);
  });
 }

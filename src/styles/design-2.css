@@ -740,3 +740,7 @@ select:hover:not(:focus-visible):not(:disabled):not([aria-invalid=true]),
 .filter-option-search-wrap>.filter-option-search-icon{position:absolute;left:12px;right:auto;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:20px;height:20px;color:var(--site-muted);pointer-events:none}
 .filter-option-search-icon>[data-icon="search"],.search-control>.autocomplete-symbol[data-icon="search"]{display:block;width:20px;height:20px;flex:none;align-self:center;color:var(--site-muted)}
 .search-control:not(.hero-search){display:flex;align-items:center;gap:8px;padding-inline:14px}
+
+/* Keep the More label regular even with an active selection. */
+.catalogue-toolbar-controls .filter-trigger.catalogue-more-trigger>.filter-trigger-text,
+.catalogue-toolbar-controls .filter-trigger.catalogue-more-trigger.has-value>.filter-trigger-text{font-weight:400}

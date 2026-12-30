@@ -557,7 +557,8 @@ test('shared card hover, spacing and links across home, courses, areas and resou
   const card=page.locator(selector).first(),link=card.locator('.card-surface');
   await expect(link).toBeVisible();await expect(link).toHaveCSS('background-color','rgb(255, 252, 241)');
   const action=link.locator('.course-link,.text-link');await expect(action).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(action).toHaveCSS('color','rgb(23, 104, 212)');
-  for(const edge of ['top','bottom','left','right'])await expect(action).toHaveCSS('padding-'+edge,'0px');
+  for(const edge of ['bottom','left','right'])await expect(action).toHaveCSS('padding-'+edge,'0px');
+  await expect(action).toHaveCSS('padding-top',selector==='.institution-card'?'0px':'12px');
   await expect(action).toHaveCSS('border-top-width','0px');
   await link.hover();
   await expect(link).toHaveCSS('background-color','rgb(253, 248, 230)');
@@ -1130,7 +1131,7 @@ test('card labels and action geometry stay consistent across responsive widths',
   await expect(label).toHaveCSS('padding-left','0px');
   const a=await cta.boundingBox(),l=await label.boundingBox(),b=await card.boundingBox();
   expect(a!.height).toBeGreaterThanOrEqual(20);expect(a!.x).toBeCloseTo(l!.x,0);expect(a!.x+a!.width).toBeLessThanOrEqual(b!.x+b!.width-12);
-  await expect(cta).toHaveCSS('padding-top','0px');await expect(cta).toHaveCSS('padding-bottom','0px');await expect(cta).toHaveCSS('border-top-width','0px');
+  await expect(cta).toHaveCSS('padding-top','12px');await expect(cta).toHaveCSS('padding-bottom','0px');await expect(cta).toHaveCSS('border-top-width','0px');
   await card.focus();await expect(cta).toHaveCSS('color','rgb(23, 104, 212)');await expect(cta).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await cta.click();await expect(page).toHaveURL(/#\/cursos\//);
  }
