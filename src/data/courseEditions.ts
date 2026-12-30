@@ -23,3 +23,12 @@ export function groupCourseEditions<T extends {name:string;category:string;type:
  for(const c of courses){const key=courseGroupKey(c),group=groups.get(key)||[];group.push(c);groups.set(key,group)}
  return groups;
 }
+
+// A different confirmed institution/sede URL, not merely a different year or record.
+export function otherCourseSites<T extends {url:string}>(course:T,group:readonly T[],siteOf:(course:T)=>string|undefined){
+ const current=siteOf(course);
+ if(!current)return {courses:[] as T[],count:0};
+ const sites=new Set<string>(),courses:T[]=[];
+ for(const candidate of group){const site=siteOf(candidate);if(candidate.url!==course.url&&site&&site!==current){sites.add(site);courses.push(candidate)}}
+ return {courses,count:sites.size};
+}

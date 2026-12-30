@@ -8,12 +8,13 @@ import {institutionIllustration} from "../data/institutionIllustrations";
 import {areaIcon} from "./areaIcons";
 import {data,details,localityCourses} from "../data/content";
 import type {Course,Institution,Category} from "../data/types";
-import {courseEdition,displayCourseName,courseGroupKey,groupCourseEditions} from "../data/courseEditions";
+import {courseEdition,displayCourseName,courseGroupKey,groupCourseEditions,otherCourseSites} from "../data/courseEditions";
 import {courseClassification} from "../data/courseClassification";
 import {courseFacts} from "../data/courseFacts";
 import {rememberResults} from "../data/navigation";
 import {catalog,courseRoute,institutionRoute,norm} from "../routes";
-export const editionGroups=groupCourseEditions(data.courses);
+const editionGroups=groupCourseEditions(data.courses);
+export function additionalCourseSites(course:Course){return otherCourseSites(course,editionGroups.get(courseGroupKey(course))||[],c=>details.courses[c.url]?.institutionUrl)}
 export const courseCount=(n:number)=>n+" "+(n===1?"curso":"cursos");
 export function addressWithLocality(address:string|undefined,locations:{locality?:string;address?:string}[]){
  if(!address)return undefined;
@@ -54,10 +55,10 @@ export function CourseCard({course,distance}:{course:Course;distance?:number}){
  const featured=data.featured.includes(course.url);
  const titleId=useId();
  const edition=courseEdition(course);
- const editionCount=editionGroups.get(courseGroupKey(course))?.length||1;
+ const otherSiteCount=additionalCourseSites(course).count;
  const {formation}=courseClassification(course);
  const modality=facts.modality!=="No informada"?facts.modality:null;
- return <article className="course-card"><a className="course-card-link card-surface editorial-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId} aria-describedby={featured?titleId+"-featured":undefined}><div className="course-card-heading"><div className={"course-category-row"+(featured?" is-featured":"")}><span className="category-label"><Icon name={areaIcon(course.category)}/><span>{course.category}</span></span>{featured&&<FeaturedRibbon id={titleId+"-featured"}/>}</div><h3 id={titleId}>{displayCourseName(course.name)}</h3></div><div className="course-card-institution"><p className="institution">{course.institution}{locality&&<span className="course-card-locality"> — {locality}</span>}</p></div>{(formation||modality||duration||edition||course.sourceStatus==="historical"||editionCount>1||distance!==undefined)&&<div className="course-attributes">{formation&&<span className="course-attribute-chip formation-chip">{formation}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}{editionCount>1&&<span className="course-attribute-chip">{editionCount} ediciones/sedes</span>}{distance!==undefined&&<DistanceChip distance={distance} className="course-distance"/>}</div>}<span className="course-link card-action">Ver curso</span></a></article>;
+ return <article className="course-card"><a className="course-card-link card-surface editorial-surface" href={courseRoute(course)} onClick={()=>rememberResults()} aria-labelledby={titleId} aria-describedby={featured?titleId+"-featured":undefined}><div className="course-card-heading"><div className={"course-category-row"+(featured?" is-featured":"")}><span className="category-label"><Icon name={areaIcon(course.category)}/><span>{course.category}</span></span>{featured&&<FeaturedRibbon id={titleId+"-featured"}/>}</div><h3 id={titleId}>{displayCourseName(course.name)}</h3></div><div className="course-card-institution"><p className="institution">{course.institution}{locality&&<span className="course-card-locality"> — {locality}</span>}</p></div>{(formation||modality||duration||edition||course.sourceStatus==="historical"||otherSiteCount>0||distance!==undefined)&&<div className="course-attributes">{formation&&<span className="course-attribute-chip formation-chip">{formation}</span>}{modality&&<span className="course-attribute-chip modality-chip">{modality}</span>}{duration&&<span className="course-attribute-chip duration-chip">{duration}</span>}{edition&&<span className="course-attribute-chip edition-chip">{edition}</span>}{course.sourceStatus==="historical"&&<span className="course-attribute-chip">Publicación anterior</span>}{otherSiteCount>0&&<span className="course-attribute-chip">En {otherSiteCount} {otherSiteCount===1?"sede":"sedes"} más</span>}{distance!==undefined&&<DistanceChip distance={distance} className="course-distance"/>}</div>}<span className="course-link card-action">Ver curso</span></a></article>;
 }
 // A short collection card uses the same title, count, icon and action anatomy.
 function CollectionCard({kind,title,count,href,icon,action}:{kind:"area"|"locality";title:string;count:number;href:string;icon:MaterialIconName;action:string}){

@@ -11,7 +11,7 @@ import youtubeLogo from "../assets/social-youtube.svg";
 import {useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {Action,Button,Icon} from "./UI";
 import {PageTitle} from "./PageTitle";
-import {CourseCard,FeaturedRibbon,AreaLink,LocalityLink,InstitutionCard,InstitutionPhoto,addressWithLocality,courseCount,editionGroups} from "./Cards";
+import {CourseCard,FeaturedRibbon,AreaLink,LocalityLink,InstitutionCard,InstitutionPhoto,addressWithLocality,courseCount,additionalCourseSites} from "./Cards";
 import {institutionIdentity} from "../data/institutionIdentity";
 import {CourseNearFilter,useNear,useNearState} from "./Nearby";
 import {useDropdownGeometry} from "./useDropdownGeometry";
@@ -203,7 +203,7 @@ export function CoursePage({id}:{id:string}){
  const identity=institution?institutionIdentity(institution,inst?details.institutions[inst]:undefined,locations):{name:c.institution,site:""};
  const contacts=[...new Map([...(d?.contacts||[]),...(inst?details.institutions[inst]?.contacts||[]:[])].filter(x=>!/direcci[oó]n/i.test(x.label)).map(x=>[norm(x.label)+norm(x.value),x])).values()];
  const enrollment=enrollmentOptions(d,c.sourceStatus==="historical"),facts=courseFacts(d),year=courseEdition(c);
- const editions=(editionGroups.get(courseGroupKey(c))||[]).filter(o=>o.id!==c.id);
+ const otherSites=additionalCourseSites(c).courses;
  const related=data.courses.filter(o=>o.id!==c.id&&o.category===c.category&&courseGroupKey(o)!==courseGroupKey(c)).slice(0,3);
  return <><PageTitle entity="courses" title={displayCourseName(c.name)} eyebrow={c.category} crumbs={[{label:"Cursos",href:catalog()},{label:c.category,href:catalog({area:c.category,anio:"todos"})}]}/>
  <section className="container section detail-layout"><div className="detail-main">
@@ -219,7 +219,7 @@ export function CoursePage({id}:{id:string}){
  {contacts.length>0&&<ContactList contacts={contacts} compact/>}
  {inst&&<a className="card-action text-link institution-context-link" href={institutionRoute(inst)}>Ver institución</a>}
  </aside></section>
- {editions.length>0&&<section className="container section"><SectionHeading title="Otras ediciones y sedes" description="Cada ficha conserva sus propios requisitos, institución y datos de inscripción." href={catalog({q:displayCourseName(c.name),anio:"todos"})} action="Ver todas las ediciones"/><div className="course-grid">{editions.map(o=><CourseCard key={o.url} course={o}/>)}</div></section>}
+ {otherSites.length>0&&<section className="container section"><SectionHeading title="Este curso en otras sedes" description="Cada ficha conserva sus propios requisitos, institución y datos de inscripción." href={catalog({q:displayCourseName(c.name),anio:"todos"})} action="Ver resultados en el catálogo"/><div className="course-grid">{otherSites.map(o=><CourseCard key={o.url} course={o}/>)}</div></section>}
  {related.length>0&&<section className="course-section" data-entity="courses"><div className="container section"><SectionHeading title="Cursos relacionados" href={catalog({area:c.category,anio:"todos"})} action="Ver todos los cursos del área"/><div className="course-grid">{related.map(o=><CourseCard key={o.url} course={o}/>)}</div></div></section>}</>;
 }
 export function LocalitiesPage(){return <><PageTitle entity="localities" title="Localidades" description="Encontrá propuestas de formación cerca tuyo."/><section className="container section"><div className="resource-grid">{Object.entries(localityCourses).map(([name,entry])=><LocalityLink key={name} name={name} count={entry.courses.filter(u=>data.courses.some(c=>c.url===u)).length}/>)}</div></section></>;}

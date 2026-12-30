@@ -1080,7 +1080,7 @@ test('new supplied brand retains its complete aspect ratio on all viewports',asy
   for(const brand of [page.locator('header .brand'),page.locator('footer .brand')]){
    const img=brand.locator('img');
    await expect(img).toHaveCount(1);await expect(img).toBeVisible();
-   await expect(img).toHaveAttribute('src',/brand\/aprender-lomas-3d\.webp$/);
+   await expect(img).toHaveAttribute('src',/brand\/aprender-lomas-azul\.webp$/);
    await expect(brand).toHaveAttribute('aria-label','Aprender Lomas, inicio');
    await expect.poll(()=>img.evaluate(el=>[(el as HTMLImageElement).naturalWidth,(el as HTMLImageElement).naturalHeight])).toEqual([1815,866]);
    expect(await img.evaluate(el=>{const image=el as HTMLImageElement,b=image.getBoundingClientRect();return Math.abs(b.width/b.height-image.naturalWidth/image.naturalHeight)<.02})).toBeTruthy();

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {groupCourseEditions,displayCourseName} from '../src/data/courseEditions.ts';
+import {groupCourseEditions,displayCourseName,otherCourseSites} from '../src/data/courseEditions.ts';
 import {availableLearningResources,publishedResourceLinks} from '../src/data/resources.ts';
 import {readFileSync} from 'node:fs';
 test('grouping retains every individual course edition and separates unrelated types',()=>{
@@ -28,4 +28,11 @@ test('map viewport restores only for the exact catalogue criteria',()=>{
  assert.equal(mapForHash(next.hash,old),undefined);
  assert.equal(mapForHash(next.hash,old,next),next);
  assert.equal(mapForHash(old.hash,old),old);
+});
+
+test('other sites counts unique confirmed sites, not editions of the same site',()=>{
+ const a={url:'a',site:'site-1'},same={url:'same',site:'site-1'},b={url:'b',site:'site-2'},b2={url:'b2',site:'site-2'},c={url:'c',site:'site-3'},unknown={url:'unknown'};
+ const group=[a,same,b,b2,c,unknown];
+ assert.deepEqual(otherCourseSites(a,group,x=>x.site),{courses:[b,b2,c],count:2});
+ assert.deepEqual(otherCourseSites(unknown,group,x=>x.site),{courses:[],count:0});
 });
