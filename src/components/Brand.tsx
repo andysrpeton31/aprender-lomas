@@ -5,7 +5,7 @@ const parts=[
 ];
 export function Brand({footer=false}:{footer?:boolean}={}){
  return <a className={"brand design-2-brand"+(footer?" footer-brand":"")} href="#/" aria-label="Aprender Lomas, inicio">
-  <img src={import.meta.env.BASE_URL+"brand/design-2-logo.webp"} width={2048} height={682} alt="" />
+  <img src={import.meta.env.BASE_URL+"brand/aprender-lomas-3d.webp"} width={1815} height={866} alt="" />
  </a>
 }
 export function MunicipalMark(){return <div className="municipal-mark" role="img" aria-label="Municipio Lomas de Zamora · Gobierno de la Comunidad">{parts.map(([file,inset])=><span key={file} style={{inset}}><img alt="" src={asset(file)}/></span>)}</div>}

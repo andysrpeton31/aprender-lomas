@@ -283,12 +283,12 @@ h3{letter-spacing:-.024em}
  --aux-violeta-ink:var(--retro-action);--aux-naranja-ink:var(--retro-action);
 }
 /* Logo supplied as a single transparent asset. No recoloring or added container. */
-.brand.design-2-brand{width:248px;height:auto;aspect-ratio:2048 / 682}
+.brand.design-2-brand{width:200px;height:auto;aspect-ratio:1815 / 866}
 .brand.design-2-brand img{width:100%;height:auto;max-width:100%;object-fit:contain}
 .site-footer .design-2-brand.footer-brand{width:var(--footer-logo-width);height:auto}
-@media(min-width:1021px) and (max-width:1060px){.brand.design-2-brand{width:232px}}
-@media(max-width:1020px){.brand.design-2-brand{width:184px}}
-@media(max-width:360px){.brand.design-2-brand{width:160px}}
+@media(min-width:1021px) and (max-width:1060px){.brand.design-2-brand{width:192px}}
+@media(max-width:1020px){.brand.design-2-brand{width:168px}}
+@media(max-width:360px){.brand.design-2-brand{width:152px}}
 /* Map-enabled directory cards expose the map action over the entire surface.
    The actual detail link remains above that hit area; no nested controls. */
 .directory-entry-surface:has(.directory-map-button) .institution-card-link{position:relative;z-index:2}
