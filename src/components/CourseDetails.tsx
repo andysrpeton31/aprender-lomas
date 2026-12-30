@@ -1,7 +1,8 @@
 import {useEffect,useId,useRef,useState} from "react";
 import {iconMask} from "./materialIcons";
 import {courseFacts} from "../data/courseFacts";
-import type {CourseDetail} from "../data/types";
+import {courseClassification} from "../data/courseClassification";
+import type {Course,CourseDetail} from "../data/types";
 import {parseRequirements} from "../data/requirements";
 export function CourseDescription({paragraphs}:{paragraphs:string[]}){
  const [expanded,setExpanded]=useState(false),[overflow,setOverflow]=useState(false),ref=useRef<HTMLParagraphElement>(null),id=useId();
@@ -13,10 +14,11 @@ export function RequirementList({body}:{body:string}){
  return <>{intro&&<p>{intro}</p>}<ul className="requirements-list">{items.map((item,i)=><li key={i}><span className="requirement-icon" aria-hidden="true" data-icon={item.icon} style={iconMask(item.icon)}/><span>{item.text}{item.detail&&<small className="requirement-detail">{item.detail}</small>}</span></li>)}</ul></>
 }
 
-export function CourseFacts({detail,formation,year}:{detail?:CourseDetail;formation:string;year:number|null}){
- const facts=courseFacts(detail);
+export function CourseFacts({detail,course,year}:{detail?:CourseDetail;course:Course;year:number|null}){
+ const facts=courseFacts(detail),{education,formation}=courseClassification(course);
  const values=[
-  ["Tipo de formación",formation||"No informado"],
+  ...(education?[["Tipo de educación",education]]:[]),
+  ...(formation?[["Tipo de formación",formation]]:[]),
   ["Año",year===null?"No informado":String(year)],
   ["Modalidad",facts.modality],
   ["Duración del estudio",facts.hours!==null?facts.hours.toLocaleString("es-AR")+" horas":facts.durationStatus==="Por revisar"?facts.durationRaw:facts.durationStatus],

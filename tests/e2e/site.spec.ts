@@ -770,8 +770,8 @@ test('course detail groups course facts and enrollment facts, with direct instit
   await page.goto('/#/cursos/arboricultura-y-practica-de-vivero-ambiente');
   await expect(page.locator('.course-back-link,.detail-attributes')).toHaveCount(0);
   const facts=page.locator('.course-facts');
-  await expect(facts.locator('dt')).toHaveText(['Tipo de formación','Año','Modalidad','Duración del estudio']);
-  await expect(facts.locator('dd')).toHaveText(['Tecnicatura','2026','Presencial',(1600).toLocaleString('es-AR')+' horas']);
+  await expect(facts.locator('dt')).toHaveText(['Tipo de educación','Tipo de formación','Año','Modalidad','Duración del estudio']);
+  await expect(facts.locator('dd')).toHaveText(['Formal','Tecnicatura','2026','Presencial',(1600).toLocaleString('es-AR')+' horas']);
   await expect(facts.locator('.fact-icon,.material-symbols-outlined')).toHaveCount(0);
   const enrollment=page.locator('.enrollment-facts');
   await expect(enrollment.locator('dt')).toHaveText(['Costo','Fecha y horario','Ubicación']);
@@ -948,7 +948,7 @@ for(const width of [320,390,768]){
   await single.getByRole('button',{name:'Confirmar',exact:true}).click();await expect(single).toHaveCount(0);
   await expect(locality).toHaveText('Banfield');await expect(locality.locator('span').first()).toHaveCSS('font-weight','700');await expect(page.getByRole('button',{name:'Quitar filtro Banfield'})).toBeVisible();
   await more.click();const drawer=page.getByRole('dialog',{name:'Filtrar cursos'});
-  for(const name of ['Área temática','Localidad','Modalidad','Institución','Tipo de formación','Año','Carga horaria'])await expect(drawer.getByRole('button',{name,exact:true})).toBeVisible();
+  for(const name of ['Área temática','Localidad','Modalidad','Institución','Tipo de educación','Tipo de formación','Año','Carga horaria'])await expect(drawer.getByRole('button',{name,exact:true})).toBeVisible();
   await expect(drawer.getByRole('switch',{name:'Cerca mío'})).toBeVisible();
   await expect(drawer.getByRole('button',{name:'Localidad',exact:true}).locator('span').first()).toHaveCSS('font-weight','700');
   await drawer.getByRole('button',{name:'Localidad',exact:true}).click();

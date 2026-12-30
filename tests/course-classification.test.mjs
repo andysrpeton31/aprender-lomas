@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {courseClassification} from "../src/data/courseClassification.ts";
+import {emptyFilters,filterCount,matchesFilters} from "../src/data/filters.ts";
+const data=JSON.parse(readFileSync(new URL("../src/data/catalog.json",import.meta.url),"utf8"));
+test("education and formation are separate and raw classifications are preserved",()=>{
+ const original=JSON.stringify(data.courses);
+ const classified=data.courses.map(courseClassification);
+ assert.equal(classified.filter(c=>c.education==="Formal").length,410);
+ assert.equal(classified.filter(c=>c.education==="No formal").length,129);
+ assert.equal(classified.filter(c=>c.education===null).length,10);
+ assert.equal(classified.filter(c=>c.formation===null).length,30);
+ assert.deepEqual(courseClassification({type:"Educación No Formal"}),{education:"No formal",formation:null});
+ assert.deepEqual(courseClassification({type:""}),{education:null,formation:null});
+ assert.deepEqual(courseClassification({type:"Formación Profesional"}),{education:"Formal",formation:"Formación Profesional"});
+ assert.equal(JSON.stringify(data.courses),original);
+ const current=data.courses.filter(c=>c.curation).map(courseClassification);
+ assert.equal(current.length,95);
+ assert.equal(current.filter(c=>c.education==="Formal").length,65);
+ assert.equal(current.filter(c=>c.education==="No formal").length,20);
+ assert.equal(current.filter(c=>c.education===null).length,10);
+ assert.equal(current.filter(c=>c.formation===null).length,10);
+});
+test("education and formation filters intersect, unknown is excluded only by an active filter",()=>{
+ const f={...emptyFilters(),education:["Formal"],type:["Formación Profesional"]};
+ assert.equal(filterCount(f),2);
+ assert.equal(data.courses.filter(c=>matchesFilters(c,f,{})).length,339);
+ assert.equal(data.courses.filter(c=>matchesFilters(c,{...f,education:["No formal"]},{})).length,0);
+ assert.equal(data.courses.filter(c=>matchesFilters(c,{...emptyFilters(),education:["No formal"]},{})).length,129);
+ assert.equal(data.courses.filter(c=>matchesFilters(c,emptyFilters(),{})).length,549);
+});

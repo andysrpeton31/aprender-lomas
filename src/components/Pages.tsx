@@ -1,6 +1,7 @@
 import whatsappLogo from "../assets/social-whatsapp.svg";
 import {phoneMethods} from "../data/contactMethods";
 import {courseEdition,latestEdition,displayCourseName,courseGroupKey} from "../data/courseEditions";
+import {courseClassification} from "../data/courseClassification";
 import {courseFacts} from "../data/courseFacts";
 import {publishedResourceLinks,availableLearningResources} from "../data/resources";
 import {enrollmentOptions} from "../data/enrollment";
@@ -41,7 +42,8 @@ function Select({label,value,change,options,placeholder}:{label:string;value:str
  return <FilterDropdown label={label} values={value?[value]:[]} onChange={v=>change(v[0]||"")} options={options} placeholder={placeholder}/>;
 }
 const names=[...new Set(data.courses.map(c=>c.institution))].sort((a,b)=>a.localeCompare(b,"es"));
-const types=[...new Set(data.courses.map(c=>c.type).filter(Boolean))].sort();
+const types=[...new Set(data.courses.map(c=>courseClassification(c).formation).filter((v):v is string=>v!==null))].sort();
+const educationTypes=["Formal","No formal"];
 const areas=data.categories.map(c=>c.name);
 const localitiesList=Object.keys(localityCourses);
 const modalities=["Presencial","Virtual","Híbrida"].filter(m=>data.courses.some(c=>courseFacts(details.courses[c.url]).modality===m));
@@ -54,6 +56,7 @@ function AdvancedCourseFilters({filters,onChange,edition,onEdition,near,desktop}
   {label:"Localidad",values:filters.locality?[filters.locality]:[],options:localitiesList,placeholder:"Todas las localidades",onChange:(v:string[])=>onChange({...filters,locality:v[0]||""})},
   {label:"Modalidad",values:filters.modality,options:modalities,placeholder:"Todas las modalidades",multi:true,onChange:(modality:string[])=>onChange({...filters,modality})},
   {label:"Institución",values:filters.institution,options:names,placeholder:"Todas las instituciones",multi:true,onChange:(institution:string[])=>onChange({...filters,institution})},
+  {label:"Tipo de educación",values:filters.education,options:educationTypes,placeholder:"Todos los tipos de educación",multi:true,onChange:(education:string[])=>onChange({...filters,education})},
   {label:"Tipo de formación",values:filters.type,options:types,placeholder:"Todos los tipos",multi:true,onChange:(type:string[])=>onChange({...filters,type})},
   {label:"Año",values:edition?[String(edition)]:[],options:years,placeholder:"Todos los años",onChange:(v:string[])=>onEdition(v.length?Number(v[0]):null)},
   {label:"Carga horaria",values:filters.duration,options:durationRanges.map(r=>r.label),placeholder:"Todas las duraciones",multi:true,onChange:(duration:string[])=>onChange({...filters,duration})}
@@ -71,7 +74,7 @@ function AdvancedCourseFilters({filters,onChange,edition,onEdition,near,desktop}
 }
 function ActiveFilters({filters,onChange,query,onClearQuery,edition,onClearEdition,onClearAll}:{filters:CourseFilters;onChange:(v:CourseFilters)=>void;query:string;onClearQuery:()=>void;edition:number|null;onClearEdition:()=>void;onClearAll?:()=>void}){
  const near=useNear();
- const selections=(["area","institution","type","modality","duration"] as const).flatMap(key=>filters[key].map(value=>({key,value})));
+ const selections=(["area","institution","education","type","modality","duration"] as const).flatMap(key=>filters[key].map(value=>({key,value})));
  if(!query.trim()&&!edition&&!selections.length&&!filters.locality&&!near.area)return null;
  const chip=(key:string,text:string,label:string,remove:()=>void)=><button type="button" className="active-filter-chip" key={key} aria-label={label} onClick={remove}><span>{text}</span><FilterIcon name="close"/></button>;
  const chips=<div className="active-filters" aria-label="Filtros activos">
@@ -93,7 +96,7 @@ function CourseMapView({courses,onList,displayArea}:{courses:Course[];onList:()=
  </section>;
 }
 export function CataloguePage({params}:{params:URLSearchParams}){
- const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),locality:params.get("localidad")||"",modality:params.getAll("modalidad").filter(v=>modalities.includes(v)),duration:params.getAll("horas").filter(v=>durationRanges.some(r=>r.label===v))})),[page,setPage]=useState(()=>Math.max(1,Number(params.get("pagina"))||1));
+ const [query,setQuery]=useState(params.get("q")||""),[filters,setFilters]=useState<CourseFilters>(()=>({area:params.getAll("area").filter(v=>areas.includes(v)),institution:params.getAll("institucion").filter(v=>names.includes(v)),type:params.getAll("tipo").filter(v=>types.includes(v)),education:params.getAll("educacion").filter(v=>educationTypes.includes(v)),locality:params.get("localidad")||"",modality:params.getAll("modalidad").filter(v=>modalities.includes(v)),duration:params.getAll("horas").filter(v=>durationRanges.some(r=>r.label===v))})),[page,setPage]=useState(()=>Math.max(1,Number(params.get("pagina"))||1));
  const [view,setView]=useState<"list"|"map">(params.get("vista")==="mapa"?"map":"list");
  const [draft,setDraft]=useState<CourseFilters|null>(null),[edition,setEdition]=useState(()=>params.get("anio")==="todos"?null:/^20\d{2}$/.test(params.get("anio")||"")?Number(params.get("anio")):latestEdition(data.courses)),[draftEdition,setDraftEdition]=useState<number|null>(null);const compact=useCompactFilters();
  const near=useNear(),draftNear=useNearState(true);const previousNear=useRef(near.area);
@@ -112,7 +115,7 @@ export function CataloguePage({params}:{params:URLSearchParams}){
  const alternatives=useMemo(()=>{if(filtered.length)return null;const related=courseAlternatives(candidates,query);return {...related,institutions:near.entries(related.institutions)}},[filtered,candidates,query,near.area,near.siteDistances]);
  const pages=Math.max(1,Math.ceil(filtered.length/12));
  useLayoutEffect(()=>{const previous=history.state?.scrollY??(readResults()?.hash===location.hash?readResults()?.scrollY:0);if(previous)requestAnimationFrame(()=>window.scrollTo({top:previous,behavior:"instant"}));const capture=()=>rememberResults();window.addEventListener("scroll",capture,{passive:true});return()=>window.removeEventListener("scroll",capture)},[]);
- useLayoutEffect(()=>{const next=new URLSearchParams();if(query)next.set("q",query);for(const a of filters.area)next.append("area",a);for(const i of filters.institution)next.append("institucion",i);for(const t of filters.type)next.append("tipo",t);if(filters.locality)next.set("localidad",filters.locality);next.set("anio",edition?String(edition):"todos");for(const v of filters.modality)next.append("modalidad",v);for(const v of filters.duration)next.append("horas",v);if(page>1)next.set("pagina",String(page));if(view==="map")next.set("vista","mapa");replaceCatalogue(next);rememberResults()},[query,filters,edition,page,view]);
+ useLayoutEffect(()=>{const next=new URLSearchParams();if(query)next.set("q",query);for(const a of filters.area)next.append("area",a);for(const i of filters.institution)next.append("institucion",i);for(const t of filters.type)next.append("tipo",t);for(const e of filters.education)next.append("educacion",e);if(filters.locality)next.set("localidad",filters.locality);next.set("anio",edition?String(edition):"todos");for(const v of filters.modality)next.append("modalidad",v);for(const v of filters.duration)next.append("horas",v);if(page>1)next.set("pagina",String(page));if(view==="map")next.set("vista","mapa");replaceCatalogue(next);rememberResults()},[query,filters,edition,page,view]);
  const changeFilters=(next:CourseFilters)=>{setFilters(next);setPage(1)};
  const clear=()=>{setQuery("");setEdition(null);changeFilters(emptyFilters());near.disable();};
  const clearEdition=()=>{setEdition(null);setPage(1)};
@@ -209,7 +212,7 @@ export function CoursePage({id}:{id:string}){
  <dl className="enrollment-facts"><div><Icon name="payments"/><div><dt>Costo</dt><dd className={facts.costSource?"":"cost-not-published"} title={facts.costSource||undefined}>{facts.costSource?"No arancelado (programa UniTE)":"No informado. Consultá con la institución."}</dd></div></div><div><Icon name="schedule"/><div><dt>Fecha y horario</dt><dd>Consultá con la institución</dd></div></div><div className="enrollment-location"><Icon name="location_on"/><div><dt>Ubicación</dt><dd>{facts.modality==="Virtual"?"Virtual":address||"Consultá con la institución"}</dd></div></div></dl></section>
  {!!d?.notices?.length&&<div className="notice"><Icon name="info"/><div>{d.notices.map((notice,i)=><p key={i}>{notice}</p>)}</div></div>}
  {d?.description.length>0&&<CourseDescription paragraphs={d.description}/>}
- <CourseFacts detail={d} formation={c.type} year={year}/>
+ <CourseFacts detail={d} course={c} year={year}/>
  {d?.sections?.filter(s=>!norm(s.title).includes("duracion")).map((s,i)=><section key={s.title+i} className="detail-section"><h2>{s.title}</h2>{norm(s.title).includes("requisitos")?<RequirementList body={s.body}/>:<p>{s.body}</p>}</section>)}
  {!d?.description.length&&<div className="notice"><Icon name="info"/><p>La ficha completa no está disponible en nuestro catálogo. Podés consultar la fuente oficial para ampliar la información.</p></div>}
  </div><aside className="side-card institution-context editorial-surface"><p className="category-label">Institución</p><InstitutionPhoto institutionUrl={inst}/><div className="card-title-meta"><h3>{identity.name}</h3>{identity.site&&<p className="institution-site">{identity.site.toLocaleUpperCase("es-AR")}</p>}</div>{address&&<AddressCard address={address} locations={locations}/>}
