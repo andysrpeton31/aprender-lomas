@@ -285,7 +285,7 @@ h3{letter-spacing:-.024em}
 /* Logo supplied as a single transparent asset. No recoloring or added container. */
 .brand.design-2-brand{width:170px;height:auto;aspect-ratio:1815 / 866}
 .brand.design-2-brand img{width:100%;height:auto;max-width:100%;object-fit:contain}
-.site-footer .design-2-brand.footer-brand{width:var(--footer-logo-width);height:auto}
+.site-footer .design-2-brand.footer-brand{width:calc(var(--footer-logo-width) / 2);height:auto}
 @media(min-width:1021px) and (max-width:1060px){.brand.design-2-brand{width:164px}}
 @media(max-width:1020px){.brand.design-2-brand{width:144px}}
 @media(max-width:360px){.brand.design-2-brand{width:132px}}

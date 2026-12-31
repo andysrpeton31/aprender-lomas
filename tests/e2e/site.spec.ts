@@ -200,7 +200,9 @@ test('footer separates navigation and municipal identity at all breakpoints',asy
   await expect(bar.locator('p')).toHaveCSS('color','rgb(11, 40, 80)');
   await expect(logo.locator('img').first()).toHaveCSS('filter',/brightness\(0\)/);
   const [b,m,g,r,e,i]=await Promise.all([brand.boundingBox(),logo.boundingBox(),grid.boundingBox(),bar.boundingBox(),explore.boundingBox(),info.boundingBox()]);
-  expect(Math.abs(b!.width*.59-m!.width)).toBeLessThan(2);
+  const previousWidth=width>1020?238:Math.min(238,Math.max(160,width*(width<=720?.48:.26)));
+  expect(b!.width).toBeCloseTo(previousWidth/2,0);
+  expect(m!.width).toBeCloseTo(previousWidth*.59,0);
   expect(Math.abs(r!.y-g!.y-g!.height)).toBeLessThan(2);
   expect(m!.y).toBeGreaterThan(g!.y+g!.height);
   expect(await footer.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -251,7 +253,7 @@ test('icon masks render actual glyphs, dropdown hover shades entire option, foot
  await page.setViewportSize({width:1440,height:900});await page.goto('/#/');
  await expect(page.locator('footer .footer-brand')).toBeVisible();await expect(page.locator('footer .municipal-mark')).toBeVisible();
  await expect(page.locator('footer .community-mark,footer h2')).toHaveCount(0);
- const logo=await page.locator('footer .footer-brand').boundingBox(),muni=await page.locator('footer .municipal-mark').boundingBox();expect(Math.abs(logo!.width*.59-muni!.width)).toBeLessThan(2);
+ const logo=await page.locator('footer .footer-brand').boundingBox(),muni=await page.locator('footer .municipal-mark').boundingBox();expect(logo!.width).toBeCloseTo(119,0);expect(muni!.width).toBeCloseTo(238*.59,0);
  const search=page.getByRole('combobox',{name:'Buscar un curso o una temática'});await search.fill('gastrnomia');
  const option=page.getByRole('option').first();await expect(option).toBeVisible();
  expect(await option.locator('.autocomplete-kind-symbol').evaluate(el=>getComputedStyle(el).maskImage)).not.toBe('none');
