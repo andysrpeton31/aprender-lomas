@@ -2,6 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {createRoot} from "react-dom/client";
 import {Action,Button,Icon} from "./components/UI";
+import {BackToTop} from "./components/BackToTop";
 import {NearProvider} from "./components/Nearby";
 import {Autocomplete} from "./components/Autocomplete";
 import {HelpQuestions,helpEntries} from "./components/HelpPage";
@@ -91,6 +92,6 @@ function App(){
  else if(route==="/preguntas")content=<FAQPage/>;
  else if(["/recursos","/biblioteca","/tutoriales","/universidad"].includes(route))content=<ResourcePage slug={parts[0]}/>;
  else content=<NotFound/>;
- return <><Header route={route} menu={menu} setMenu={setMenu}/><div className="page-content" data-menu-open={menu}><main id="main" tabIndex={-1}>{content}</main><Footer/></div></>;
+ return <><Header route={route} menu={menu} setMenu={setMenu}/><div className="page-content" data-menu-open={menu}><main id="main" tabIndex={-1}>{content}</main><Footer/><BackToTop routeKey={serial}/></div></>;
 }
 createRoot(document.getElementById("root")!).render(<NearProvider><App/></NearProvider>);

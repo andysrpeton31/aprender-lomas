@@ -1,6 +1,7 @@
 // Material Symbols Outlined (Google, Apache-2.0). All icons are local SVG assets.
 import account_balance from "../assets/ui-account_balance.svg";
 import arrow_forward from "../assets/ui-arrow_forward.svg";
+import arrow_upward from "../assets/ui-arrow_upward.svg";
 import badge from "../assets/ui-badge.svg";
 import call from "../assets/ui-call.svg";
 import check_box from "../assets/ui-check_box.svg";
@@ -58,7 +59,7 @@ import science from "../assets/ui-science.svg";
 import health_and_safety from "../assets/ui-health_and_safety.svg";
 import checkroom from "../assets/ui-checkroom.svg";
 import star from "../assets/ui-star.svg";
-export const materialIcons={agriculture,business_center,eco,directions_car,campaign,construction,volunteer_activism,sports_soccer,precision_manufacturing,memory,electrical_services,face_retouching_natural,restaurant,hotel,food_bank,print,palette,chair,build,handyman,science,health_and_safety,checkroom,star,account_balance,arrow_forward,badge,call,check_box,check_box_outline_blank,chevron_left,chevron_right,close,computer,description,expand_more,fact_check,info,language,mail,map,medical_services,menu,payments,person,photo_camera,radio_button_checked,radio_button_unchecked,schedule,school,smartphone,tune,vaccines,videocam,wifi,category,location_on,search,search_off} as const;
+export const materialIcons={agriculture,business_center,eco,directions_car,campaign,construction,volunteer_activism,sports_soccer,precision_manufacturing,memory,electrical_services,face_retouching_natural,restaurant,hotel,food_bank,print,palette,chair,build,handyman,science,health_and_safety,checkroom,star,account_balance,arrow_forward,arrow_upward,badge,call,check_box,check_box_outline_blank,chevron_left,chevron_right,close,computer,description,expand_more,fact_check,info,language,mail,map,medical_services,menu,payments,person,photo_camera,radio_button_checked,radio_button_unchecked,schedule,school,smartphone,tune,vaccines,videocam,wifi,category,location_on,search,search_off} as const;
 export type MaterialIconName=keyof typeof materialIcons;
 // Quote the Vite data URL, including the SVG's encoded whitespace.
 export function iconMask(name:MaterialIconName){
